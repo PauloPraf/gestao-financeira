@@ -439,11 +439,15 @@
         </div>
     </div>
 
+    <!-- NOTIFICAÇÃO TOAST CUSTOMIZADA
+         Fica FORA de #app-wrapper de propósito: o wrapper tem a classe "hidden"
+         enquanto a tela de login está aberta, e um toast dentro dele nunca era
+         exibido — errar a senha não produzia nenhum feedback visível.
+         O z-index também precisa superar o z-[99999] de #login-screen. -->
+    <div id="toast-container" role="status" aria-live="polite" class="fixed top-5 right-5 left-5 md:left-auto z-[100000] flex flex-col gap-2 pointer-events-none"></div>
+
     <!-- ENVOLTÓRIO DA APLICAÇÃO (ESCONDIDO ATÉ O LOGIN) -->
     <div id="app-wrapper" class="hidden flex flex-col min-h-screen">
-
-        <!-- NOTIFICAÇÃO TOAST CUSTOMIZADA -->
-        <div id="toast-container" class="fixed top-5 right-5 left-5 md:left-auto z-50 flex flex-col gap-2 pointer-events-none"></div>
 
         <!-- MODAL DE CONFIRMAÇÃO CUSTOMIZADO -->
         <div id="custom-confirm-modal" class="hidden">
