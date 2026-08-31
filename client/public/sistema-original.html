@@ -2,12 +2,69 @@
 <html lang="pt-PT">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <!-- Sem maximum-scale/user-scalable: bloquear zoom reprova em WCAG 1.4.4 e
+         esta interface tem muito texto de 10-12px. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sistema de Gestão Financeira & Crédito</title>
     <link rel="icon" type="image/svg+xml" href="/monograma-ea.svg">
     <link rel="apple-touch-icon" href="/monograma-ea.svg">
     <!-- Tailwind CSS para design ágil e responsivo -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        // Sistema de design "Ledger Editorial" (ideas.md) expresso como tokens do
+        // Tailwind. Antes, a identidade era aplicada por ~90 regras !important
+        // empilhadas em 6 camadas de CSS; com os tokens no config, o markup usa
+        // as classes diretamente e a guerra de especificidade deixa de existir.
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        ink: '#12343b',          // azul-petróleo: estrutura e texto
+                        'ink-soft': '#26363a',
+                        teal: '#1d4b54',
+                        paper: '#f5f1e9',        // marfim: fundo da aplicação
+                        surface: '#fbfaf7',      // superfície de card
+                        'surface-sunken': '#f2eee6',
+                        line: '#e4ded2',         // divisores
+                        muted: '#6f7c7e',
+                        // #b56a45 é a cor de marca, mas dá 4,1:1 com texto branco
+                        // (reprova AA). copper = versão de superfície interativa
+                        // com 4,8:1; copper-mark = a cor de marca, para traços e
+                        // marcadores, nunca como fundo de texto pequeno.
+                        copper: '#a85f3d',
+                        'copper-mark': '#b56a45',
+                        'copper-soft': '#f4e9e0',
+                        positive: '#34765d',     // 5,4:1 com branco
+                        'positive-soft': '#e4f0e8',
+                        negative: '#a13030',     // 7,0:1 com branco
+                        'negative-soft': '#fbe9e9',
+                        warning: '#8f5d1f',
+                        'warning-soft': '#fdf1d9'
+                    },
+                    fontFamily: {
+                        display: ['"DM Serif Display"', 'Georgia', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif']
+                    },
+                    borderRadius: {
+                        // Escala pensada para raio concêntrico: outer = inner + padding.
+                        field: '10px',   // inputs e botões
+                        card: '14px',    // cards internos (10 + 4 de padding)
+                        section: '20px'  // painéis externos
+                    },
+                    boxShadow: {
+                        // Sombra em camadas no lugar de borda para elevação:
+                        // 1º anel de 1px, 2º elevação sutil, 3º profundidade ambiente.
+                        border: '0 0 0 1px oklch(0 0 0 / .06), 0 1px 2px -1px oklch(0 0 0 / .06), 0 2px 4px 0 oklch(0 0 0 / .04)',
+                        'border-hover': '0 0 0 1px oklch(0 0 0 / .08), 0 1px 2px -1px oklch(0 0 0 / .08), 0 2px 4px 0 oklch(0 0 0 / .06)',
+                        raised: '0 0 0 1px oklch(0 0 0 / .06), 0 12px 32px -8px oklch(0 0 0 / .18)',
+                        // No escuro, camadas de profundidade não aparecem: só o anel.
+                        'border-dark': '0 0 0 1px oklch(1 0 0 / .10)',
+                        'border-dark-hover': '0 0 0 1px oklch(1 0 0 / .16)'
+                    }
+                }
+            }
+        };
+    </script>
     <!-- Chart.js para os Gráficos -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <!-- Lucide Icons para vetores limpos -->
@@ -18,339 +75,152 @@
          Editorial vinha depois de outras regras e era descartado pelo browser. -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=DM+Serif+Display&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
 
     <style>
+        /* ===================================================================
+           BASE — sistema de design Ledger Editorial
+           Substitui as 6 camadas de CSS que se sobrescreviam com ~90
+           !important. Aqui ficam só: fundação tipográfica, estados de
+           interação, e as classes funcionais das quais o JS depende.
+           Tudo que é aparência de componente vive no markup, em tokens
+           do tailwind.config.
+           =================================================================== */
+
+        html {
+            /* No macOS o texto renderiza mais pesado que o pretendido. */
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            overflow-x: hidden;
+        }
+
         body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, "Segoe UI", sans-serif;
             -webkit-tap-highlight-color: transparent;
-            background-color: #f8fafc;
-            color: #1e293b;
+            background-color: #f5f1e9;
+            color: #12343b;
             margin: 0;
-            padding: 0;
             min-height: 100vh;
             display: flex;
             flex-direction: column;
+            overflow-x: hidden;
         }
 
-        /* TELA DE LOGIN PREMIUM AZUL ESCURO */
-        #login-screen {
-            background-color: #0f172a;
-            background-image: radial-gradient(circle at top right, rgba(37, 99, 235, 0.12), transparent), radial-gradient(circle at bottom left, rgba(15, 23, 42, 0.95), #090d16);
+        h1, h2, h3, h4 {
+            font-family: 'DM Serif Display', Georgia, serif;
+            font-weight: 400;
+            letter-spacing: -.01em;
+            text-wrap: balance;
         }
-        .login-card {
-            background: rgba(30, 41, 59, 0.65);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(255, 255, 255, 0.08);
+        p, li, figcaption { text-wrap: pretty; }
+
+        /* Todo número que muda precisa de dígito de largura fixa, senão o
+           valor "pula" a cada atualização. Este app é quase só isso. */
+        .tabular, table td, table th, input[type="number"], input[type="date"] {
+            font-variant-numeric: tabular-nums;
         }
 
-        /* SEGURANÇA VISUAL CONTRA ELEMENTOS SOLTOS */
-        .hidden {
-            display: none !important;
+        /* ---- Estados de interação -------------------------------------- */
+
+        /* O anel de foco anterior era um box-shadow cobre a 13% de opacidade,
+           invisível na prática — e ainda sobrescrevia o ring do Tailwind. */
+        :focus-visible {
+            outline: 2px solid #a85f3d;
+            outline-offset: 2px;
+            border-radius: 2px;
         }
-        
-        .tab-content {
-            display: block;
+        .login-card :focus-visible { outline-color: #e0a582; }
+
+        /* Propriedades explícitas, nunca "transition: all". */
+        button, a, [role="button"] {
+            transition-property: scale, background-color, border-color, box-shadow, color, opacity;
+            transition-duration: 150ms;
+            transition-timing-function: ease-out;
         }
-        .tab-content.hidden {
-            display: none !important;
+        button:active:not(:disabled), [role="button"]:active { scale: .96; }
+        button:disabled { opacity: .45; cursor: not-allowed; }
+
+        /* Alvo de toque: 44px no celular, 40px em densidade de desktop.
+           Estende por pseudo-elemento quando o alvo visível é menor. */
+        .hit-target { position: relative; }
+        .hit-target::after {
+            content: "";
+            position: absolute;
+            top: 50%; left: 50%;
+            width: 44px; height: 44px;
+            transform: translate(-50%, -50%);
         }
 
-        /* Modais com desfoque de fundo */
+        /* Movimento nunca é o único canal de feedback; aqui ele só some. */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: .01ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
+
+        /* ---- Classes funcionais (o JS depende delas) -------------------- */
+
+        .hidden { display: none !important; }
+        .tab-content { display: block; }
+        .tab-content.hidden { display: none !important; }
+
         #custom-confirm-modal, #export-pdf-modal {
             display: none;
             position: fixed;
             inset: 0;
             z-index: 9999;
-            background-color: rgba(15, 23, 42, 0.6);
+            background-color: oklch(.24 .03 220 / .55);
             backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
             align-items: center;
             justify-content: center;
             padding: 16px;
         }
-        #custom-confirm-modal:not(.hidden), #export-pdf-modal:not(.hidden) {
-            display: flex !important;
-        }
+        #custom-confirm-modal:not(.hidden), #export-pdf-modal:not(.hidden) { display: flex !important; }
 
-        /* Scrollbars elegantes */
-        .custom-scrollbar::-webkit-scrollbar {
-            width: 4px;
-            height: 4px;
-        }
-        .custom-scrollbar::-webkit-scrollbar-track {
-            background: #f1f5f9;
-        }
-        .custom-scrollbar::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
-            border-radius: 3px;
-        }
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #d6cec0; border-radius: 3px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #c2b8a6; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-        /* Otimizações responsivas para telemóveis */
-        @media (max-width: 640px) {
-            header {
-                padding: 12px 8px !important;
-            }
-            main {
-                padding: 8px !important;
-            }
-            .grid-cols-6 {
-                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-            }
-            .text-base {
-                font-size: 0.95rem !important;
-            }
-            .text-lg {
-                font-size: 1.1rem !important;
-            }
+        /* Barra de progresso das metas: transição só da largura. */
+        .meta-progress {
+            background: linear-gradient(90deg, #34765d 0%, #a85f3d 100%);
+            transition-property: width;
+            transition-duration: 300ms;
+            transition-timing-function: cubic-bezier(.2, 0, 0, 1);
         }
-
-        /* Ledger Editorial — Etapa 1: somente aparência; nenhum ID, evento ou cálculo foi alterado. */
-        /* As fontes desta direção são carregadas pelo <link> no <head>. */
-        :root { --ledger-ink: #12343b; --ledger-teal: #1d4b54; --ledger-paper: #f5f1e9; --ledger-card: #fffdf8; --ledger-copper: #b56a45; --ledger-line: #d9d3c7; --ledger-muted: #76817d; }
-        body { font-family: 'Plus Jakarta Sans', sans-serif !important; background: var(--ledger-paper) !important; color: var(--ledger-ink) !important; }
-        h1, h2, h3, h4 { letter-spacing: -.02em; }
-        #login-screen { background: var(--ledger-ink) !important; background-image: linear-gradient(145deg, rgba(181,106,69,.14), transparent 44%), radial-gradient(circle at 80% 20%, rgba(75,130,132,.18), transparent 38%) !important; }
-        .login-card { max-width: 430px !important; padding: 2.4rem !important; background: rgba(18,52,59,.8) !important; border: 1px solid rgba(255,255,255,.12) !important; border-radius: 4px !important; box-shadow: 0 24px 70px rgba(0,0,0,.3) !important; }
-        .login-card h2 { font-family: 'DM Serif Display', serif; font-size: 2rem !important; font-weight: 400 !important; }
-        .login-card input { border-radius: 2px !important; background: rgba(7,28,33,.72) !important; border-color: rgba(255,255,255,.18) !important; }
-        #app-wrapper { background: var(--ledger-paper) !important; }
-        header.bg-slate-900 { background: var(--ledger-ink) !important; padding: 1rem clamp(1rem, 4vw, 3rem) !important; border-bottom: 3px solid var(--ledger-copper); }
-        header h1 { font-family: 'DM Serif Display', serif; font-size: 1.35rem !important; font-weight: 400 !important; }
-        header > div:first-child > div:first-child { background: var(--ledger-copper) !important; border-radius: 50% 50% 5px 50% !important; }
-        header nav { background: rgba(255,255,255,.08) !important; border-radius: 2px !important; }
-        header nav button { border-radius: 2px !important; letter-spacing: .015em; }
-        header nav button.bg-slate-700 { background: var(--ledger-copper) !important; }
-        main { max-width: 1320px !important; padding-top: 2.2rem !important; }
-        .tab-content > div, .tab-content > section, .tab-content .bg-white, .tab-content.bg-white { border-radius: 4px !important; border-color: var(--ledger-line) !important; box-shadow: 0 12px 30px rgba(18,52,59,.055) !important; }
-        .tab-content h2, .tab-content h3 { font-family: 'DM Serif Display', serif; font-weight: 400 !important; }
-        .tab-content h2 { font-size: 1.5rem !important; }
-        .bg-slate-50 { background: #faf7f0 !important; }
-        input, select { border-radius: 2px !important; border-color: #c9c5ba !important; }
-        input:focus, select:focus { border-color: var(--ledger-copper) !important; box-shadow: 0 0 0 3px rgba(181,106,69,.13) !important; }
-        button { transition: transform .16s ease-out, background-color .18s ease, color .18s ease, box-shadow .18s ease !important; }
-        button:active { transform: scale(.975); }
-        .bg-blue-600 { background-color: var(--ledger-copper) !important; }
-        .bg-emerald-600 { background-color: #34765d !important; }
-        .bg-indigo-600 { background-color: var(--ledger-teal) !important; }
-        table thead { letter-spacing: .08em; }
-        table th { color: var(--ledger-muted) !important; font-size: .62rem !important; }
-        table tbody tr:hover { background: #f6eee6 !important; }
-        footer { background: var(--ledger-ink) !important; border-top: 3px solid var(--ledger-copper) !important; }
-        #custom-confirm-modal > div, #export-pdf-modal > div { border-radius: 4px !important; box-shadow: 0 24px 70px rgba(18,52,59,.2) !important; }
-        /* Cabeçalho compacto: reduz a área fixa sem alterar navegação ou eventos. */
-        header.bg-slate-900 { flex-direction: row !important; justify-content: space-between !important; align-items: center !important; gap: 1rem !important; padding: .62rem clamp(1rem, 4vw, 3rem) !important; }
-        header.bg-slate-900 > div:first-child { flex-direction: row !important; align-items: center !important; gap: .65rem !important; min-width: max-content; }
-        header.bg-slate-900 > div:first-child > div:first-child { padding: .42rem !important; }
-        header.bg-slate-900 > div:first-child h1 { font-size: 1.18rem !important; }
-        header.bg-slate-900 nav { width: auto !important; max-width: none !important; flex: 1 1 auto !important; justify-content: center !important; }
-        header.bg-slate-900 #btn-sair { min-height: 36px !important; padding-top: .45rem !important; padding-bottom: .45rem !important; }
-        @media (max-width: 760px) { header.bg-slate-900 { flex-wrap: wrap !important; justify-content: center !important; gap: .55rem !important; padding: .65rem 1rem !important; } header.bg-slate-900 > div:first-child { width: 100%; justify-content: center; } header.bg-slate-900 nav { flex: 1 1 100% !important; } header.bg-slate-900 #btn-sair { margin-left: auto; margin-right: auto; } }
-        @media (max-width: 640px) { header { align-items: stretch !important; } header nav { max-width: none !important; } main { padding: 1rem !important; } .login-card { padding: 1.6rem !important; } }
-
-        /* Borda contínua dos gráficos: superfícies transparentes, sem alteração de dados ou interação. */
-        #pane-dashboard > div:has(canvas[id^="chart-"]) {
-            background: transparent !important;
-            border-color: rgba(18, 52, 59, .10) !important;
-            box-shadow: none !important;
-        }
-        #pane-dashboard > div:has(canvas[id^="chart-"]) > div,
-        #pane-dashboard > div:has(canvas[id^="chart-"]) .bg-white {
-            background: transparent !important;
-            box-shadow: none !important;
-        }
-        #pane-dashboard > div:has(canvas[id^="chart-"]) .border-b {
-            border-color: rgba(18, 52, 59, .12) !important;
-        }
-        #pane-dashboard > div:has(canvas[id^="chart-"]) canvas {
-            background: transparent !important;
-        }
-
-        /* Refinamento mobile: mantém todas as funções e melhora toque, leitura e navegação. */
-        html, body { overflow-x: hidden; }
-        header.bg-slate-900 nav { scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
-        header.bg-slate-900 nav button { min-width: max-content; }
-        #pane-config, #pane-lancamentos, #pane-dashboard { min-width: 0; }
-        #pane-config .grid, #pane-lancamentos .grid { min-width: 0; }
-        #pane-lancamentos input, #pane-lancamentos select, #pane-config input, #pane-config select,
-        #painel-filtros-avancados input, #painel-filtros-avancados select { font-size: 16px !important; }
-        #pane-lancamentos button, #pane-config button, #pane-dashboard button,
-        #pane-lancamentos select, #pane-config select, #pane-dashboard select { touch-action: manipulation; }
-        #pane-lancamentos table, #pane-dashboard table { min-width: 620px; }
-        #pane-lancamentos .overflow-x-auto, #pane-lancamentos .overflow-y-auto,
-        #pane-dashboard .overflow-x-auto, #pane-dashboard .overflow-y-auto {
-            overflow-x: auto !important;
-            -webkit-overflow-scrolling: touch;
-        }
-        #pane-dashboard canvas { max-width: 100%; }
-        #painel-filtros-avancados { min-width: 0; }
-
-        @media (max-width: 760px) {
-            header.bg-slate-900 { position: sticky; top: 0; z-index: 40; }
-            header.bg-slate-900 nav { justify-content: flex-start !important; overflow-x: auto; padding-bottom: .15rem; }
-            header.bg-slate-900 nav button { flex: 0 0 auto; padding-left: .7rem !important; padding-right: .7rem !important; }
-            header.bg-slate-900 #btn-sair { flex: 0 0 auto; }
-            main { width: 100%; }
-            #pane-config, #pane-lancamentos, #pane-dashboard { gap: 1rem !important; }
-            #pane-config > div, #pane-lancamentos > div, #pane-dashboard > div { border-radius: .9rem !important; }
-            #pane-lancamentos .grid { gap: .75rem !important; }
-            #pane-lancamentos .col-span-1.sm\:col-span-2 { grid-column: 1 / -1; }
-            #pane-dashboard > div:has(canvas[id^="chart-"]) { padding: 1rem !important; }
-            #pane-dashboard > div:has(canvas[id^="chart-"]) .h-64 { height: 14rem; }
-            #pane-dashboard > div:has(canvas[id^="chart-"]) .h-48 { height: 13rem; }
-            #painel-filtros-avancados .grid { grid-template-columns: 1fr !important; }
-        }
-
-        @media (max-width: 480px) {
-            header.bg-slate-900 { padding-left: .7rem !important; padding-right: .7rem !important; }
-            header.bg-slate-900 > div:first-child h1 { font-size: 1rem !important; }
-            header.bg-slate-900 nav button { font-size: .72rem !important; }
-            #pane-config, #pane-lancamentos, #pane-dashboard { padding-left: .75rem !important; padding-right: .75rem !important; }
-            #pane-lancamentos .mt-6.flex, #pane-config .mt-6.flex { flex-direction: column-reverse; align-items: stretch; }
-            #pane-lancamentos .mt-6.flex button, #pane-config .mt-6.flex button { width: 100%; }
-            #pane-dashboard > div:has(canvas[id^="chart-"]) .h-64 { height: 12rem; }
-            #pane-dashboard > div:has(canvas[id^="chart-"]) .h-48 { height: 11rem; }
-        }
-
-        .meta-progress { background: linear-gradient(90deg, #34765d 0%, #b56a45 100%); transition: width .3s cubic-bezier(.23, 1, .32, 1); }
         .meta-concluida { color: #286149; background: #e4f0e8; }
-        .meta-andamento { color: #8f5d1f; background: #fff3d6; }
-        .meta-atrasada { color: #9f3e3e; background: #fce8e8; }
-        @media (max-width: 760px) {
-            #pane-metas .grid { min-width: 0; }
-            #pane-metas input, #pane-metas button { font-size: 16px; }
-            #pane-metas .meta-card .p-4 { padding: 1rem; }
+        .meta-andamento { color: #8f5d1f; background: #fdf1d9; }
+        .meta-atrasada  { color: #a13030; background: #fbe9e9; }
+
+        /* Entrada do modal de extrato: sequência única, keyframe é adequado. */
+        #modal-extrato-aportes { animation: modalIn .18s cubic-bezier(.2, 0, 0, 1); }
+        @keyframes modalIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* ---- Ajustes de plataforma ------------------------------------- */
+
+        /* Abaixo de 16px o iOS dá zoom automático ao focar o campo. */
+        input, select, textarea { font-size: 16px; }
+        @media (min-width: 641px) {
+            input, select, textarea { font-size: .875rem; }
         }
 
-        /* DASHBOARD — SUPERFÍCIES EDITORIAIS CLEAN E HIERARQUIA EM CAIXA ALTA */
-        #pane-dashboard { color: #26363a; }
-        #pane-dashboard h2,
-        #pane-dashboard h3,
-        #pane-dashboard h4,
-        #pane-dashboard [id^="titulo-fatura"] {
-            text-transform: uppercase;
-            letter-spacing: .075em;
-        }
-        #pane-dashboard h3 { line-height: 1.35; }
-        #pane-dashboard .bg-white {
-            background-color: #fbfaf7 !important;
-            border-color: #e6e0d6 !important;
-            box-shadow: 0 10px 26px rgba(38, 54, 58, .055) !important;
-        }
-        #pane-dashboard .bg-slate-50,
-        #pane-dashboard .bg-slate-50\/50 {
-            background-color: #f4f1eb !important;
-        }
-        #pane-dashboard .bg-slate-100 { background-color: #eeebe4 !important; }
-        #pane-dashboard .border-slate-100 { border-color: #eee9e0 !important; }
-        #pane-dashboard .border-slate-200 { border-color: #e6e0d6 !important; }
-        #pane-dashboard .text-slate-800 { color: #26363a !important; }
-        #pane-dashboard .text-slate-600 { color: #526267 !important; }
-        #pane-dashboard .text-slate-500,
-        #pane-dashboard .text-slate-400 { color: #788486 !important; }
-        #pane-dashboard table thead { background-color: #eeebe4 !important; }
-        #pane-dashboard table tbody tr:nth-child(even) { background-color: #f7f5f0; }
-        #pane-dashboard canvas { filter: saturate(.92); }
-        @media (max-width: 640px) {
-            #pane-dashboard h3,
-            #pane-dashboard [id^="titulo-fatura"] { letter-spacing: .055em; }
-        }
+        input, select, textarea, button { touch-action: manipulation; }
 
-        /* ABAS INTERNAS — SISTEMA VISUAL CLEAN E UNIFICADO */
-        #pane-config,
-        #pane-lancamentos,
-        #pane-metas { color: #26363a; }
-        #pane-config > .bg-white,
-        #pane-lancamentos > .bg-white,
-        #pane-metas > .bg-white,
-        #pane-metas .meta-card,
-        #pane-metas #metas-resumo > div,
-        #pane-lancamentos .bg-white,
-        #pane-config .bg-white {
-            background-color: #fbfaf7 !important;
-            border-color: #e6e0d6 !important;
-            box-shadow: 0 10px 26px rgba(38, 54, 58, .05) !important;
-        }
-        #pane-config .bg-slate-50,
-        #pane-config .bg-slate-200,
-        #pane-lancamentos .bg-slate-50,
-        #pane-lancamentos .bg-slate-50\/50,
-        #pane-metas .bg-slate-50,
-        #pane-metas .bg-slate-50\/70 { background-color: #f4f1eb !important; }
-        #pane-config .bg-slate-100,
-        #pane-lancamentos .bg-slate-100,
-        #pane-metas .bg-slate-100 { background-color: #eeebe4 !important; }
-        #pane-config h2,
-        #pane-lancamentos h2,
-        #pane-metas h2,
-        #pane-config > div > div > h3,
-        #pane-lancamentos h3,
-        #pane-metas .meta-card h3 {
-            color: #26363a;
-            letter-spacing: .055em;
-        }
-        #pane-config > section > div:first-child h2,
-        #pane-lancamentos > div:first-child h2,
-        #pane-metas > div:first-child h2 { text-transform: uppercase; }
-        #pane-config label,
-        #pane-lancamentos label,
-        #pane-metas label { color: #68777a; }
-        #pane-config input,
-        #pane-config select,
-        #pane-lancamentos input,
-        #pane-lancamentos select,
-        #pane-metas input,
-        #pane-metas select {
-            border-color: #d9d4ca !important;
-            background-color: #fffefa;
-        }
-        #pane-config input:focus,
-        #pane-config select:focus,
-        #pane-lancamentos input:focus,
-        #pane-lancamentos select:focus,
-        #pane-metas input:focus,
-        #pane-metas select:focus { border-color: #b56a45 !important; }
-        #pane-config table thead,
-        #pane-lancamentos table thead,
-        #pane-metas table thead { background-color: #eeebe4 !important; }
-        #pane-config table tbody tr:nth-child(even),
-        #pane-lancamentos table tbody tr:nth-child(even),
-        #pane-metas table tbody tr:nth-child(even) { background-color: #f7f5f0; }
-        #pane-config .border-slate-100,
-        #pane-lancamentos .border-slate-100,
-        #pane-metas .border-slate-100 { border-color: #eee9e0 !important; }
-        #pane-config .border-slate-200,
-        #pane-lancamentos .border-slate-200,
-        #pane-metas .border-slate-200 { border-color: #e6e0d6 !important; }
-        @media (max-width: 640px) {
-            #pane-config,
-            #pane-lancamentos,
-            #pane-metas { border-radius: .85rem; }
-            #pane-config h2,
-            #pane-lancamentos h2,
-            #pane-metas h2 { line-height: 1.35; }
-            #pane-metas .meta-card .flex.flex-col.sm\\:flex-row { align-items: stretch; }
-            #pane-metas .meta-card button { min-height: 44px; }
-        }
-        #modal-extrato-aportes { animation: metaModalIn .18s cubic-bezier(.23, 1, .32, 1); }
-        @keyframes metaModalIn { from { opacity: 0; } to { opacity: 1; } }
+        /* Tabelas largas rolam no próprio contêiner; a página nunca rola lado a lado. */
+        .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        .table-scroll > table { min-width: 620px; }
 
-        /* CABEÇALHO — NAVEGAÇÃO SEM RETÂNGULO DE FUNDO */
-        #app-wrapper > header nav {
-            background-color: transparent !important;
-            padding: 0 !important;
-        }
-        #app-wrapper > header nav button { background-color: transparent; }
+        canvas { max-width: 100%; }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 flex flex-col min-h-screen">
+<body class="flex min-h-screen flex-col bg-paper text-ink">
 
     <!-- TELA DE LOGIN SEGURA -->
     <div id="login-screen" class="fixed inset-0 z-[99999] flex items-center justify-center p-4">
@@ -503,35 +373,45 @@
         </div>
 
         <!-- HEADER / TOPO CENTRALIZADO -->
-        <header class="bg-slate-900 text-white shadow-md px-4 py-5 flex flex-col items-center text-center gap-4 sticky top-0 z-40">
-            <div class="flex flex-col items-center gap-1.5">
-                <div class="w-10 h-10 p-1 rounded-xl bg-white/5 border border-copper/40 inline-flex items-center justify-center shadow-sm">
-                    <img src="/monograma-ea.svg" alt="Monograma E.A." class="w-full h-full object-contain" />
+        <!-- Cabeçalho: faixa estrutural do "Ledger Editorial". Raio concêntrico —
+             o nav tem p-1 (4px) e botões rounded-field (10px), logo o contêiner
+             usa rounded-card (14px = 10 + 4). Mesma conta no selo do monograma. -->
+        <header class="sticky top-0 z-40 bg-ink text-white border-b-2 border-copper-mark/70 shadow-[0_1px_0_0_oklch(1_0_0/.06),0_8px_24px_-12px_oklch(0_0_0/.5)]">
+            <div class="mx-auto flex w-full max-w-[1320px] flex-wrap items-center gap-x-4 gap-y-3 px-4 py-2.5 sm:px-6">
+
+                <div class="flex min-w-max items-center gap-2.5">
+                    <div class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-card bg-white/[.06] p-1 shadow-border-dark">
+                        <img src="/monograma-ea.svg" alt="" class="h-full w-full rounded-field object-contain outline outline-1 -outline-offset-1 outline-white/10" />
+                    </div>
+                    <div class="leading-none">
+                        <h1 class="font-display text-[1.2rem] tracking-tight">Gestão financeira</h1>
+                        <p class="mt-1 text-[9px] font-bold uppercase tracking-[.2em] text-copper-mark">Livro-caixa &amp; crédito</p>
+                    </div>
                 </div>
-                <h1 class="text-lg font-bold tracking-tight mt-1 font-sans">Gestão financeira</h1>
+
+                <nav aria-label="Seções do sistema" class="no-scrollbar order-3 flex w-full shrink-0 gap-1 overflow-x-auto rounded-card bg-white/[.05] p-1 text-sm shadow-border-dark sm:order-none sm:w-auto sm:flex-1 sm:justify-center" style="-webkit-overflow-scrolling: touch;">
+                    <button onclick="switchTab('config')" id="tab-config" class="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-field px-3.5 py-2 pr-3 text-white/70 hover:bg-white/[.07] hover:text-white">
+                        <i data-lucide="sliders" class="h-4 w-4"></i> Configurações
+                    </button>
+                    <button onclick="switchTab('lancamentos')" id="tab-lancamentos" class="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-field px-3.5 py-2 pr-3 text-white/70 hover:bg-white/[.07] hover:text-white">
+                        <i data-lucide="arrow-left-right" class="h-4 w-4"></i> Lançamentos
+                    </button>
+                    <button onclick="switchTab('dashboard')" id="tab-dashboard" class="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-field px-3.5 py-2 pr-3 text-white/70 hover:bg-white/[.07] hover:text-white">
+                        <i data-lucide="layout-dashboard" class="h-4 w-4"></i> Dashboard
+                    </button>
+                    <button onclick="switchTab('metas')" id="tab-metas" class="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-field px-3.5 py-2 pr-3 text-white/70 hover:bg-white/[.07] hover:text-white">
+                        <i data-lucide="target" class="h-4 w-4"></i> Metas
+                    </button>
+                </nav>
+
+                <button onclick="sairDoSistema()" id="btn-sair" class="ml-auto flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-field px-3.5 pr-3 text-sm text-white/70 hover:bg-negative/25 hover:text-white">
+                    <i data-lucide="log-out" class="h-4 w-4"></i> Sair
+                </button>
             </div>
-            
-            <nav class="flex overflow-x-auto w-full max-w-md bg-slate-800 rounded-lg p-1 text-sm gap-1 no-scrollbar justify-start sm:justify-center -mx-4 px-4 sm:mx-0 sm:px-1" style="-webkit-overflow-scrolling: touch;">
-                <button onclick="switchTab('config')" id="tab-config" class="px-3.5 py-2 rounded-md transition text-slate-300 hover:text-white flex items-center gap-1.5 shrink-0 min-h-[40px]">
-                    <i data-lucide="sliders" class="w-4 h-4"></i> Configurações
-                </button>
-                <button onclick="switchTab('lancamentos')" id="tab-lancamentos" class="px-3.5 py-2 rounded-md transition text-slate-300 hover:text-white flex items-center gap-1.5 shrink-0 min-h-[40px]">
-                    <i data-lucide="arrow-left-right" class="w-4 h-4"></i> Lançamentos
-                </button>
-                <button onclick="switchTab('dashboard')" id="tab-dashboard" class="px-3.5 py-2 rounded-md transition text-slate-300 hover:text-white flex items-center gap-1.5 shrink-0 min-h-[40px]">
-                    <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard
-                </button>
-                <button onclick="switchTab('metas')" id="tab-metas" class="px-3.5 py-2 rounded-md transition text-slate-300 hover:text-white flex items-center gap-1.5 shrink-0 min-h-[40px]">
-                    <i data-lucide="target" class="w-4 h-4"></i> Metas
-                </button>
-            </nav>
-            <button onclick="sairDoSistema()" id="btn-sair" class="px-3.5 py-2 rounded-md transition text-slate-300 hover:text-white hover:bg-rose-700/40 flex items-center gap-1.5 shrink-0 min-h-[40px] text-sm" aria-label="Sair do sistema">
-                <i data-lucide="log-out" class="w-4 h-4"></i> Sair
-            </button>
         </header>
 
         <!-- CONTEÚDO PRINCIPAL -->
-        <main class="flex-1 p-3 md:p-6 max-w-7xl w-full mx-auto space-y-4">
+        <main class="mx-auto w-full max-w-[1320px] flex-1 space-y-4 p-3 pt-6 sm:p-6 sm:pt-8">
             
             <!-- ================= ABA 1: CONFIGURAÇÕES ================= -->
         <section id="pane-config" class="tab-content bg-white rounded-xl shadow-sm border border-slate-200 p-4 md:p-6">
@@ -1185,8 +1065,10 @@
         </main>
 
         <!-- FOOTER / CRÉDITOS -->
-        <footer class="bg-slate-900 text-slate-500 border-t border-slate-800 text-center py-4 text-xs mt-8 px-4">
-            Gestão financeira &copy; 2026 - Proprietário: <span id="proprietario-rodape" class="font-semibold text-slate-300">Érin Almeida</span>
+        <footer class="mt-10 border-t-2 border-copper-mark/70 bg-ink px-4 py-5 text-center text-xs text-white/55">
+            <div class="mx-auto max-w-[1320px]">
+                Gestão financeira &copy; 2026 · Proprietário: <span id="proprietario-rodape" class="font-semibold text-white/80">Érin Almeida</span>
+            </div>
         </footer>
 
     </div> <!-- FIM DO APP-WRAPPER -->
@@ -1824,12 +1706,16 @@
             const buttons = document.querySelectorAll('header nav button');
             buttons.forEach(btn => {
                 if(btn.id === `tab-${tabId}`) {
-                    btn.classList.add('bg-slate-700', 'text-white', 'font-semibold');
-                    btn.classList.remove('text-slate-300');
+                    // Cor não é o único sinal do estado ativo: peso da fonte e
+                    // aria-current acompanham, para quem não distingue a cor.
+                    btn.classList.add('bg-copper', 'text-white', 'font-semibold');
+                    btn.classList.remove('text-white/70');
+                    btn.setAttribute('aria-current', 'page');
                     btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
                 } else {
-                    btn.classList.remove('bg-slate-700', 'text-white', 'font-semibold');
-                    btn.classList.add('text-slate-300');
+                    btn.classList.remove('bg-copper', 'text-white', 'font-semibold');
+                    btn.classList.add('text-white/70');
+                    btn.removeAttribute('aria-current');
                 }
             });
 
