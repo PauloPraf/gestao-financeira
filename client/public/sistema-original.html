@@ -1085,7 +1085,7 @@
         <!-- FOOTER / CRÉDITOS -->
         <footer class="mt-10 border-t-2 border-copper-mark/70 bg-ink px-4 py-5 text-center text-xs text-white/55">
             <div class="mx-auto max-w-[1320px]">
-                Gestão financeira &copy; 2026 · Proprietário: <span id="proprietario-rodape" class="font-semibold text-white/80">Érin Almeida</span>
+                Gestão financeira &copy; 2026 · Proprietário: <span id="proprietario-rodape" class="font-semibold text-white/80"></span>
             </div>
         </footer>
 
@@ -1607,10 +1607,10 @@
                     <tr class="${item.tipo === 'Receita' ? 'row-receita' : 'row-despesa'}">
                         <td class="col-data">${formatarDataBr(item.data)}</td>
                         <td><span class="tipo-badge ${item.tipo === 'Receita' ? 'tipo-receita' : 'tipo-despesa'}">${item.tipo}</span></td>
-                        <td class="col-categoria">${item.categoria}</td>
-                        <td class="col-descricao">${item.descricao}</td>
+                        <td class="col-categoria">${escapeMetaTexto(item.categoria)}</td>
+                        <td class="col-descricao">${escapeMetaTexto(item.descricao)}</td>
                         <td class="col-valor ${item.tipo === 'Receita' ? 'valor-receita' : 'valor-despesa'}">R$ ${item.valor.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</td>
-                        <td class="col-forma">${item.forma}</td>
+                        <td class="col-forma">${escapeMetaTexto(item.forma)}</td>
                     </tr>
                 `;
             });
@@ -1679,7 +1679,7 @@
                             <h1>Registros do período</h1>
                             <h2>${formatarDataBr(dataInicio)} a ${formatarDataBr(dataFim)}</h2>
                         </div>
-                        <div class="report-meta"><strong>Documento emitido em</strong><br>${formatarDataBr(new Date().toISOString().substring(0, 10))}<br><span>Proprietário: Érin Almeida</span></div>
+                        <div class="report-meta"><strong>Documento emitido em</strong><br>${formatarDataBr(new Date().toISOString().substring(0, 10))}<br><span>Proprietário: ${escapeMetaTexto(configuracoes.proprietario || "—")}</span></div>
                     </header>
                     <div class="resumo-container">
                         <div class="resumo-card">
@@ -1731,10 +1731,11 @@
             anoSelecionadoDashboard = new Date().getFullYear().toString();
 
             carregarConfiguracoesEmTela();
+            aplicarProprietarioNoRodape();
             atualizarCategoriasSelect();
             renderizarTabelas();
             atualizarControlesCaixa();
-            switchTab('dashboard'); 
+            switchTab('dashboard');
         }
 
         function switchTab(tabId) {
@@ -1913,6 +1914,13 @@
             salvarLocalStorage(); renderizarMetas(); showToast('Meta excluída.', 'success');
         }
 
+        // O rodapé tinha o nome cravado no HTML, então configuracoes.proprietario
+        // existia mas não aparecia em lugar nenhum.
+        function aplicarProprietarioNoRodape() {
+            const el = document.getElementById('proprietario-rodape');
+            if (el) el.textContent = configuracoes.proprietario || '—';
+        }
+
         function carregarConfiguracoesEmTela() {
             const saldoIniInput = document.getElementById('cfg-saldo-inicial');
             if (saldoIniInput) saldoIniInput.value = configuracoes.saldoInicial;
@@ -1969,6 +1977,11 @@
             salvarLocalStorage();
             atualizarControlesCaixa();
             renderizarTabelas();
+            // Faltava reconstruir os gráficos: mudar o ciclo do cartão recalculava
+            // os cards mas deixava os gráficos com a distribuição antiga, ou seja,
+            // dois números diferentes para o mesmo mês na mesma tela.
+            reconstruirGraficos();
+            aplicarProprietarioNoRodape();
             showToast("Configurações aplicadas!", "success");
         }
 
