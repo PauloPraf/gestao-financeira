@@ -325,15 +325,15 @@
 
         <!-- MODAL DE CONFIRMAÇÃO CUSTOMIZADO -->
         <div id="custom-confirm-modal" class="hidden">
-            <div class="bg-surface rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-line text-center space-y-4">
-                <div class="inline-flex bg-warning-soft p-3 rounded-full text-warning border border-amber-200">
-                    <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+            <div class="w-full max-w-sm space-y-4 rounded-section bg-surface p-6 text-center shadow-raised" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-message">
+                <div class="inline-flex rounded-full bg-warning-soft p-3 text-warning">
+                    <i data-lucide="alert-triangle" class="h-6 w-6"></i>
                 </div>
-                <h3 id="confirm-title" class="text-base font-bold text-ink">Confirmar Ação</h3>
-                <p id="confirm-message" class="text-xs text-muted leading-relaxed">Deseja realmente prosseguir?</p>
+                <h3 id="confirm-title" class="font-display text-xl text-ink">Confirmar ação</h3>
+                <p id="confirm-message" class="text-sm leading-relaxed text-muted">Deseja realmente prosseguir?</p>
                 <div class="flex gap-3 pt-2">
-                    <button onclick="closeConfirmModal(false)" class="flex-1 py-2 px-4 border border-line rounded-field text-xs font-semibold text-ink-soft hover:bg-surface-sunken transition min-h-[40px]">Cancelar</button>
-                    <button onclick="closeConfirmModal(true)" class="flex-1 py-2 px-4 bg-rose-600 hover:bg-rose-700 text-white rounded-field text-xs font-semibold shadow transition min-h-[40px]">Confirmar</button>
+                    <button onclick="closeConfirmModal(false)" class="min-h-[44px] flex-1 rounded-field bg-surface-sunken px-4 py-2 text-xs font-semibold text-ink-soft hover:bg-line">Cancelar</button>
+                    <button id="confirm-ok" onclick="closeConfirmModal(true)" class="min-h-[44px] flex-1 rounded-field bg-negative px-4 py-2 text-xs font-semibold text-white hover:bg-negative/90">Confirmar</button>
                 </div>
             </div>
         </div>
@@ -350,16 +350,16 @@
                 <div class="space-y-4 text-xs md:text-sm">
                     <div class="grid grid-cols-2 gap-3">
                         <div>
-                            <label class="block text-muted font-semibold mb-1">Data Início</label>
+                            <label for="exp-data-inicio" class="block text-muted font-semibold mb-1">Data Início</label>
                             <input type="date" id="exp-data-inicio" class="w-full border rounded-field p-2 focus:ring-2 focus:ring-blue-500 min-h-[40px]">
                         </div>
                         <div>
-                            <label class="block text-muted font-semibold mb-1">Data Fim</label>
+                            <label for="exp-data-fim" class="block text-muted font-semibold mb-1">Data Fim</label>
                             <input type="date" id="exp-data-fim" class="w-full border rounded-field p-2 focus:ring-2 focus:ring-blue-500 min-h-[40px]">
                         </div>
                     </div>
                     <div>
-                        <label class="block text-muted font-semibold mb-1">Tipo de Registro</label>
+                        <label for="exp-tipo" class="block text-muted font-semibold mb-1">Tipo de Registro</label>
                         <select id="exp-tipo" class="w-full bg-surface border rounded-field p-2 focus:ring-2 focus:ring-blue-500 min-h-[40px]">
                             <option value="Todos">Todos (Receitas e Despesas)</option>
                             <option value="Receita">Apenas Receitas</option>
@@ -431,11 +431,11 @@
                         <i data-lucide="coins" class="w-4 h-4 text-positive"></i> Ponto de Partida Financeiro
                     </h3>
                         <div>
-                            <label class="block text-[10px] font-semibold text-muted uppercase tracking-wider mb-1">Saldo Inicial da Conta (R$)</label>
+                            <label for="cfg-saldo-inicial" class="block text-[10px] font-semibold text-muted uppercase tracking-wider mb-1">Saldo Inicial da Conta (R$)</label>
                             <input type="number" id="cfg-saldo-inicial" value="2000.00" class="w-full bg-surface border border-line rounded-field px-3 py-2 text-ink focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm min-h-[40px]" step="0.01">
                         </div>
                         <div>
-                            <label class="block text-[10px] font-semibold text-muted uppercase tracking-wider mb-1">Data de Referência</label>
+                            <label for="cfg-data-inicial" class="block text-[10px] font-semibold text-muted uppercase tracking-wider mb-1">Data de Referência</label>
                             <input type="date" id="cfg-data-inicial" value="2026-06-01" class="w-full bg-surface border border-line rounded-field px-3 py-2 text-ink focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm min-h-[40px]">
                         </div>
                         <button onclick="salvarConfiguracoes()" class="w-full bg-copper hover:bg-copper-mark text-white font-medium py-2.5 px-4 rounded-field transition duration-150 flex items-center justify-center gap-2 text-sm min-h-[44px]">
@@ -456,15 +456,15 @@
                             </span>
                             <div class="grid grid-cols-3 gap-2">
                                 <div>
-                                    <label class="block text-[9px] font-semibold text-muted mb-0.5">Dia Início</label>
+                                    <label for="cfg-santander-inicio" class="block text-[9px] font-semibold text-muted mb-0.5">Dia Início</label>
                                     <input type="number" id="cfg-santander-inicio" value="7" min="1" max="31" class="w-full bg-surface border border-line rounded px-2 py-1.5 text-ink text-xs text-center min-h-[36px]">
                                 </div>
                                 <div>
-                                    <label class="block text-[9px] font-semibold text-muted mb-0.5">Dia Fim</label>
+                                    <label for="cfg-santander-fim" class="block text-[9px] font-semibold text-muted mb-0.5">Dia Fim</label>
                                     <input type="number" id="cfg-santander-fim" value="6" min="1" max="31" class="w-full bg-surface border border-line rounded px-2 py-1.5 text-ink text-xs text-center min-h-[36px]">
                                 </div>
                                 <div>
-                                    <label class="block text-[9px] font-semibold text-muted mb-0.5">Venc.</label>
+                                    <label for="cfg-santander-vencimento" class="block text-[9px] font-semibold text-muted mb-0.5">Venc.</label>
                                     <input type="number" id="cfg-santander-vencimento" value="12" min="1" max="31" class="w-full bg-surface border border-line rounded px-2 py-1.5 text-ink text-xs text-center min-h-[36px]">
                                 </div>
                             </div>
@@ -477,15 +477,15 @@
                             </span>
                             <div class="grid grid-cols-3 gap-2">
                                 <div>
-                                    <label class="block text-[9px] font-semibold text-muted mb-0.5">Dia Início</label>
+                                    <label for="cfg-bradesco-inicio" class="block text-[9px] font-semibold text-muted mb-0.5">Dia Início</label>
                                     <input type="number" id="cfg-bradesco-inicio" value="10" min="1" max="31" class="w-full bg-surface border border-line rounded px-2 py-1.5 text-ink text-xs text-center min-h-[36px]">
                                 </div>
                                 <div>
-                                    <label class="block text-[9px] font-semibold text-muted mb-0.5">Dia Fim</label>
+                                    <label for="cfg-bradesco-fim" class="block text-[9px] font-semibold text-muted mb-0.5">Dia Fim</label>
                                     <input type="number" id="cfg-bradesco-fim" value="9" min="1" max="31" class="w-full bg-surface border border-line rounded px-2 py-1.5 text-ink text-xs text-center min-h-[36px]">
                                 </div>
                                 <div>
-                                    <label class="block text-[9px] font-semibold text-muted mb-0.5">Venc.</label>
+                                    <label for="cfg-bradesco-vencimento" class="block text-[9px] font-semibold text-muted mb-0.5">Venc.</label>
                                     <input type="number" id="cfg-bradesco-vencimento" value="15" min="1" max="31" class="w-full bg-surface border border-line rounded px-2 py-1.5 text-ink text-xs text-center min-h-[36px]">
                                 </div>
                             </div>
@@ -499,7 +499,7 @@
                         </h3>
                         <div class="space-y-3">
                             <div class="flex gap-2">
-                                <input type="text" id="nova-categoria" placeholder="Nova Categoria..." class="flex-1 bg-surface border border-line rounded-field px-3 py-2 text-ink focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm min-h-[40px]">
+                                <input type="text" id="nova-categoria" aria-label="Nome da nova categoria" placeholder="Nova Categoria..." class="flex-1 bg-surface border border-line rounded-field px-3 py-2 text-ink focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm min-h-[40px]">
                                 <button onclick="adicionarCategoria()" class="bg-teal hover:bg-ink text-white font-medium px-4 py-2 rounded-field transition duration-150 flex items-center justify-center min-w-[44px] min-h-[40px]">
                                     <i data-lucide="plus" class="w-5 h-5"></i>
                                 </button>
@@ -545,28 +545,28 @@
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
                         <div>
-                            <label class="block text-xs font-semibold text-muted mb-1">Data</label>
+                            <label for="lan-data" class="block text-xs font-semibold text-muted mb-1">Data</label>
                             <input type="date" id="lan-data" class="w-full border border-line rounded-field px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 min-h-[44px]">
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-muted mb-1">Tipo de Lançamento</label>
+                            <label for="lan-tipo" class="block text-xs font-semibold text-muted mb-1">Tipo de Lançamento</label>
                             <select id="lan-tipo" class="w-full border border-line rounded-field px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 bg-surface min-h-[44px]">
                                 <option value="Receita">Receita</option>
                                 <option value="Despesa">Despesa</option>
                             </select>
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-muted mb-1">Categoria</label>
+                            <label for="lan-categoria" class="block text-xs font-semibold text-muted mb-1">Categoria</label>
                             <select id="lan-categoria" class="w-full border border-line rounded-field px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 bg-surface min-h-[44px]"></select>
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-muted mb-1">Descrição</label>
+                            <label for="lan-descricao" class="block text-xs font-semibold text-muted mb-1">Descrição</label>
                             <input type="text" id="lan-descricao" placeholder="Ex: Salário, Supermercado..." class="w-full border border-line rounded-field px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 min-h-[44px]">
                         </div>
 
                         <!-- Forma de Pagamento -->
                         <div>
-                            <label class="block text-xs font-semibold text-muted mb-1">Forma de Pagamento</label>
+                            <label for="lan-forma" class="block text-xs font-semibold text-muted mb-1">Forma de Pagamento</label>
                             <select id="lan-forma" onchange="handleFormaPagamentoChange()" class="w-full border border-line rounded-field px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 bg-surface min-h-[44px]">
                                 <option value="PIX">PIX</option>
                                 <option value="Cartão de Crédito - Santander">Cartão de Crédito - Santander</option>
@@ -582,7 +582,7 @@
 
                         <!-- À Vista ou A Prazo -->
                         <div id="wrapper-prazo-tipo">
-                            <label class="block text-xs font-semibold text-muted mb-1">Termo de Pagamento</label>
+                            <label for="lan-prazo-tipo" class="block text-xs font-semibold text-muted mb-1">Termo de Pagamento</label>
                             <select id="lan-prazo-tipo" onchange="handlePrazoTipoChange()" class="w-full border border-line rounded-field px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 bg-surface min-h-[44px]">
                                 <option value="A Vista">À Vista</option>
                                 <option value="A Prazo">A Prazo (Parcelado)</option>
@@ -591,18 +591,18 @@
 
                         <!-- Quantidade de Parcelas -->
                         <div id="wrapper-prazo-parcelas" class="hidden">
-                            <label class="block text-xs font-semibold text-copper mb-1">Quant. Parcelas</label>
+                            <label for="lan-parcelas" class="block text-xs font-semibold text-copper mb-1">Quant. Parcelas</label>
                             <input type="number" id="lan-parcelas" value="2" min="2" max="72" class="w-full border border-blue-300 bg-blue-50/35 rounded-field px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 min-h-[44px]">
                         </div>
                         
                         <!-- Campo Geral de Valor Principal -->
                         <div id="wrapper-valor">
-                            <label class="block text-xs font-semibold text-muted mb-1">Valor Total (R$)</label>
+                            <label for="lan-valor" class="block text-xs font-semibold text-muted mb-1">Valor Total (R$)</label>
                             <input type="number" id="lan-valor" placeholder="0,00" step="0.01" class="w-full border border-line rounded-field px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 min-h-[44px]">
                         </div>
 
                         <div class="col-span-1 sm:col-span-2">
-                            <label class="block text-xs font-semibold text-muted mb-1">Observações</label>
+                            <label for="lan-obs" class="block text-xs font-semibold text-muted mb-1">Observações</label>
                             <input type="text" id="lan-obs" placeholder="Campo livre..." class="w-full border border-line rounded-field px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 min-h-[44px]">
                         </div>
                     </div>
@@ -614,26 +614,26 @@
                         </h3>
                         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4">
                             <div>
-                                <label class="block text-xs font-semibold text-blue-700 mb-1">Vincular ao Cartão</label>
+                                <label for="cre-cartao" class="block text-xs font-semibold text-blue-700 mb-1">Vincular ao Cartão</label>
                                 <select id="cre-cartao" class="w-full bg-surface border border-line rounded-field px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 min-h-[44px]">
                                     <option value="Santander">Santander</option>
                                     <option value="Bradesco">Bradesco</option>
                                 </select>
                             </div>
                             <div>
-                                <label class="block text-xs font-semibold text-blue-700 mb-1">Valor Recebido (Receita)</label>
+                                <label for="cre-valor-recebido" class="block text-xs font-semibold text-blue-700 mb-1">Valor Recebido (Receita)</label>
                                 <input type="number" id="cre-valor-recebido" placeholder="0,00" step="0.01" oninput="calcularJurosAutomatico()" class="w-full bg-surface border border-line rounded-field px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 font-semibold text-positive min-h-[44px]">
                             </div>
                             <div>
-                                <label class="block text-xs font-semibold text-blue-700 mb-1">Valor Total a Pagar (Cartão)</label>
+                                <label for="cre-valor-pagar" class="block text-xs font-semibold text-blue-700 mb-1">Valor Total a Pagar (Cartão)</label>
                                 <input type="number" id="cre-valor-pagar" placeholder="0,00" step="0.01" oninput="calcularJurosAutomatico()" class="w-full bg-surface border border-line rounded-field px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 font-semibold text-red-700 min-h-[44px]">
                             </div>
                             <div>
-                                <label class="block text-xs font-semibold text-blue-700 mb-1">Juros Calculados (Aut.)</label>
+                                <label for="cre-juros" class="block text-xs font-semibold text-blue-700 mb-1">Juros Calculados (Aut.)</label>
                                 <input type="text" id="cre-juros" disabled class="w-full bg-surface-sunken border border-line rounded-field px-3 py-2.5 text-sm font-bold text-warning min-h-[44px]" value="R$ 0,00">
                             </div>
                             <div>
-                                <label class="block text-xs font-semibold text-blue-700 mb-1">Nº de Parcelas no Cartão</label>
+                                <label for="cre-parcelas" class="block text-xs font-semibold text-blue-700 mb-1">Nº de Parcelas no Cartão</label>
                                 <input type="number" id="cre-parcelas" value="2" min="1" class="w-full bg-surface border border-line rounded-field px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 min-h-[44px]">
                             </div>
                         </div>
@@ -657,7 +657,7 @@
                         
                         <div class="flex flex-wrap gap-2 items-center text-xs w-full md:w-auto">
                             <span class="text-muted font-medium">Filtro:</span>
-                            <select id="filtro-tipo" onchange="renderizarTabelas()" class="border border-line rounded px-2.5 py-1.5 bg-surface min-h-[36px]">
+                            <select id="filtro-tipo" aria-label="Filtrar registros por tipo" onchange="renderizarTabelas()" class="border border-line rounded px-2.5 py-1.5 bg-surface min-h-[36px]">
                                 <option value="Todos">Todos</option>
                                 <option value="Receita">Receitas</option>
                                 <option value="Despesa">Despesas</option>
@@ -680,35 +680,35 @@
                         </div>
                         <div id="painel-filtros-avancados" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-3 border-t border-dashed border-line">
                             <div class="lg:col-span-2">
-                                <label class="block text-[10px] font-semibold text-muted uppercase tracking-wider mb-1">Buscar em descrição, observação ou forma</label>
+                                <label for="filtro-busca-livre" class="block text-[10px] font-semibold text-muted uppercase tracking-wider mb-1">Buscar em descrição, observação ou forma</label>
                                 <input type="search" id="filtro-busca-livre" oninput="renderizarTabelas()" placeholder="Ex.: supermercado, cartão, pagamento..." class="w-full border border-line rounded-field px-3 py-2 text-xs min-h-[38px]">
                             </div>
                             <div>
-                                <label class="block text-[10px] font-semibold text-muted uppercase tracking-wider mb-1">Categoria</label>
+                                <label for="filtro-categoria" class="block text-[10px] font-semibold text-muted uppercase tracking-wider mb-1">Categoria</label>
                                 <select id="filtro-categoria" onchange="renderizarTabelas()" class="w-full border border-line rounded-field px-3 py-2 text-xs min-h-[38px]"><option value="Todos">Todas as categorias</option></select>
                             </div>
                             <div>
-                                <label class="block text-[10px] font-semibold text-muted uppercase tracking-wider mb-1">Forma de pagamento</label>
+                                <label for="filtro-forma" class="block text-[10px] font-semibold text-muted uppercase tracking-wider mb-1">Forma de pagamento</label>
                                 <select id="filtro-forma" onchange="renderizarTabelas()" class="w-full border border-line rounded-field px-3 py-2 text-xs min-h-[38px]"><option value="Todos">Todas as formas</option><option>PIX</option><option>Cartão de Crédito - Santander</option><option>Cartão de Crédito - Bradesco</option><option>Cartão de Débito</option><option>Financiamento</option><option>Dinheiro</option><option>Transferência</option><option>Boleto</option><option>PIX no Crédito</option></select>
                             </div>
                             <div>
-                                <label class="block text-[10px] font-semibold text-muted uppercase tracking-wider mb-1">Data inicial</label>
+                                <label for="filtro-data-inicio" class="block text-[10px] font-semibold text-muted uppercase tracking-wider mb-1">Data inicial</label>
                                 <input type="date" id="filtro-data-inicio" onchange="renderizarTabelas()" class="w-full border border-line rounded-field px-3 py-2 text-xs min-h-[38px]">
                             </div>
                             <div>
-                                <label class="block text-[10px] font-semibold text-muted uppercase tracking-wider mb-1">Data final</label>
+                                <label for="filtro-data-fim" class="block text-[10px] font-semibold text-muted uppercase tracking-wider mb-1">Data final</label>
                                 <input type="date" id="filtro-data-fim" onchange="renderizarTabelas()" class="w-full border border-line rounded-field px-3 py-2 text-xs min-h-[38px]">
                             </div>
                             <div>
-                                <label class="block text-[10px] font-semibold text-muted uppercase tracking-wider mb-1">Valor mínimo (R$)</label>
+                                <label for="filtro-valor-min" class="block text-[10px] font-semibold text-muted uppercase tracking-wider mb-1">Valor mínimo (R$)</label>
                                 <input type="number" id="filtro-valor-min" oninput="renderizarTabelas()" min="0" step="0.01" placeholder="0,00" class="w-full border border-line rounded-field px-3 py-2 text-xs min-h-[38px]">
                             </div>
                             <div>
-                                <label class="block text-[10px] font-semibold text-muted uppercase tracking-wider mb-1">Valor máximo (R$)</label>
+                                <label for="filtro-valor-max" class="block text-[10px] font-semibold text-muted uppercase tracking-wider mb-1">Valor máximo (R$)</label>
                                 <input type="number" id="filtro-valor-max" oninput="renderizarTabelas()" min="0" step="0.01" placeholder="0,00" class="w-full border border-line rounded-field px-3 py-2 text-xs min-h-[38px]">
                             </div>
                             <div>
-                                <label class="block text-[10px] font-semibold text-muted uppercase tracking-wider mb-1">Situação do prazo</label>
+                                <label for="filtro-situacao" class="block text-[10px] font-semibold text-muted uppercase tracking-wider mb-1">Situação do prazo</label>
                                 <select id="filtro-situacao" onchange="renderizarTabelas()" class="w-full border border-line rounded-field px-3 py-2 text-xs min-h-[38px]"><option value="Todos">Todas as situações</option><option value="A Vista">À Vista</option><option value="A Prazo">A Prazo</option><option value="Em Aberto">Em Aberto</option><option value="Quitada">Quitada</option></select>
                             </div>
                             <div class="lg:col-span-4 flex justify-end">
@@ -724,16 +724,16 @@
 
                     <div class="overflow-x-auto custom-scrollbar" style="-webkit-overflow-scrolling: touch;">
                         <table class="w-full text-left text-xs md:text-sm border-collapse min-w-[700px]">
-                            <thead class="bg-surface-sunken text-ink-soft font-semibold uppercase text-[10px] sticky top-0 border-b border-line">
+                            <th scope="col"ead class="bg-surface-sunken text-ink-soft font-semibold uppercase text-[10px] sticky top-0 border-b border-line">
                                 <tr>
-                                    <th class="p-3.5">Data</th>
-                                    <th class="p-3.5">Tipo</th>
-                                    <th class="p-3.5">Categoria</th>
-                                    <th class="p-3.5">Descrição</th>
-                                    <th class="p-3.5">Termo / Status Dívida</th>
-                                    <th class="p-3.5 text-right">Valor Total</th>
-                                    <th class="p-3.5">Forma Pag.</th>
-                                    <th class="p-3.5 text-center">Ações</th>
+                                    <th scope="col" class="p-3.5">Data</th>
+                                    <th scope="col" class="p-3.5">Tipo</th>
+                                    <th scope="col" class="p-3.5">Categoria</th>
+                                    <th scope="col" class="p-3.5">Descrição</th>
+                                    <th scope="col" class="p-3.5">Termo / Status Dívida</th>
+                                    <th scope="col" class="p-3.5 text-right">Valor Total</th>
+                                    <th scope="col" class="p-3.5">Forma Pag.</th>
+                                    <th scope="col" class="p-3.5 text-center">Ações</th>
                                 </tr>
                             </thead>
                             <tbody id="tabela-lancamentos-corpo" class="divide-y divide-line text-ink"></tbody>
@@ -912,12 +912,12 @@
                         <div class="p-3 md:p-4">
                             <div class="overflow-y-auto max-h-52 custom-scrollbar border rounded bg-surface" style="-webkit-overflow-scrolling: touch;">
                                 <table class="w-full text-left text-[11px] md:text-xs">
-                                    <thead class="bg-surface-sunken text-ink-soft font-semibold sticky top-0 border-b">
+                                    <th scope="col"ead class="bg-surface-sunken text-ink-soft font-semibold sticky top-0 border-b">
                                         <tr>
-                                            <th class="p-2">Descrição</th>
-                                            <th class="p-2">Categoria</th>
-                                            <th class="p-2 text-center">Tipo</th>
-                                            <th class="p-2 text-right">Valor</th>
+                                            <th scope="col" class="p-2">Descrição</th>
+                                            <th scope="col" class="p-2">Categoria</th>
+                                            <th scope="col" class="p-2 text-center">Tipo</th>
+                                            <th scope="col" class="p-2 text-right">Valor</th>
                                         </tr>
                                     </thead>
                                     <tbody id="fatura-despesas-corpo" class="divide-y divide-line text-ink"></tbody>
@@ -937,12 +937,12 @@
                         <div class="p-3 md:p-4">
                             <div class="overflow-y-auto max-h-52 custom-scrollbar border rounded bg-surface" style="-webkit-overflow-scrolling: touch;">
                                 <table class="w-full text-left text-[11px] md:text-xs">
-                                    <thead class="bg-surface-sunken text-ink-soft font-semibold sticky top-0 border-b">
+                                    <th scope="col"ead class="bg-surface-sunken text-ink-soft font-semibold sticky top-0 border-b">
                                         <tr>
-                                            <th class="p-2">Descrição</th>
-                                            <th class="p-2">Categoria</th>
-                                            <th class="p-2 text-center">Tipo</th>
-                                            <th class="p-2 text-right">Valor</th>
+                                            <th scope="col" class="p-2">Descrição</th>
+                                            <th scope="col" class="p-2">Categoria</th>
+                                            <th scope="col" class="p-2 text-center">Tipo</th>
+                                            <th scope="col" class="p-2 text-right">Valor</th>
                                         </tr>
                                     </thead>
                                     <tbody id="fatura-receitas-corpo" class="divide-y divide-line text-ink"></tbody>
@@ -981,12 +981,12 @@
                     <div class="p-3 md:p-4">
                         <div class="overflow-y-auto max-h-52 custom-scrollbar border rounded bg-surface" style="-webkit-overflow-scrolling: touch;">
                             <table class="w-full text-left text-[11px] md:text-xs">
-                                <thead class="bg-surface-sunken text-ink-soft font-semibold sticky top-0 border-b">
+                                <th scope="col"ead class="bg-surface-sunken text-ink-soft font-semibold sticky top-0 border-b">
                                     <tr>
-                                        <th class="p-2">Descrição</th>
-                                        <th class="p-2">Categoria</th>
-                                        <th class="p-2 text-center">Tipo</th>
-                                        <th class="p-2 text-right">Valor</th>
+                                        <th scope="col" class="p-2">Descrição</th>
+                                        <th scope="col" class="p-2">Categoria</th>
+                                        <th scope="col" class="p-2 text-center">Tipo</th>
+                                        <th scope="col" class="p-2 text-right">Valor</th>
                                     </tr>
                                 </thead>
                                 <tbody id="fatura-cartao-corpo" class="divide-y divide-line text-ink"></tbody>
@@ -1005,7 +1005,7 @@
                                     <i data-lucide="pie-chart" class="w-4 h-4 text-rose-500"></i> DISTRIBUIÇÃO POR CATEGORIA
                                 </h3>
                             </div>
-                            <select id="select-mes-despesas" onchange="alterarMesFiltroDespesas(this.value)" class="border border-line rounded px-2 py-1 text-xs bg-surface min-h-[32px]">
+                            <select id="select-mes-despesas" aria-label="Mês do gráfico de distribuição por categoria" onchange="alterarMesFiltroDespesas(this.value)" class="border border-line rounded px-2 py-1 text-xs bg-surface min-h-[32px]">
                                 <option value="Todos">Todos os Meses</option>
                                 <option value="01">Janeiro</option>
                                 <option value="02">Fevereiro</option>
@@ -1034,7 +1034,7 @@
                                     <i data-lucide="credit-card" class="w-4 h-4 text-indigo-500"></i> MEIOS DE PAGAMENTO
                                 </h3>
                             </div>
-                            <select id="select-mes-formas" onchange="alterarMesFiltroFormas(this.value)" class="border border-line rounded px-2 py-1 text-xs bg-surface min-h-[32px]">
+                            <select id="select-mes-formas" aria-label="Mês do gráfico de meios de pagamento" onchange="alterarMesFiltroFormas(this.value)" class="border border-line rounded px-2 py-1 text-xs bg-surface min-h-[32px]">
                                 <option value="Todos">Todos os Meses</option>
                                 <option value="01">Janeiro</option>
                                 <option value="02">Fevereiro</option>
@@ -1257,6 +1257,17 @@
                     }
                 }
             }
+        });
+
+        // Esc fecha o modal aberto. Nenhum dos três fechava pelo teclado.
+        document.addEventListener('keydown', function(event) {
+            if (event.key !== 'Escape') return;
+            const confirmar = document.getElementById('custom-confirm-modal');
+            const exportar = document.getElementById('export-pdf-modal');
+            const aportes = document.getElementById('modal-extrato-aportes');
+            if (aportes) { fecharExtratoAportesMeta(); return; }
+            if (exportar && !exportar.classList.contains('hidden')) { fecharModalExportarPDF(); return; }
+            if (confirmar && !confirmar.classList.contains('hidden')) { closeConfirmModal(false); }
         });
 
         // --- SISTEMA E CONFIGURAÇÃO ---
@@ -1507,6 +1518,9 @@
             }, 4000);
         }
 
+        // Guarda quem tinha o foco antes do modal abrir, para devolver ao fechar.
+        let focoAnteriorModal = null;
+
         function openConfirmModal(title, msg, onConfirm) {
             const titleEl = document.getElementById('confirm-title');
             const msgEl = document.getElementById('confirm-message');
@@ -1515,12 +1529,19 @@
             if (titleEl) titleEl.innerText = title;
             if (msgEl) msgEl.innerText = msg;
             confirmCallback = onConfirm;
-            if (modalEl) modalEl.classList.remove('hidden');
+            if (modalEl) {
+                focoAnteriorModal = document.activeElement;
+                modalEl.classList.remove('hidden');
+                // Sem isso, o Tab passeia pela página atrás do overlay.
+                document.getElementById('confirm-ok')?.focus();
+            }
         }
 
         function closeConfirmModal(accepted) {
             const modalEl = document.getElementById('custom-confirm-modal');
             if (modalEl) modalEl.classList.add('hidden');
+            if (focoAnteriorModal && typeof focoAnteriorModal.focus === 'function') focoAnteriorModal.focus();
+            focoAnteriorModal = null;
             if (accepted && confirmCallback) confirmCallback();
             confirmCallback = null;
         }
@@ -1676,14 +1697,14 @@
                     </div>
                     <p class="section-label">Movimentações registradas · ${itensFiltrados.length} lançamento(s)</p>
                     <table>
-                        <thead>
+                        <th scope="col"ead>
                             <tr>
-                                <th>Data</th>
-                                <th>Tipo</th>
-                                <th>Categoria</th>
-                                <th>Descrição</th>
-                                <th style="text-align: right;">Valor</th>
-                                <th>Forma Pag.</th>
+                                <th scope="col">Data</th>
+                                <th scope="col">Tipo</th>
+                                <th scope="col">Categoria</th>
+                                <th scope="col">Descrição</th>
+                                <th scope="col" style="text-align: right;">Valor</th>
+                                <th scope="col">Forma Pag.</th>
                             </tr>
                         </thead>
                         <tbody>${rowsHtml}</tbody>
@@ -1865,7 +1886,7 @@
                             <div class="text-right"><span class="block text-[10px] font-bold uppercase tracking-wider text-muted">Total acumulado</span><strong class="mt-1 block text-lg text-[#34765d]">${formatarMoedaMeta(total)}</strong></div>
                         </div>
                         <div class="max-h-[55vh] overflow-y-auto">
-                            <table class="w-full text-left"><thead class="bg-[#eeebe4] text-[10px] uppercase tracking-wider text-muted"><tr><th class="px-4 py-3 font-bold">Nº</th><th class="px-4 py-3 font-bold">Data</th><th class="px-4 py-3 text-right font-bold">Valor</th></tr></thead><tbody>${linhas}</tbody></table>
+                            <table class="w-full text-left"><th scope="col"ead class="bg-[#eeebe4] text-[10px] uppercase tracking-wider text-muted"><tr><th scope="col" class="px-4 py-3 font-bold">Nº</th><th scope="col" class="px-4 py-3 font-bold">Data</th><th scope="col" class="px-4 py-3 text-right font-bold">Valor</th></tr></thead><tbody>${linhas}</tbody></table>
                         </div>
                         <footer class="flex justify-end border-t border-[#e6e0d6] px-5 py-4"><button type="button" onclick="fecharExtratoAportesMeta()" class="min-h-[40px] rounded-field bg-[#b56a45] px-4 text-xs font-bold text-white hover:bg-[#9d5737]">Fechar</button></footer>
                     </section>
@@ -2263,12 +2284,27 @@
         }
 
         function deletarLancamento(id) {
-            lancamentos = lancamentos.filter(item => item.id !== id);
-            salvarLocalStorage();
-            atualizarControlesCaixa();
-            renderizarTabelas();
-            reconstruirGraficos();
-            showToast("Lançamento removido.", "success");
+            // Antes o clique no "x" apagava na hora e gravava, sem confirmar e sem
+            // desfazer — num alvo pequeno, colado na borda de uma tabela que rola
+            // na horizontal. "Limpar tudo" já confirmava; excluir um item, não.
+            const item = lancamentos.find(item => item.id === id);
+            if (!item) return;
+
+            const descricao = item.descricao ? `"${item.descricao}"` : 'este lançamento';
+            const valor = `R$ ${Number(item.valor || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
+
+            openConfirmModal(
+                "Excluir lançamento",
+                `Excluir ${descricao} de ${valor}? Esta ação não pode ser desfeita.`,
+                () => {
+                    lancamentos = lancamentos.filter(item => item.id !== id);
+                    salvarLocalStorage();
+                    atualizarControlesCaixa();
+                    renderizarTabelas();
+                    reconstruirGraficos();
+                    showToast("Lançamento removido.", "success");
+                }
+            );
         }
 
         function confirmarLimparLancamentos() {
