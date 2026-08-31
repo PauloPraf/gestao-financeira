@@ -224,11 +224,11 @@
 
     <!-- TELA DE LOGIN -->
     <div id="login-screen" class="fixed inset-0 z-[99999] flex items-center justify-center bg-ink bg-[linear-gradient(150deg,rgba(181,106,69,.16),transparent_46%),radial-gradient(circle_at_82%_18%,rgba(75,130,132,.20),transparent_40%)] p-4">
-        <div class="w-full max-w-[26rem] space-y-7 rounded-section bg-surface/[.04] p-7 text-center shadow-border-dark backdrop-blur-xl sm:p-9">
+        <div class="w-full max-w-[26rem] space-y-7 rounded-section bg-white/[.04] p-7 text-center shadow-border-dark backdrop-blur-xl sm:p-9">
 
             <!-- FORMULÁRIO DE LOGIN NORMAL -->
             <div id="login-form-container" class="space-y-7">
-                <div class="mx-auto inline-flex h-20 w-20 items-center justify-center rounded-[18px] bg-surface/[.06] p-2 shadow-border-dark">
+                <div class="mx-auto inline-flex h-20 w-20 items-center justify-center rounded-[18px] bg-white/[.06] p-2 shadow-border-dark">
                     <img src="/monograma-ea.svg" alt="" class="h-full w-full rounded-field object-contain outline outline-1 -outline-offset-1 outline-white/10" />
                 </div>
 
@@ -242,7 +242,7 @@
                     <div class="relative">
                         <label for="login-password" class="sr-only">Senha de acesso</label>
                         <input type="password" id="login-password" inputmode="numeric" autocomplete="current-password" placeholder="Senha" class="min-h-[52px] w-full rounded-field bg-black/25 px-4 py-3 text-center tracking-[.35em] text-white shadow-border-dark placeholder:tracking-normal placeholder:text-white/35 focus:shadow-border-dark-hover">
-                        <button type="button" onclick="toggleLoginPasswordVisibility()" aria-label="Mostrar ou ocultar a senha" class="absolute right-1.5 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-field text-white/45 hover:bg-surface/[.07] hover:text-white/80">
+                        <button type="button" onclick="toggleLoginPasswordVisibility()" aria-label="Mostrar ou ocultar a senha" class="absolute right-1.5 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-field text-white/45 hover:bg-white/[.07] hover:text-white/80">
                             <i data-lucide="eye" id="login-eye-icon" class="h-[18px] w-[18px]"></i>
                         </button>
                     </div>
@@ -276,7 +276,7 @@
                     </div>
 
                     <div class="flex gap-3 pt-1">
-                        <button onclick="toggleRecoveryForm(false)" class="min-h-[48px] flex-1 cursor-pointer rounded-field bg-surface/[.07] text-xs font-semibold text-white/75 hover:bg-surface/[.12] hover:text-white">
+                        <button onclick="toggleRecoveryForm(false)" class="min-h-[48px] flex-1 cursor-pointer rounded-field bg-white/[.07] text-xs font-semibold text-white/75 hover:bg-white/[.12] hover:text-white">
                             Voltar
                         </button>
                         <button onclick="verificarRecuperacao()" class="min-h-[48px] flex-1 cursor-pointer rounded-field bg-copper text-xs font-semibold text-white hover:bg-copper-mark">
@@ -384,7 +384,7 @@
             <div class="mx-auto flex w-full max-w-[1320px] flex-wrap items-center gap-x-4 gap-y-3 px-4 py-2.5 sm:px-6">
 
                 <div class="flex min-w-max items-center gap-2.5">
-                    <div class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-card bg-surface/[.06] p-1 shadow-border-dark">
+                    <div class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-card bg-white/[.06] p-1 shadow-border-dark">
                         <img src="/monograma-ea.svg" alt="" class="h-full w-full rounded-field object-contain outline outline-1 -outline-offset-1 outline-white/10" />
                     </div>
                     <div class="leading-none">
@@ -393,17 +393,17 @@
                     </div>
                 </div>
 
-                <nav aria-label="Seções do sistema" class="no-scrollbar order-3 flex w-full shrink-0 gap-1 overflow-x-auto rounded-card bg-surface/[.05] p-1 text-sm shadow-border-dark sm:order-none sm:w-auto sm:flex-1 sm:justify-center" style="-webkit-overflow-scrolling: touch;">
-                    <button onclick="switchTab('config')" id="tab-config" class="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-field px-3.5 py-2 pr-3 text-white/70 hover:bg-surface/[.07] hover:text-white">
+                <nav aria-label="Seções do sistema" class="no-scrollbar order-3 flex w-full shrink-0 gap-1 overflow-x-auto rounded-card bg-white/[.05] p-1 text-sm shadow-border-dark sm:order-none sm:w-auto sm:flex-1 sm:justify-center" style="-webkit-overflow-scrolling: touch;">
+                    <button onclick="switchTab('config')" id="tab-config" class="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-field px-3.5 py-2 pr-3 text-white/70 hover:bg-white/[.07] hover:text-white">
                         <i data-lucide="sliders" class="h-4 w-4"></i> Configurações
                     </button>
-                    <button onclick="switchTab('lancamentos')" id="tab-lancamentos" class="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-field px-3.5 py-2 pr-3 text-white/70 hover:bg-surface/[.07] hover:text-white">
+                    <button onclick="switchTab('lancamentos')" id="tab-lancamentos" class="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-field px-3.5 py-2 pr-3 text-white/70 hover:bg-white/[.07] hover:text-white">
                         <i data-lucide="arrow-left-right" class="h-4 w-4"></i> Lançamentos
                     </button>
-                    <button onclick="switchTab('dashboard')" id="tab-dashboard" class="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-field px-3.5 py-2 pr-3 text-white/70 hover:bg-surface/[.07] hover:text-white">
+                    <button onclick="switchTab('dashboard')" id="tab-dashboard" class="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-field px-3.5 py-2 pr-3 text-white/70 hover:bg-white/[.07] hover:text-white">
                         <i data-lucide="layout-dashboard" class="h-4 w-4"></i> Dashboard
                     </button>
-                    <button onclick="switchTab('metas')" id="tab-metas" class="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-field px-3.5 py-2 pr-3 text-white/70 hover:bg-surface/[.07] hover:text-white">
+                    <button onclick="switchTab('metas')" id="tab-metas" class="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-field px-3.5 py-2 pr-3 text-white/70 hover:bg-white/[.07] hover:text-white">
                         <i data-lucide="target" class="h-4 w-4"></i> Metas
                     </button>
                 </nav>
@@ -450,45 +450,39 @@
                         </h3>
                         
                         <!-- Santander -->
-                        <div class="border-b pb-3 mb-3">
-                            <span class="text-xs font-bold text-red-600 flex items-center gap-1 mb-2">
-                                <span class="w-2.5 h-2.5 rounded-full bg-red-600"></span> Cartão Santander
+                        <div class="mb-4 border-b border-line pb-4">
+                            <span class="mb-2 flex items-center gap-1.5 text-xs font-bold text-negative">
+                                <span class="h-2.5 w-2.5 rounded-full bg-negative"></span> Cartão Santander
                             </span>
-                            <div class="grid grid-cols-3 gap-2">
+                            <div class="grid grid-cols-2 gap-2">
                                 <div>
-                                    <label for="cfg-santander-inicio" class="block text-[9px] font-semibold text-muted mb-0.5">Dia Início</label>
-                                    <input type="number" id="cfg-santander-inicio" value="7" min="1" max="31" class="w-full bg-surface border border-line rounded px-2 py-1.5 text-ink text-xs text-center min-h-[36px]">
+                                    <label for="cfg-santander-fim" class="mb-1 block text-[9px] font-bold uppercase tracking-wider text-muted">Fechamento</label>
+                                    <input type="number" id="cfg-santander-fim" value="6" min="1" max="31" oninput="atualizarResumoCiclo()" class="min-h-[44px] w-full rounded-field bg-surface px-2 text-center text-ink shadow-border focus:shadow-border-hover">
                                 </div>
                                 <div>
-                                    <label for="cfg-santander-fim" class="block text-[9px] font-semibold text-muted mb-0.5">Dia Fim</label>
-                                    <input type="number" id="cfg-santander-fim" value="6" min="1" max="31" class="w-full bg-surface border border-line rounded px-2 py-1.5 text-ink text-xs text-center min-h-[36px]">
-                                </div>
-                                <div>
-                                    <label for="cfg-santander-vencimento" class="block text-[9px] font-semibold text-muted mb-0.5">Venc.</label>
-                                    <input type="number" id="cfg-santander-vencimento" value="12" min="1" max="31" class="w-full bg-surface border border-line rounded px-2 py-1.5 text-ink text-xs text-center min-h-[36px]">
+                                    <label for="cfg-santander-vencimento" class="mb-1 block text-[9px] font-bold uppercase tracking-wider text-muted">Vencimento</label>
+                                    <input type="number" id="cfg-santander-vencimento" value="12" min="1" max="31" oninput="atualizarResumoCiclo()" class="min-h-[44px] w-full rounded-field bg-surface px-2 text-center text-ink shadow-border focus:shadow-border-hover">
                                 </div>
                             </div>
+                            <p id="resumo-ciclo-santander" class="mt-2 text-[11px] leading-relaxed text-muted"></p>
                         </div>
 
                         <!-- Bradesco -->
                         <div>
-                            <span class="text-xs font-bold text-copper flex items-center gap-1 mb-2">
-                                <span class="w-2.5 h-2.5 rounded-full bg-copper" style="background-color:#2563eb !important"></span> Cartão Bradesco
+                            <span class="mb-2 flex items-center gap-1.5 text-xs font-bold text-teal">
+                                <span class="h-2.5 w-2.5 rounded-full bg-teal"></span> Cartão Bradesco
                             </span>
-                            <div class="grid grid-cols-3 gap-2">
+                            <div class="grid grid-cols-2 gap-2">
                                 <div>
-                                    <label for="cfg-bradesco-inicio" class="block text-[9px] font-semibold text-muted mb-0.5">Dia Início</label>
-                                    <input type="number" id="cfg-bradesco-inicio" value="10" min="1" max="31" class="w-full bg-surface border border-line rounded px-2 py-1.5 text-ink text-xs text-center min-h-[36px]">
+                                    <label for="cfg-bradesco-fim" class="mb-1 block text-[9px] font-bold uppercase tracking-wider text-muted">Fechamento</label>
+                                    <input type="number" id="cfg-bradesco-fim" value="9" min="1" max="31" oninput="atualizarResumoCiclo()" class="min-h-[44px] w-full rounded-field bg-surface px-2 text-center text-ink shadow-border focus:shadow-border-hover">
                                 </div>
                                 <div>
-                                    <label for="cfg-bradesco-fim" class="block text-[9px] font-semibold text-muted mb-0.5">Dia Fim</label>
-                                    <input type="number" id="cfg-bradesco-fim" value="9" min="1" max="31" class="w-full bg-surface border border-line rounded px-2 py-1.5 text-ink text-xs text-center min-h-[36px]">
-                                </div>
-                                <div>
-                                    <label for="cfg-bradesco-vencimento" class="block text-[9px] font-semibold text-muted mb-0.5">Venc.</label>
-                                    <input type="number" id="cfg-bradesco-vencimento" value="15" min="1" max="31" class="w-full bg-surface border border-line rounded px-2 py-1.5 text-ink text-xs text-center min-h-[36px]">
+                                    <label for="cfg-bradesco-vencimento" class="mb-1 block text-[9px] font-bold uppercase tracking-wider text-muted">Vencimento</label>
+                                    <input type="number" id="cfg-bradesco-vencimento" value="15" min="1" max="31" oninput="atualizarResumoCiclo()" class="min-h-[44px] w-full rounded-field bg-surface px-2 text-center text-ink shadow-border focus:shadow-border-hover">
                                 </div>
                             </div>
+                            <p id="resumo-ciclo-bradesco" class="mt-2 text-[11px] leading-relaxed text-muted"></p>
                         </div>
                     </div>
 
@@ -805,7 +799,16 @@
                         </div>
                         <div>
                             <span id="dash-card-caixa" class="tabular block font-display text-[2.4rem] leading-none tracking-tight lg:text-[3rem]">R$ 0,00</span>
-                            <span id="badge-caixa" class="mt-3 inline-block truncate rounded-full bg-surface/[.08] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white/70">Saldo</span>
+                            <span id="badge-caixa" class="mt-3 inline-block truncate rounded-full bg-white/[.08] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white/70">Saldo</span>
+
+                            <!-- O que o card antigo escondia: o dinheiro já gasto no
+                                 cartão que ainda não saiu da conta. Sem esta linha o
+                                 saldo parece maior do que o disponível de fato. -->
+                            <div class="mt-4 flex items-center justify-between gap-3 border-t border-white/10 pt-3">
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-white/45">A pagar em faturas</span>
+                                <span id="dash-card-comprometido" class="tabular text-sm font-semibold text-copper-mark">R$ 0,00</span>
+                            </div>
+                            <p id="dash-card-livre" class="mt-1.5 text-[11px] leading-snug text-white/40"></p>
                         </div>
                     </div>
 
@@ -1409,26 +1412,54 @@
             return texto;
         }
 
+        function configDoCartao(cardType) {
+            return cardType === 'Bradesco' ? configuracoes.bradesco : configuracoes.santander;
+        }
+
+        // O ciclo é identificado pelo mês em que ABRE. Um ciclo que abre em
+        // junho fecha no dia "fim" de julho e vence no dia "vencimento" de julho.
+        //
+        // Antes esta função usava apenas "inicio" e o campo "fim" (dia de
+        // fechamento), que o usuário configurava na tela, não entrava em conta
+        // nenhuma — mudar o fechamento de 6 para 28 não alterava nada.
+        // Agora o fechamento é a fonte de verdade e "inicio" é derivado dele
+        // (abre no dia seguinte ao fechamento), que é como cartão funciona.
         function obterMesCicloCartao(dataCompra, parcelaNum = 0, cardType = 'Santander') {
-            let dt = new Date(dataCompra + 'T00:00:00');
-            let dia = dt.getDate();
-            let mes = dt.getMonth(); 
-            let ano = dt.getFullYear();
+            const dt = new Date(dataCompra + 'T00:00:00');
+            const dia = dt.getDate();
+            let mes = dt.getMonth();
+            const ano = dt.getFullYear();
 
-            const configCartao = cardType === 'Bradesco' ? configuracoes.bradesco : configuracoes.santander;
-            const inicio = configCartao.inicio;
+            const fechamento = Number(configDoCartao(cardType).fim) || 1;
 
-            if (dia < inicio) {
-                mes -= 1;
-            }
-            
+            // Comprou até o dia do fechamento: entra no ciclo que abriu no mês
+            // anterior e fecha agora. Comprou depois: entra no ciclo que abre hoje.
+            if (dia <= fechamento) mes -= 1;
+
             mes += parcelaNum;
-            
-            let dataAjustada = new Date(ano, mes, 1);
-            let finalMes = String(dataAjustada.getMonth() + 1).padStart(2, '0');
-            let finalAno = dataAjustada.getFullYear();
-            
-            return `${finalAno}-${finalMes}`;
+
+            const dataAjustada = new Date(ano, mes, 1);
+            return `${dataAjustada.getFullYear()}-${String(dataAjustada.getMonth() + 1).padStart(2, '0')}`;
+        }
+
+        // Data em que a fatura do ciclo "AAAA-MM" efetivamente sai da conta.
+        // O ciclo abre no mês MM e vence no mês seguinte, no dia configurado.
+        // Meses curtos são tratados: vencimento 31 em fevereiro vira o último dia.
+        function dataVencimentoFatura(anoMesCiclo, cardType = 'Santander') {
+            const [ano, mes] = String(anoMesCiclo).split('-').map(Number);
+            if (!ano || !mes) return null;
+            const diaVenc = Number(configDoCartao(cardType).vencimento) || 1;
+            const ultimoDiaDoMes = new Date(ano, mes + 1, 0).getDate();
+            const d = new Date(ano, mes, Math.min(diaVenc, ultimoDiaDoMes));
+            d.setHours(0, 0, 0, 0);
+            return d;
+        }
+
+        // Mês "AAAA-MM" em que a fatura desse ciclo debita o caixa.
+        function mesVencimentoFatura(anoMesCiclo, cardType = 'Santander') {
+            const d = dataVencimentoFatura(anoMesCiclo, cardType);
+            if (!d) return null;
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
         }
 
         // --- PLUGIN DE CONFIGURAÇÃO DE LEGENDAS DE GRÁFICOS (DESKTOP/MOBILE ADAPTÁVEL) ---
@@ -1899,7 +1930,7 @@
                     <section class="w-full max-w-lg overflow-hidden rounded-2xl bg-[#fbfaf7] border border-[#e6e0d6] shadow-2xl" role="dialog" aria-modal="true" aria-labelledby="titulo-extrato-aportes">
                         <header class="flex items-start justify-between gap-4 border-b border-[#e6e0d6] bg-[#18343b] px-5 py-4 text-white">
                             <div><p class="text-[10px] font-bold uppercase tracking-[.18em] text-[#e8b18c]">Histórico financeiro</p><h2 id="titulo-extrato-aportes" class="mt-1 text-lg font-bold">Extrato de aportes · ${escapeMetaTexto(meta.nome)}</h2></div>
-                            <button type="button" onclick="fecharExtratoAportesMeta()" class="min-h-[44px] min-w-[44px] rounded-full text-white/80 hover:bg-surface/10 hover:text-white" aria-label="Fechar extrato">&times;</button>
+                            <button type="button" onclick="fecharExtratoAportesMeta()" class="min-h-[44px] min-w-[44px] rounded-full text-white/80 hover:bg-white/10 hover:text-white" aria-label="Fechar extrato">&times;</button>
                         </header>
                         <div class="grid grid-cols-2 gap-3 border-b border-[#e6e0d6] bg-[#f4f1eb] px-5 py-4">
                             <div><span class="block text-[10px] font-bold uppercase tracking-wider text-muted">Aportes</span><strong class="mt-1 block text-lg text-[#26363a]">${aportes.length}</strong></div>
@@ -1981,6 +2012,24 @@
             );
         }
 
+        // Explica em português o que os dois números fazem, para o usuário não
+        // precisar deduzir o comportamento do ciclo a partir de dois campos soltos.
+        function atualizarResumoCiclo() {
+            const meses = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+            [['santander','resumo-ciclo-santander'],['bradesco','resumo-ciclo-bradesco']].forEach(([chave, elId]) => {
+                const el = document.getElementById(elId);
+                if (!el) return;
+                const campoFim = document.getElementById(`cfg-${chave}-fim`);
+                const campoVenc = document.getElementById(`cfg-${chave}-venc` + 'imento');
+                const fim = parseInt(campoFim?.value) || configuracoes[chave].fim;
+                const venc = parseInt(campoVenc?.value) || configuracoes[chave].vencimento;
+                const hoje = new Date();
+                const mesExemplo = meses[hoje.getMonth()];
+                const mesSeguinte = meses[(hoje.getMonth() + 1) % 12];
+                el.textContent = `Compras até o dia ${fim} de ${mesExemplo} entram na fatura que fecha no dia ${fim} e sai do caixa no dia ${venc} de ${mesSeguinte}.`;
+            });
+        }
+
         // O rodapé tinha o nome cravado no HTML, então configuracoes.proprietario
         // existia mas não aparecia em lugar nenhum.
         function aplicarProprietarioNoRodape() {
@@ -1995,19 +2044,20 @@
             const dataIniInput = document.getElementById('cfg-data-inicial');
             if (dataIniInput) dataIniInput.value = configuracoes.dataInicial;
 
-            const sInicio = document.getElementById('cfg-santander-inicio');
-            if (sInicio) sInicio.value = configuracoes.santander.inicio;
+            // "Dia Início" deixou de ser campo: o ciclo abre no dia seguinte ao
+            // fechamento, então era um segundo valor que podia contradizer o
+            // primeiro sem que nada avisasse.
             const sFim = document.getElementById('cfg-santander-fim');
             if (sFim) sFim.value = configuracoes.santander.fim;
             const sVenc = document.getElementById('cfg-santander-vencimento');
             if (sVenc) sVenc.value = configuracoes.santander.vencimento;
 
-            const bInicio = document.getElementById('cfg-bradesco-inicio');
-            if (bInicio) bInicio.value = configuracoes.bradesco.inicio;
             const bFim = document.getElementById('cfg-bradesco-fim');
             if (bFim) bFim.value = configuracoes.bradesco.fim;
             const bVenc = document.getElementById('cfg-bradesco-vencimento');
             if (bVenc) bVenc.value = configuracoes.bradesco.vencimento;
+
+            atualizarResumoCiclo();
 
             const divLista = document.getElementById('lista-categorias');
             if (divLista) {
@@ -2033,13 +2083,13 @@
             configuracoes.saldoInicial = sIniInput ? (parseFloat(sIniInput.value) || 0) : 2000.00;
             configuracoes.dataInicial = dIniInput ? dIniInput.value : "2026-06-01";
 
-            configuracoes.santander.inicio = parseInt(document.getElementById('cfg-santander-inicio').value) || 7;
             configuracoes.santander.fim = parseInt(document.getElementById('cfg-santander-fim').value) || 6;
             configuracoes.santander.vencimento = parseInt(document.getElementById('cfg-santander-vencimento').value) || 12;
+            configuracoes.santander.inicio = (configuracoes.santander.fim % 31) + 1; // derivado, mantido por compatibilidade
 
-            configuracoes.bradesco.inicio = parseInt(document.getElementById('cfg-bradesco-inicio').value) || 10;
             configuracoes.bradesco.fim = parseInt(document.getElementById('cfg-bradesco-fim').value) || 9;
             configuracoes.bradesco.vencimento = parseInt(document.getElementById('cfg-bradesco-vencimento').value) || 15;
+            configuracoes.bradesco.inicio = (configuracoes.bradesco.fim % 31) + 1;
 
             salvarLocalStorage();
             atualizarControlesCaixa();
@@ -2401,22 +2451,67 @@
         }
 
         // --- ATUALIZAR CARD DE CONTROLES DE CAIXA REATIVO ---
-        function atualizarControlesCaixa() {
-            let saldoAcumuladoFiltro = configuracoes.saldoInicial;
-            const formasSaidaCaixaReal = ['PIX', 'Transferência', 'Boleto', 'Cartão de Débito', 'Dinheiro'];
+        // Saldo em caixa até o fim do mês selecionado.
+        //
+        // O erro anterior: gasto no cartão e financiamento não estavam na lista
+        // de "saídas de caixa" e não saíam em mês nenhum, porque não existia o
+        // conceito de pagar a fatura. O saldo só crescia, e os próprios cards da
+        // tela não fechavam entre si (caixa 6.300 onde receitas menos despesas
+        // davam 5.820 — a diferença eram exatamente as parcelas de cartão).
+        //
+        // Agora: compra no cartão entra na fatura do ciclo e a fatura inteira
+        // debita o caixa no mês do vencimento. Financiamento debita na parcela.
+        function calcularSaldoEmCaixa(ateAnoMes) {
+            let saldo = Number(configuracoes.saldoInicial) || 0;
+            const formasSaidaDireta = ['PIX', 'Transferência', 'Boleto', 'Cartão de Débito', 'Dinheiro'];
+
+            // O saldo inicial vale a partir da data de referência: lançamentos
+            // anteriores a ela já estão embutidos nele e não devem contar de novo.
+            // Antes esse campo era salvo, exibido e nunca usado em cálculo nenhum.
+            const referencia = (configuracoes.dataInicial || '').substring(0, 7);
 
             lancamentos.forEach(item => {
-                const itemAnoMes = item.data.substring(0, 7);
-                if (itemAnoMes <= mesSelecionadoGeral) {
-                    if (item.tipo === 'Receita') {
-                        saldoAcumuladoFiltro += item.valor;
-                    } else if (item.tipo === 'Despesa') {
-                        if (formasSaidaCaixaReal.includes(item.forma)) {
-                            saldoAcumuladoFiltro -= item.valor;
-                        }
-                    }
-                }
+                const itemAnoMes = String(item.data || '').substring(0, 7);
+                if (!itemAnoMes || itemAnoMes > ateAnoMes) return;
+                if (referencia && itemAnoMes < referencia) return;
+                if (item.tipo === 'Receita') saldo += Number(item.valor) || 0;
+                else if (item.tipo === 'Despesa' && formasSaidaDireta.includes(item.forma)) saldo -= Number(item.valor) || 0;
             });
+
+            // Parcelas de cartão: saem no mês em que a fatura do ciclo vence.
+            // Financiamento: sai na própria parcela, não tem fatura.
+            const { projDespesas } = calcularProjecaoMensalTotal({ anoBase: null });
+            projDespesas.forEach(mes => {
+                mes.itens.forEach(it => {
+                    if (it.tipo === 'Fatura Cartão') {
+                        const mesPagamento = mesVencimentoFatura(mes.anoMes, it.card);
+                        if (mesPagamento && mesPagamento <= ateAnoMes) saldo -= Number(it.valor) || 0;
+                    } else if (it.forma === 'Financiamento' && mes.anoMes <= ateAnoMes) {
+                        saldo -= Number(it.valor) || 0;
+                    }
+                });
+            });
+
+            return saldo;
+        }
+
+        // Total já gasto no cartão cuja fatura ainda não venceu no mês de
+        // referência — o compromisso que o saldo sozinho não mostra.
+        function calcularComprometidoEmFaturas(aPartirDeAnoMes) {
+            let total = 0;
+            const { projDespesas } = calcularProjecaoMensalTotal({ anoBase: null });
+            projDespesas.forEach(mes => {
+                mes.itens.forEach(it => {
+                    if (it.tipo !== 'Fatura Cartão') return;
+                    const mesPagamento = mesVencimentoFatura(mes.anoMes, it.card);
+                    if (mesPagamento && mesPagamento > aPartirDeAnoMes) total += Number(it.valor) || 0;
+                });
+            });
+            return total;
+        }
+
+        function atualizarControlesCaixa() {
+            const saldoAcumuladoFiltro = calcularSaldoEmCaixa(mesSelecionadoGeral);
 
             const { projDespesas, projReceitas } = calcularProjecaoMensalTotal();
             const despesasMes = projDespesas.find(m => m.anoMes === mesSelecionadoGeral) || { total: 0, itens: [] };
@@ -2454,6 +2549,16 @@
             const labelMesAbrev = `${mesesNomesAbrev[pts[1]]}/${pts[0].slice(2)}`;
 
             const cCaixa = document.getElementById('dash-card-caixa'); if (cCaixa) cCaixa.innerText = `R$ ${saldoAcumuladoFiltro.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
+
+            const comprometido = calcularComprometidoEmFaturas(mesSelecionadoGeral);
+            const cComp = document.getElementById('dash-card-comprometido');
+            if (cComp) cComp.innerText = `R$ ${comprometido.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
+            const cLivre = document.getElementById('dash-card-livre');
+            if (cLivre) {
+                cLivre.textContent = comprometido > 0
+                    ? `Sobram R$ ${(saldoAcumuladoFiltro - comprometido).toLocaleString('pt-BR', { minimumFractionDigits: 2 })} depois de quitar as faturas em aberto.`
+                    : 'Nenhuma fatura em aberto para os próximos meses.';
+            }
             const cRec = document.getElementById('dash-card-receitas'); if (cRec) cRec.innerText = `R$ ${totalReceitasMes.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
             const cDes = document.getElementById('dash-card-despesas'); if (cDes) cDes.innerText = `R$ ${totalDespesasMes.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
             const cCre = document.getElementById('dash-card-credito'); if (cCre) cCre.innerText = `R$ ${totalCreditoMes.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
@@ -2493,6 +2598,34 @@
             return lista;
         }
 
+        // Todos os meses que os dados alcançam, da primeira data lançada até o
+        // vencimento da última parcela. Usada só pelo saldo acumulado, por isso
+        // NÃO toca em listaProjecaoMesesGlobal (que controla os seletores da tela).
+        function gerarListaProjecaoCompleta() {
+            const mesesAbreviados = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
+            const datas = lancamentos.map(i => String(i.data || '')).filter(Boolean).sort();
+            if (!datas.length) return [];
+
+            const primeiro = new Date(datas[0] + 'T00:00:00');
+            const ultimo = new Date(datas[datas.length - 1] + 'T00:00:00');
+            // Margem para as parcelas mais longas e para o vencimento da fatura.
+            const maxParcelas = lancamentos.reduce((m, i) => Math.max(m, Number(i.parcelas) || 1), 1);
+            const fim = new Date(ultimo.getFullYear(), ultimo.getMonth() + maxParcelas + 2, 1);
+
+            const lista = [];
+            const cursor = new Date(primeiro.getFullYear(), primeiro.getMonth() - 1, 1);
+            while (cursor <= fim) {
+                lista.push({
+                    anoMes: `${cursor.getFullYear()}-${String(cursor.getMonth() + 1).padStart(2, '0')}`,
+                    rotulo: mesesAbreviados[cursor.getMonth()],
+                    mesIdx: cursor.getMonth(),
+                    ano: cursor.getFullYear()
+                });
+                cursor.setMonth(cursor.getMonth() + 1);
+            }
+            return lista;
+        }
+
         function atualizarSeletorAnos() {
             let anosDisponiveis = new Set();
             anosDisponiveis.add(new Date().getFullYear().toString());
@@ -2521,8 +2654,29 @@
             reconstruirGraficos();
         }
 
-        function calcularProjecaoMensalTotal() {
-            const meses = gerarListaProjecaoMeses(anoSelecionadoDashboard);
+        // Divide um total em N parcelas sem perder nem criar centavo: as N-1
+        // primeiras são arredondadas e a última absorve a diferença.
+        //
+        // Antes era parseFloat((valor / parcelas).toFixed(2)) repetido N vezes,
+        // então R$ 100 em 6x virava 6 x 16,67 = R$ 100,02 e R$ 100 em 3x virava
+        // 3 x 33,33 = R$ 99,99. A soma das parcelas nunca batia com o total.
+        function dividirEmParcelas(valorTotal, quantidade) {
+            const total = Math.round((Number(valorTotal) || 0) * 100);
+            const n = Math.max(1, Math.floor(Number(quantidade) || 1));
+            const base = Math.floor(total / n);
+            const resto = total - base * n;
+            // Os centavos que sobram vão de um em um para as primeiras parcelas,
+            // como fazem as operadoras. R$ 100 em 6x = 16,67 x4 + 16,66 x2.
+            return Array.from({ length: n }, (_, i) => (base + (i < resto ? 1 : 0)) / 100);
+        }
+
+        // Quando chamada sem argumento, projeta os 12 meses do ano selecionado no
+        // painel. Com { anoBase: null } cobre todos os meses que existem nos
+        // dados — o saldo acumulado precisa disso para não perder faturas que
+        // vencem na virada do ano.
+        function calcularProjecaoMensalTotal(opcoes) {
+            const cobrirTudo = opcoes && opcoes.anoBase === null;
+            const meses = cobrirTudo ? gerarListaProjecaoCompleta() : gerarListaProjecaoMeses(anoSelecionadoDashboard);
             let projDespesas = meses.map(m => ({ ...m, total: 0, itens: [] }));
             let projReceitas = meses.map(m => ({ ...m, total: 0, itens: [] }));
 
@@ -2538,14 +2692,14 @@
                         }
                     } else if (item.prazoTipo === 'A Prazo') {
                         let dtInicio = new Date(item.data + 'T00:00:00');
-                        let valorParcela = parseFloat((item.valor / item.parcelas).toFixed(2));
+                        const valoresParcelas = dividirEmParcelas(item.valor, item.parcelas);
                         for (let p = 0; p < item.parcelas; p++) {
                             let dParcela = new Date(dtInicio.getFullYear(), dtInicio.getMonth() + p, 1);
                             let anoMesP = `${dParcela.getFullYear()}-${String(dParcela.getMonth() + 1).padStart(2, '0')}`;
                             let mesProj = projReceitas.find(m => m.anoMes === anoMesP);
                             if (mesProj) {
-                                mesProj.total += valorParcela;
-                                mesProj.itens.push({ descricao: `${item.descricao} (${p+1}/${item.parcelas})`, category: item.categoria, tipo: 'Parcela', valor: valorParcela, forma: item.forma });
+                                mesProj.total += valoresParcelas[p];
+                                mesProj.itens.push({ descricao: `${item.descricao} (${p+1}/${item.parcelas})`, category: item.categoria, tipo: 'Parcela', valor: valoresParcelas[p], forma: item.forma });
                             }
                         }
                     }
@@ -2556,16 +2710,16 @@
                     if (isSantander || isBradesco) {
                         const cardType = isBradesco ? 'Bradesco' : 'Santander';
                         let totalParcelas = item.parcelas || 1;
-                        let valorParcela = parseFloat((item.valor / totalParcelas).toFixed(2));
+                        const valoresParcelas = dividirEmParcelas(item.valor, totalParcelas);
 
                         for (let p = 0; p < totalParcelas; p++) {
                             let rMes = obterMesCicloCartao(item.data, p, cardType);
                             let mesProj = projDespesas.find(m => m.anoMes === rMes);
                             if (mesProj) {
-                                mesProj.total += valorParcela;
+                                mesProj.total += valoresParcelas[p];
                                 mesProj.itens.push({ 
                                     descricao: totalParcelas > 1 ? `${item.descricao} (${p+1}/${totalParcelas})` : item.descricao, 
-                                    category: item.categoria, tipo: 'Fatura Cartão', valor: valorParcela, card: cardType,
+                                    category: item.categoria, tipo: 'Fatura Cartão', valor: valoresParcelas[p], card: cardType,
                                     isPixCreditoDespesa: item.isPixCreditoDespesa, forma: item.forma
                                 });
                             }
@@ -2581,14 +2735,14 @@
                             }
                         } else if (item.prazoTipo === 'A Prazo') {
                             let dtInicio = new Date(item.data + 'T00:00:00');
-                            let valorParcela = parseFloat((item.valor / item.parcelas).toFixed(2));
+                            const valoresParcelas = dividirEmParcelas(item.valor, item.parcelas);
                             for (let p = 0; p < item.parcelas; p++) {
                                 let dParcela = new Date(dtInicio.getFullYear(), dtInicio.getMonth() + p, 1);
                                 let d_anoMesP = `${dParcela.getFullYear()}-${String(dParcela.getMonth() + 1).padStart(2, '0')}`;
                                 let mesProj = projDespesas.find(m => m.anoMes === d_anoMesP);
                                 if (mesProj) {
-                                    mesProj.total += valorParcela;
-                                    mesProj.itens.push({ descricao: `${item.descricao} (${p+1}/${item.parcelas})`, category: item.categoria, tipo: 'Parcela', valor: valorParcela, forma: item.forma });
+                                    mesProj.total += valoresParcelas[p];
+                                    mesProj.itens.push({ descricao: `${item.descricao} (${p+1}/${item.parcelas})`, category: item.categoria, tipo: 'Parcela', valor: valoresParcelas[p], forma: item.forma });
                                 }
                             }
                         }
@@ -2900,14 +3054,14 @@
                     if (isSantander || isBradesco) {
                         const cardType = isBradesco ? 'Bradesco' : 'Santander';
                         let totalParcelas = item.parcelas || 1;
-                        let valorParcela = parseFloat((item.valor / totalParcelas).toFixed(2));
+                        const valoresParcelas = dividirEmParcelas(item.valor, totalParcelas);
 
                         for (let p = 0; p < totalParcelas; p++) {
                             let rMes = obterMesCicloCartao(item.data, p, cardType);
                             let idx = meses.findIndex(m => m.anoMes === rMes);
                             if (idx !== -1) {
-                                if (cardType === 'Santander') faturasSantander[idx] += valorParcela;
-                                else faturasBradesco[idx] += valorParcela;
+                                if (cardType === 'Santander') faturasSantander[idx] += valoresParcelas[p];
+                                else faturasBradesco[idx] += valoresParcelas[p];
                             }
                         }
                     }
