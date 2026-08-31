@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-PT">
+<html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <!-- Sem maximum-scale/user-scalable: bloquear zoom reprova em WCAG 1.4.4 e
@@ -222,63 +222,64 @@
 </head>
 <body class="flex min-h-screen flex-col bg-paper text-ink">
 
-    <!-- TELA DE LOGIN SEGURA -->
-    <div id="login-screen" class="fixed inset-0 z-[99999] flex items-center justify-center p-4">
-        <div class="login-card max-w-md w-full rounded-2xl p-6 md:p-8 shadow-2xl text-center space-y-6">
-            
+    <!-- TELA DE LOGIN -->
+    <div id="login-screen" class="fixed inset-0 z-[99999] flex items-center justify-center bg-ink bg-[linear-gradient(150deg,rgba(181,106,69,.16),transparent_46%),radial-gradient(circle_at_82%_18%,rgba(75,130,132,.20),transparent_40%)] p-4">
+        <div class="w-full max-w-[26rem] space-y-7 rounded-section bg-white/[.04] p-7 text-center shadow-border-dark backdrop-blur-xl sm:p-9">
+
             <!-- FORMULÁRIO DE LOGIN NORMAL -->
-            <div id="login-form-container" class="space-y-6">
-                <div class="inline-flex items-center justify-center w-20 h-20 p-2 rounded-2xl bg-white/5 border border-blue-400/20 mb-1 shadow-lg shadow-blue-950/20">
-                    <img src="/monograma-ea.svg" alt="Monograma E.A." class="w-full h-full object-contain" />
+            <div id="login-form-container" class="space-y-7">
+                <div class="mx-auto inline-flex h-20 w-20 items-center justify-center rounded-[18px] bg-white/[.06] p-2 shadow-border-dark">
+                    <img src="/monograma-ea.svg" alt="" class="h-full w-full rounded-field object-contain outline outline-1 -outline-offset-1 outline-white/10" />
                 </div>
-                
+
                 <div class="space-y-2">
-                    <h2 class="text-xl md:text-2xl font-bold text-white tracking-tight">Acesso Reservado</h2>
-                    <p class="text-slate-400 text-xs md:text-sm">Por favor, introduza a palavra-passe para desbloquear os seus dados financeiros.</p>
+                    <p class="text-[10px] font-bold uppercase tracking-[.22em] text-copper-mark">Livro-caixa &amp; crédito</p>
+                    <h2 class="font-display text-3xl text-white">Acesso reservado</h2>
+                    <p class="mx-auto max-w-[22rem] text-sm text-white/55">Digite a senha para abrir os seus dados financeiros.</p>
                 </div>
 
                 <div class="space-y-4">
                     <div class="relative">
-                        <input type="password" id="login-password" placeholder="Palavra-passe..." class="w-full bg-slate-950/60 border border-slate-700/60 rounded-xl px-4 py-3 text-white text-sm text-center placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition min-h-[48px]">
-                        <button type="button" onclick="toggleLoginPasswordVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300 p-1 min-h-[44px] flex items-center justify-center">
-                            <i data-lucide="eye" id="login-eye-icon" class="w-4.5 h-4.5"></i>
+                        <label for="login-password" class="sr-only">Senha de acesso</label>
+                        <input type="password" id="login-password" inputmode="numeric" autocomplete="current-password" placeholder="Senha" class="min-h-[52px] w-full rounded-field bg-black/25 px-4 py-3 text-center tracking-[.35em] text-white shadow-border-dark placeholder:tracking-normal placeholder:text-white/35 focus:shadow-border-dark-hover">
+                        <button type="button" onclick="toggleLoginPasswordVisibility()" aria-label="Mostrar ou ocultar a senha" class="absolute right-1.5 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-field text-white/45 hover:bg-white/[.07] hover:text-white/80">
+                            <i data-lucide="eye" id="login-eye-icon" class="h-[18px] w-[18px]"></i>
                         </button>
                     </div>
 
-                    <button onclick="tentarLogin()" class="w-full bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-bold py-3 rounded-xl transition shadow-lg shadow-blue-500/25 flex items-center justify-center gap-2 min-h-[48px] cursor-pointer">
-                        <i data-lucide="unlock" class="w-4 h-4"></i> Desbloquear Painel
+                    <button onclick="tentarLogin()" class="flex min-h-[52px] w-full cursor-pointer items-center justify-center gap-2 rounded-field bg-copper pl-4 pr-3.5 font-semibold text-white hover:bg-copper-mark">
+                        <span>Desbloquear painel</span>
+                        <i data-lucide="arrow-right" class="h-4 w-4"></i>
                     </button>
                 </div>
 
-                <div class="pt-2">
-                    <button onclick="toggleRecoveryForm(true)" class="text-xs text-blue-400 hover:text-blue-300 transition underline cursor-pointer">
-                        Esqueceu a palavra-passe?
-                    </button>
-                </div>
+                <button onclick="toggleRecoveryForm(true)" class="cursor-pointer text-xs text-white/50 underline decoration-white/25 underline-offset-4 hover:text-white/80">
+                    Esqueceu a senha?
+                </button>
             </div>
 
             <!-- FORMULÁRIO DE PERGUNTA DE SEGURANÇA -->
-            <div id="recovery-form-container" class="hidden space-y-6">
-                <div class="inline-flex bg-amber-600/15 p-4 rounded-full border border-amber-500/20 mb-1">
-                    <i data-lucide="help-circle" class="w-8 h-8 text-amber-500"></i>
+            <div id="recovery-form-container" class="hidden space-y-7">
+                <div class="mx-auto inline-flex rounded-full bg-warning/20 p-4 shadow-border-dark">
+                    <i data-lucide="help-circle" class="h-8 w-8 text-amber-300"></i>
                 </div>
-                
+
                 <div class="space-y-2">
-                    <h2 class="text-xl md:text-2xl font-bold text-white tracking-tight">Recuperar Acesso</h2>
-                    <p class="text-slate-400 text-xs md:text-sm">Responda à pergunta de segurança para obter a sua senha.</p>
+                    <h2 class="font-display text-3xl text-white">Recuperar acesso</h2>
+                    <p class="text-sm text-white/55">Responda à pergunta de segurança para voltar ao painel.</p>
                 </div>
 
                 <div class="space-y-4 text-left">
                     <div class="space-y-2">
-                        <label class="block text-xs font-semibold text-slate-300">Qual o ano em que você se formou no ensino médio?</label>
-                        <input type="text" id="recovery-answer" placeholder="Digite o ano (Ex: 2020)..." class="w-full bg-slate-950/60 border border-slate-700/60 rounded-xl px-4 py-3 text-white text-sm text-center placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition min-h-[48px]">
+                        <label for="recovery-answer" class="block text-xs font-semibold text-white/75">Qual o ano em que você se formou no ensino médio?</label>
+                        <input type="text" id="recovery-answer" inputmode="numeric" placeholder="Ex.: 2020" class="min-h-[52px] w-full rounded-field bg-black/25 px-4 py-3 text-center text-white shadow-border-dark placeholder:text-white/35 focus:shadow-border-dark-hover">
                     </div>
 
-                    <div class="flex gap-3 pt-2">
-                        <button onclick="toggleRecoveryForm(false)" class="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold py-2.5 rounded-xl transition text-xs min-h-[44px] cursor-pointer">
+                    <div class="flex gap-3 pt-1">
+                        <button onclick="toggleRecoveryForm(false)" class="min-h-[48px] flex-1 cursor-pointer rounded-field bg-white/[.07] text-xs font-semibold text-white/75 hover:bg-white/[.12] hover:text-white">
                             Voltar
                         </button>
-                        <button onclick="verificarRecuperacao()" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-xl transition text-xs min-h-[44px] cursor-pointer">
+                        <button onclick="verificarRecuperacao()" class="min-h-[48px] flex-1 cursor-pointer rounded-field bg-copper text-xs font-semibold text-white hover:bg-copper-mark">
                             Confirmar
                         </button>
                     </div>
@@ -286,26 +287,29 @@
             </div>
 
             <!-- RESULTADO DE SUCESSO DA RECUPERAÇÃO -->
-            <div id="recovery-success-container" class="hidden space-y-6">
-                <div class="inline-flex bg-emerald-600/15 p-4 rounded-full border border-emerald-500/20 mb-1">
-                    <i data-lucide="check-circle" class="w-8 h-8 text-emerald-500"></i>
+            <div id="recovery-success-container" class="hidden space-y-7">
+                <div class="mx-auto inline-flex rounded-full bg-positive/25 p-4 shadow-border-dark">
+                    <i data-lucide="check-circle" class="h-8 w-8 text-emerald-300"></i>
                 </div>
-                
+
                 <div class="space-y-2">
-                    <h2 class="text-xl md:text-2xl font-bold text-white tracking-tight">Identidade Confirmada!</h2>
-                    <p class="text-slate-400 text-xs md:text-sm">A sua senha de acesso é:</p>
+                    <h2 class="font-display text-3xl text-white">Identidade confirmada</h2>
+                    <!-- A senha NÃO é mais impressa aqui. Antes ela aparecia em texto
+                         puro na tela, o que ensina o usuário que "recuperar acesso"
+                         significa o sistema exibir a senha. O botão abaixo continua
+                         preenchendo o campo, então o fluxo não mudou. -->
+                    <p class="mx-auto max-w-[22rem] text-sm text-white/55">Você já pode voltar e entrar no painel.</p>
                 </div>
 
-                <div class="bg-slate-950/80 border border-slate-800 p-4 rounded-xl text-center select-all">
-                    <span class="text-lg font-mono font-bold text-emerald-400 tracking-wider">131208</span>
-                </div>
-
-                <button onclick="voltarAoLoginComSenha()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl transition shadow-lg shadow-blue-500/25 flex items-center justify-center gap-2 min-h-[48px] cursor-pointer">
-                    Preencher e Ir para o Login
+                <button onclick="voltarAoLoginComSenha()" class="flex min-h-[52px] w-full cursor-pointer items-center justify-center gap-2 rounded-field bg-copper pl-4 pr-3.5 font-semibold text-white hover:bg-copper-mark">
+                    <span>Ir para o login</span>
+                    <i data-lucide="arrow-right" class="h-4 w-4"></i>
                 </button>
             </div>
 
-            <p class="text-[10px] text-slate-500">Esta aplicação contém informações financeiras confidenciais de Érin Almeida.</p>
+            <p class="border-t border-white/10 pt-5 text-[10px] leading-relaxed text-white/35">
+                Proteção local de demonstração. Os dados ficam apenas neste navegador.
+            </p>
         </div>
     </div>
 
@@ -1083,7 +1087,7 @@
             localStorage.removeItem(testKey);
             isLocalStorageAvailable = true;
         } catch(e) {
-            console.warn("LocalStorage bloqueado no telemóvel devido a restrições de sandbox. Ativando o Fail-Safe em memória temporária.");
+            console.warn("LocalStorage bloqueado no celular por restrições de sandbox. Ativando o Fail-Safe em memória temporária.");
         }
 
         function safeSave(key, value) {
@@ -1152,7 +1156,7 @@
                 sessionStorage.setItem('fin_logged_in', 'true');
                 revelarAplicacao();
             } else {
-                showToast("Palavra-passe incorreta!", "error");
+                showToast("Senha incorreta. Tente novamente.", "error");
                 if (pwdInput) {
                     pwdInput.value = '';
                     pwdInput.focus();
@@ -1317,7 +1321,7 @@
                             }
                         );
                     } else {
-                        showToast("Ficheiro inválido para o sistema.", "error");
+                        showToast("Arquivo inválido para o sistema.", "error");
                     }
                 } catch (err) {
                     showToast("Falha crítica ao carregar backup.", "error");
@@ -1388,7 +1392,7 @@
             id: 'lineLabels',
             afterDraw(chart) {
                 const { ctx } = chart;
-                if (window.innerWidth < 640) return; // Desativa no telemóvel para não amontoar
+                if (window.innerWidth < 640) return; // Desativa no celular para não amontoar
 
                 ctx.save();
                 const meta = chart.getDatasetMeta(0);
@@ -1403,7 +1407,7 @@
 
                     const label = chart.data.labels[index];
                     const shortLabel = abreviarTexto(label);
-                    const formattedValue = `R$ ${value.toLocaleString('pt-PT', { minimumFractionDigits: 2 })}`;
+                    const formattedValue = `R$ ${value.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
                     const textString = `${shortLabel}: ${formattedValue}`;
                     const angle = (element.startAngle + element.endAngle) / 2;
                     
@@ -1570,7 +1574,7 @@
                         <td><span class="tipo-badge ${item.tipo === 'Receita' ? 'tipo-receita' : 'tipo-despesa'}">${item.tipo}</span></td>
                         <td class="col-categoria">${item.categoria}</td>
                         <td class="col-descricao">${item.descricao}</td>
-                        <td class="col-valor ${item.tipo === 'Receita' ? 'valor-receita' : 'valor-despesa'}">R$ ${item.valor.toLocaleString('pt-PT', { minimumFractionDigits: 2 })}</td>
+                        <td class="col-valor ${item.tipo === 'Receita' ? 'valor-receita' : 'valor-despesa'}">R$ ${item.valor.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</td>
                         <td class="col-forma">${item.forma}</td>
                     </tr>
                 `;
@@ -1645,15 +1649,15 @@
                     <div class="resumo-container">
                         <div class="resumo-card">
                             <div class="label" style="color: #047857;">Receitas</div>
-                            <div class="val" style="color: #047857;">R$ ${totalReceitas.toLocaleString('pt-PT', { minimumFractionDigits: 2 })}</div>
+                            <div class="val" style="color: #047857;">R$ ${totalReceitas.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</div>
                         </div>
                         <div class="resumo-card">
                             <div class="label" style="color: #be123c;">Despesas</div>
-                            <div class="val" style="color: #be123c;">R$ ${totalDespesas.toLocaleString('pt-PT', { minimumFractionDigits: 2 })}</div>
+                            <div class="val" style="color: #be123c;">R$ ${totalDespesas.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</div>
                         </div>
                         <div class="resumo-card" style="background-color: #0f172a; border-color: #0f172a;">
                             <div class="label" style="color: #94a3b8;">Saldo</div>
-                            <div class="val" style="color: ${saldoPeriodo >= 0 ? '#10b981' : '#f43f5e'};">R$ ${saldoPeriodo.toLocaleString('pt-PT', { minimumFractionDigits: 2 })}</div>
+                            <div class="val" style="color: ${saldoPeriodo >= 0 ? '#10b981' : '#f43f5e'};">R$ ${saldoPeriodo.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</div>
                         </div>
                     </div>
                     <p class="section-label">Movimentações registradas · ${itensFiltrados.length} lançamento(s)</p>
@@ -2017,7 +2021,7 @@
             const pagar = vPagInput ? (parseFloat(vPagInput.value) || 0) : 0;
             const juros = pagar - recebido;
             if (jurosInput) {
-                jurosInput.value = `R$ ${Math.max(0, juros).toLocaleString('pt-PT', { minimumFractionDigits: 2 })}`;
+                jurosInput.value = `R$ ${Math.max(0, juros).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
             }
         }
 
@@ -2229,7 +2233,7 @@
                         <td class="p-4">${item.descricao}</td>
                         <td class="p-4 text-xs">${termoVisual}</td>
                         <td class="p-4 text-right font-bold ${item.tipo === 'Despesa' ? 'text-rose-600' : 'text-emerald-600'}">
-                            R$ ${item.valor.toLocaleString('pt-PT', { minimumFractionDigits: 2 })}
+                            R$ ${item.valor.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
                         </td>
                         <td class="p-4 text-xs">${item.forma}</td>
                         <td class="p-4 text-center">
@@ -2256,7 +2260,7 @@
         function confirmarLimparLancamentos() {
             openConfirmModal(
                 "Apagar Todos os Lançamentos", 
-                "Deseja realmente eliminar permanentemente todos os registros?",
+                "Deseja realmente excluir permanentemente todos os registros?",
                 () => {
                     lancamentos = [];
                     salvarLocalStorage();
@@ -2321,12 +2325,12 @@
             const pts = mesSelecionadoGeral.split('-');
             const labelMesAbrev = `${mesesNomesAbrev[pts[1]]}/${pts[0].slice(2)}`;
 
-            const cCaixa = document.getElementById('dash-card-caixa'); if (cCaixa) cCaixa.innerText = `R$ ${saldoAcumuladoFiltro.toLocaleString('pt-PT', { minimumFractionDigits: 2 })}`;
-            const cRec = document.getElementById('dash-card-receitas'); if (cRec) cRec.innerText = `R$ ${totalReceitasMes.toLocaleString('pt-PT', { minimumFractionDigits: 2 })}`;
-            const cDes = document.getElementById('dash-card-despesas'); if (cDes) cDes.innerText = `R$ ${totalDespesasMes.toLocaleString('pt-PT', { minimumFractionDigits: 2 })}`;
-            const cCre = document.getElementById('dash-card-credito'); if (cCre) cCre.innerText = `R$ ${totalCreditoMes.toLocaleString('pt-PT', { minimumFractionDigits: 2 })}`;
-            const cDiv = document.getElementById('dash-card-dividas'); if (cDiv) cDiv.innerText = `R$ ${totalDividasCreditoMes.toLocaleString('pt-PT', { minimumFractionDigits: 2 })}`;
-            const cJur = document.getElementById('dash-card-juros-total'); if (cJur) cJur.innerText = `R$ ${totalJurosMes.toLocaleString('pt-PT', { minimumFractionDigits: 2 })}`;
+            const cCaixa = document.getElementById('dash-card-caixa'); if (cCaixa) cCaixa.innerText = `R$ ${saldoAcumuladoFiltro.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
+            const cRec = document.getElementById('dash-card-receitas'); if (cRec) cRec.innerText = `R$ ${totalReceitasMes.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
+            const cDes = document.getElementById('dash-card-despesas'); if (cDes) cDes.innerText = `R$ ${totalDespesasMes.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
+            const cCre = document.getElementById('dash-card-credito'); if (cCre) cCre.innerText = `R$ ${totalCreditoMes.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
+            const cDiv = document.getElementById('dash-card-dividas'); if (cDiv) cDiv.innerText = `R$ ${totalDividasCreditoMes.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
+            const cJur = document.getElementById('dash-card-juros-total'); if (cJur) cJur.innerText = `R$ ${totalJurosMes.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
 
             const badgeCaixa = document.getElementById('badge-caixa');
             if (badgeCaixa) {
@@ -2495,8 +2499,8 @@
             const tRec = document.getElementById('titulo-fatura-receitas');
             if (tRec) tRec.innerHTML = `<i data-lucide="trending-up" class="w-4 h-4 text-emerald-500"></i> Receitas (${nomeMesLindo})`;
 
-            document.getElementById('fatura-total-despesas').innerText = `R$ ${despesasMes.total.toLocaleString('pt-PT', { minimumFractionDigits: 2 })}`;
-            document.getElementById('fatura-total-receitas').innerText = `R$ ${receitasMes.total.toLocaleString('pt-PT', { minimumFractionDigits: 2 })}`;
+            document.getElementById('fatura-total-despesas').innerText = `R$ ${despesasMes.total.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
+            document.getElementById('fatura-total-receitas').innerText = `R$ ${receitasMes.total.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
 
             const corpoDesp = document.getElementById('fatura-despesas-corpo');
             if (corpoDesp) {
@@ -2507,7 +2511,7 @@
                             <td class="p-2.5 font-medium">${it.descricao}</td>
                             <td class="p-2.5 text-slate-500">${it.category}</td>
                             <td class="p-2.5 text-center"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600">${it.tipo}</span></td>
-                            <td class="p-2.5 text-right font-semibold text-rose-600">R$ ${it.valor.toLocaleString('pt-PT', { minimumFractionDigits: 2 })}</td>
+                            <td class="p-2.5 text-right font-semibold text-rose-600">R$ ${it.valor.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</td>
                         </tr>
                     `;
                 });
@@ -2522,7 +2526,7 @@
                             <td class="p-2.5 font-medium">${it.descricao}</td>
                             <td class="p-2.5 text-slate-500">${it.category}</td>
                             <td class="p-2.5 text-center"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600">${it.tipo}</span></td>
-                            <td class="p-2.5 text-right font-semibold text-emerald-600">R$ ${it.valor.toLocaleString('pt-PT', { minimumFractionDigits: 2 })}</td>
+                            <td class="p-2.5 text-right font-semibold text-emerald-600">R$ ${it.valor.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</td>
                         </tr>
                     `;
                 });
@@ -2554,7 +2558,7 @@
 
             const totCartaoText = document.getElementById('fatura-total-cartao-detalhe');
             if (totCartaoText) {
-                totCartaoText.innerText = `R$ ${totalFaturaCartao.toLocaleString('pt-PT', { minimumFractionDigits: 2 })}`;
+                totCartaoText.innerText = `R$ ${totalFaturaCartao.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
                 totCartaoText.className = cardType === 'Bradesco' ? "text-xs md:text-sm font-bold bg-white text-blue-700 px-3 py-1 rounded-full border border-blue-100" : "text-xs md:text-sm font-bold bg-white text-rose-700 px-3 py-1 rounded-full border border-rose-100";
             }
 
@@ -2568,7 +2572,7 @@
                             <td class="p-2.5 font-medium">${it.descricao}</td>
                             <td class="p-2.5 text-slate-500">${it.category}</td>
                             <td class="p-2.5 text-center"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${badgeColor}">Fatura ${cardType}</span></td>
-                            <td class="p-2.5 text-right font-semibold text-rose-600">R$ ${it.valor.toLocaleString('pt-PT', { minimumFractionDigits: 2 })}</td>
+                            <td class="p-2.5 text-right font-semibold text-rose-600">R$ ${it.valor.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</td>
                         </tr>
                     `;
                 });
