@@ -1,409 +1,285 @@
 <!DOCTYPE html>
-<html lang="pt-PT">
+<html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <!-- Sem maximum-scale/user-scalable: bloquear zoom reprova em WCAG 1.4.4 e
+         esta interface tem muito texto de 10-12px. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sistema de Gestão Financeira & Crédito</title>
-    <link rel="icon" type="image/png" href="/manus-storage/monograma-ea-editorial_6c01c12c.png">
-    <link rel="apple-touch-icon" href="/manus-storage/monograma-ea-editorial_6c01c12c.png">
+    <link rel="icon" type="image/svg+xml" href="/monograma-ea.svg">
+    <link rel="apple-touch-icon" href="/monograma-ea.svg">
     <!-- Tailwind CSS para design ágil e responsivo -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        // Sistema de design "Ledger Editorial" (ideas.md) expresso como tokens do
+        // Tailwind. Antes, a identidade era aplicada por ~90 regras !important
+        // empilhadas em 6 camadas de CSS; com os tokens no config, o markup usa
+        // as classes diretamente e a guerra de especificidade deixa de existir.
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        ink: '#12343b',          // azul-petróleo: estrutura e texto
+                        'ink-soft': '#26363a',
+                        teal: '#1d4b54',
+                        paper: '#f5f1e9',        // marfim: fundo da aplicação
+                        surface: '#fbfaf7',      // superfície de card
+                        'surface-sunken': '#f2eee6',
+                        line: '#e4ded2',         // divisores
+                        muted: '#6f7c7e',
+                        // #b56a45 é a cor de marca, mas dá 4,1:1 com texto branco
+                        // (reprova AA). copper = versão de superfície interativa
+                        // com 4,8:1; copper-mark = a cor de marca, para traços e
+                        // marcadores, nunca como fundo de texto pequeno.
+                        copper: '#a85f3d',
+                        'copper-mark': '#b56a45',
+                        'copper-soft': '#f4e9e0',
+                        positive: '#34765d',     // 5,4:1 com branco
+                        'positive-soft': '#e4f0e8',
+                        negative: '#a13030',     // 7,0:1 com branco
+                        'negative-soft': '#fbe9e9',
+                        warning: '#8f5d1f',
+                        'warning-soft': '#fdf1d9'
+                    },
+                    fontFamily: {
+                        display: ['"DM Serif Display"', 'Georgia', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif']
+                    },
+                    borderRadius: {
+                        // Escala pensada para raio concêntrico: outer = inner + padding.
+                        field: '10px',   // inputs e botões
+                        card: '14px',    // cards internos (10 + 4 de padding)
+                        section: '20px'  // painéis externos
+                    },
+                    boxShadow: {
+                        // Sombra em camadas no lugar de borda para elevação:
+                        // 1º anel de 1px, 2º elevação sutil, 3º profundidade ambiente.
+                        border: '0 0 0 1px oklch(0 0 0 / .06), 0 1px 2px -1px oklch(0 0 0 / .06), 0 2px 4px 0 oklch(0 0 0 / .04)',
+                        'border-hover': '0 0 0 1px oklch(0 0 0 / .08), 0 1px 2px -1px oklch(0 0 0 / .08), 0 2px 4px 0 oklch(0 0 0 / .06)',
+                        raised: '0 0 0 1px oklch(0 0 0 / .06), 0 12px 32px -8px oklch(0 0 0 / .18)',
+                        // No escuro, camadas de profundidade não aparecem: só o anel.
+                        'border-dark': '0 0 0 1px oklch(1 0 0 / .10)',
+                        'border-dark-hover': '0 0 0 1px oklch(1 0 0 / .16)'
+                    }
+                }
+            }
+        };
+    </script>
     <!-- Chart.js para os Gráficos -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <!-- Lucide Icons para vetores limpos -->
     <script src="https://unpkg.com/lucide@latest"></script>
-    
+
+    <!-- Fontes: carregadas por <link> em vez de @import dentro do <style>.
+         O @import só é válido no topo da folha de estilo; o da direção Ledger
+         Editorial vinha depois de outras regras e era descartado pelo browser. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght=300;400;500;600;700&display=swap');
-        
+        /* ===================================================================
+           BASE — sistema de design Ledger Editorial
+           Substitui as 6 camadas de CSS que se sobrescreviam com ~90
+           !important. Aqui ficam só: fundação tipográfica, estados de
+           interação, e as classes funcionais das quais o JS depende.
+           Tudo que é aparência de componente vive no markup, em tokens
+           do tailwind.config.
+           =================================================================== */
+
+        html {
+            /* No macOS o texto renderiza mais pesado que o pretendido. */
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            overflow-x: hidden;
+        }
+
         body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, "Segoe UI", sans-serif;
             -webkit-tap-highlight-color: transparent;
-            background-color: #f8fafc;
-            color: #1e293b;
+            background-color: #f5f1e9;
+            color: #12343b;
             margin: 0;
-            padding: 0;
             min-height: 100vh;
             display: flex;
             flex-direction: column;
+            overflow-x: hidden;
         }
 
-        /* TELA DE LOGIN PREMIUM AZUL ESCURO */
-        #login-screen {
-            background-color: #0f172a;
-            background-image: radial-gradient(circle at top right, rgba(37, 99, 235, 0.12), transparent), radial-gradient(circle at bottom left, rgba(15, 23, 42, 0.95), #090d16);
+        h1, h2, h3, h4 {
+            font-family: 'DM Serif Display', Georgia, serif;
+            font-weight: 400;
+            letter-spacing: -.01em;
+            text-wrap: balance;
         }
-        .login-card {
-            background: rgba(30, 41, 59, 0.65);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(255, 255, 255, 0.08);
+        p, li, figcaption { text-wrap: pretty; }
+
+        /* Todo número que muda precisa de dígito de largura fixa, senão o
+           valor "pula" a cada atualização. Este app é quase só isso. */
+        .tabular, table td, table th, input[type="number"], input[type="date"] {
+            font-variant-numeric: tabular-nums;
         }
 
-        /* SEGURANÇA VISUAL CONTRA ELEMENTOS SOLTOS */
-        .hidden {
-            display: none !important;
+        /* ---- Estados de interação -------------------------------------- */
+
+        /* O anel de foco anterior era um box-shadow cobre a 13% de opacidade,
+           invisível na prática — e ainda sobrescrevia o ring do Tailwind. */
+        :focus-visible {
+            outline: 2px solid #a85f3d;
+            outline-offset: 2px;
+            border-radius: 2px;
         }
-        
-        .tab-content {
-            display: block;
+        .login-card :focus-visible { outline-color: #e0a582; }
+
+        /* Propriedades explícitas, nunca "transition: all". */
+        button, a, [role="button"] {
+            transition-property: scale, background-color, border-color, box-shadow, color, opacity;
+            transition-duration: 150ms;
+            transition-timing-function: ease-out;
         }
-        .tab-content.hidden {
-            display: none !important;
+        button:active:not(:disabled), [role="button"]:active { scale: .96; }
+        button:disabled { opacity: .45; cursor: not-allowed; }
+
+        /* Alvo de toque: 44px no celular, 40px em densidade de desktop.
+           Estende por pseudo-elemento quando o alvo visível é menor. */
+        .hit-target { position: relative; }
+        .hit-target::after {
+            content: "";
+            position: absolute;
+            top: 50%; left: 50%;
+            width: 44px; height: 44px;
+            transform: translate(-50%, -50%);
         }
 
-        /* Modais com desfoque de fundo */
+        /* Movimento nunca é o único canal de feedback; aqui ele só some. */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: .01ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
+
+        /* ---- Classes funcionais (o JS depende delas) -------------------- */
+
+        .hidden { display: none !important; }
+        .tab-content { display: block; }
+        .tab-content.hidden { display: none !important; }
+
         #custom-confirm-modal, #export-pdf-modal {
             display: none;
             position: fixed;
             inset: 0;
             z-index: 9999;
-            background-color: rgba(15, 23, 42, 0.6);
+            background-color: oklch(.24 .03 220 / .55);
             backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
             align-items: center;
             justify-content: center;
             padding: 16px;
         }
-        #custom-confirm-modal:not(.hidden), #export-pdf-modal:not(.hidden) {
-            display: flex !important;
-        }
+        #custom-confirm-modal:not(.hidden), #export-pdf-modal:not(.hidden) { display: flex !important; }
 
-        /* Scrollbars elegantes */
-        .custom-scrollbar::-webkit-scrollbar {
-            width: 4px;
-            height: 4px;
-        }
-        .custom-scrollbar::-webkit-scrollbar-track {
-            background: #f1f5f9;
-        }
-        .custom-scrollbar::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
-            border-radius: 3px;
-        }
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #d6cec0; border-radius: 3px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #c2b8a6; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-        /* Otimizações responsivas para telemóveis */
-        @media (max-width: 640px) {
-            header {
-                padding: 12px 8px !important;
-            }
-            main {
-                padding: 8px !important;
-            }
-            .grid-cols-6 {
-                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-            }
-            .text-base {
-                font-size: 0.95rem !important;
-            }
-            .text-lg {
-                font-size: 1.1rem !important;
-            }
+        /* Barra de progresso das metas: transição só da largura. */
+        .meta-progress {
+            background: linear-gradient(90deg, #34765d 0%, #a85f3d 100%);
+            transition-property: width;
+            transition-duration: 300ms;
+            transition-timing-function: cubic-bezier(.2, 0, 0, 1);
         }
-
-        /* Ledger Editorial — Etapa 1: somente aparência; nenhum ID, evento ou cálculo foi alterado. */
-        @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
-        :root { --ledger-ink: #12343b; --ledger-teal: #1d4b54; --ledger-paper: #f5f1e9; --ledger-card: #fffdf8; --ledger-copper: #b56a45; --ledger-line: #d9d3c7; --ledger-muted: #76817d; }
-        body { font-family: 'Plus Jakarta Sans', sans-serif !important; background: var(--ledger-paper) !important; color: var(--ledger-ink) !important; }
-        h1, h2, h3, h4 { letter-spacing: -.02em; }
-        #login-screen { background: var(--ledger-ink) !important; background-image: linear-gradient(145deg, rgba(181,106,69,.14), transparent 44%), radial-gradient(circle at 80% 20%, rgba(75,130,132,.18), transparent 38%) !important; }
-        .login-card { max-width: 430px !important; padding: 2.4rem !important; background: rgba(18,52,59,.8) !important; border: 1px solid rgba(255,255,255,.12) !important; border-radius: 4px !important; box-shadow: 0 24px 70px rgba(0,0,0,.3) !important; }
-        .login-card h2 { font-family: 'DM Serif Display', serif; font-size: 2rem !important; font-weight: 400 !important; }
-        .login-card input { border-radius: 2px !important; background: rgba(7,28,33,.72) !important; border-color: rgba(255,255,255,.18) !important; }
-        #app-wrapper { background: var(--ledger-paper) !important; }
-        header.bg-slate-900 { background: var(--ledger-ink) !important; padding: 1rem clamp(1rem, 4vw, 3rem) !important; border-bottom: 3px solid var(--ledger-copper); }
-        header h1 { font-family: 'DM Serif Display', serif; font-size: 1.35rem !important; font-weight: 400 !important; }
-        header > div:first-child > div:first-child { background: var(--ledger-copper) !important; border-radius: 50% 50% 5px 50% !important; }
-        header nav { background: rgba(255,255,255,.08) !important; border-radius: 2px !important; }
-        header nav button { border-radius: 2px !important; letter-spacing: .015em; }
-        header nav button.bg-slate-700 { background: var(--ledger-copper) !important; }
-        main { max-width: 1320px !important; padding-top: 2.2rem !important; }
-        .tab-content > div, .tab-content > section, .tab-content .bg-white, .tab-content.bg-white { border-radius: 4px !important; border-color: var(--ledger-line) !important; box-shadow: 0 12px 30px rgba(18,52,59,.055) !important; }
-        .tab-content h2, .tab-content h3 { font-family: 'DM Serif Display', serif; font-weight: 400 !important; }
-        .tab-content h2 { font-size: 1.5rem !important; }
-        .bg-slate-50 { background: #faf7f0 !important; }
-        input, select { border-radius: 2px !important; border-color: #c9c5ba !important; }
-        input:focus, select:focus { border-color: var(--ledger-copper) !important; box-shadow: 0 0 0 3px rgba(181,106,69,.13) !important; }
-        button { transition: transform .16s ease-out, background-color .18s ease, color .18s ease, box-shadow .18s ease !important; }
-        button:active { transform: scale(.975); }
-        .bg-blue-600 { background-color: var(--ledger-copper) !important; }
-        .bg-emerald-600 { background-color: #34765d !important; }
-        .bg-indigo-600 { background-color: var(--ledger-teal) !important; }
-        table thead { letter-spacing: .08em; }
-        table th { color: var(--ledger-muted) !important; font-size: .62rem !important; }
-        table tbody tr:hover { background: #f6eee6 !important; }
-        footer { background: var(--ledger-ink) !important; border-top: 3px solid var(--ledger-copper) !important; }
-        #custom-confirm-modal > div, #export-pdf-modal > div { border-radius: 4px !important; box-shadow: 0 24px 70px rgba(18,52,59,.2) !important; }
-        /* Cabeçalho compacto: reduz a área fixa sem alterar navegação ou eventos. */
-        header.bg-slate-900 { flex-direction: row !important; justify-content: space-between !important; align-items: center !important; gap: 1rem !important; padding: .62rem clamp(1rem, 4vw, 3rem) !important; }
-        header.bg-slate-900 > div:first-child { flex-direction: row !important; align-items: center !important; gap: .65rem !important; min-width: max-content; }
-        header.bg-slate-900 > div:first-child > div:first-child { padding: .42rem !important; }
-        header.bg-slate-900 > div:first-child h1 { font-size: 1.18rem !important; }
-        header.bg-slate-900 nav { width: auto !important; max-width: none !important; flex: 1 1 auto !important; justify-content: center !important; }
-        header.bg-slate-900 #btn-sair { min-height: 36px !important; padding-top: .45rem !important; padding-bottom: .45rem !important; }
-        @media (max-width: 760px) { header.bg-slate-900 { flex-wrap: wrap !important; justify-content: center !important; gap: .55rem !important; padding: .65rem 1rem !important; } header.bg-slate-900 > div:first-child { width: 100%; justify-content: center; } header.bg-slate-900 nav { flex: 1 1 100% !important; } header.bg-slate-900 #btn-sair { margin-left: auto; margin-right: auto; } }
-        @media (max-width: 640px) { header { align-items: stretch !important; } header nav { max-width: none !important; } main { padding: 1rem !important; } .login-card { padding: 1.6rem !important; } }
-
-        /* Borda contínua dos gráficos: superfícies transparentes, sem alteração de dados ou interação. */
-        #pane-dashboard > div:has(canvas[id^="chart-"]) {
-            background: transparent !important;
-            border-color: rgba(18, 52, 59, .10) !important;
-            box-shadow: none !important;
-        }
-        #pane-dashboard > div:has(canvas[id^="chart-"]) > div,
-        #pane-dashboard > div:has(canvas[id^="chart-"]) .bg-white {
-            background: transparent !important;
-            box-shadow: none !important;
-        }
-        #pane-dashboard > div:has(canvas[id^="chart-"]) .border-b {
-            border-color: rgba(18, 52, 59, .12) !important;
-        }
-        #pane-dashboard > div:has(canvas[id^="chart-"]) canvas {
-            background: transparent !important;
-        }
-
-        /* Refinamento mobile: mantém todas as funções e melhora toque, leitura e navegação. */
-        html, body { overflow-x: hidden; }
-        header.bg-slate-900 nav { scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
-        header.bg-slate-900 nav button { min-width: max-content; }
-        #pane-config, #pane-lancamentos, #pane-dashboard { min-width: 0; }
-        #pane-config .grid, #pane-lancamentos .grid { min-width: 0; }
-        #pane-lancamentos input, #pane-lancamentos select, #pane-config input, #pane-config select,
-        #painel-filtros-avancados input, #painel-filtros-avancados select { font-size: 16px !important; }
-        #pane-lancamentos button, #pane-config button, #pane-dashboard button,
-        #pane-lancamentos select, #pane-config select, #pane-dashboard select { touch-action: manipulation; }
-        #pane-lancamentos table, #pane-dashboard table { min-width: 620px; }
-        #pane-lancamentos .overflow-x-auto, #pane-lancamentos .overflow-y-auto,
-        #pane-dashboard .overflow-x-auto, #pane-dashboard .overflow-y-auto {
-            overflow-x: auto !important;
-            -webkit-overflow-scrolling: touch;
-        }
-        #pane-dashboard canvas { max-width: 100%; }
-        #painel-filtros-avancados { min-width: 0; }
-
-        @media (max-width: 760px) {
-            header.bg-slate-900 { position: sticky; top: 0; z-index: 40; }
-            header.bg-slate-900 nav { justify-content: flex-start !important; overflow-x: auto; padding-bottom: .15rem; }
-            header.bg-slate-900 nav button { flex: 0 0 auto; padding-left: .7rem !important; padding-right: .7rem !important; }
-            header.bg-slate-900 #btn-sair { flex: 0 0 auto; }
-            main { width: 100%; }
-            #pane-config, #pane-lancamentos, #pane-dashboard { gap: 1rem !important; }
-            #pane-config > div, #pane-lancamentos > div, #pane-dashboard > div { border-radius: .9rem !important; }
-            #pane-lancamentos .grid { gap: .75rem !important; }
-            #pane-lancamentos .col-span-1.sm\:col-span-2 { grid-column: 1 / -1; }
-            #pane-dashboard > div:has(canvas[id^="chart-"]) { padding: 1rem !important; }
-            #pane-dashboard > div:has(canvas[id^="chart-"]) .h-64 { height: 14rem; }
-            #pane-dashboard > div:has(canvas[id^="chart-"]) .h-48 { height: 13rem; }
-            #painel-filtros-avancados .grid { grid-template-columns: 1fr !important; }
-        }
-
-        @media (max-width: 480px) {
-            header.bg-slate-900 { padding-left: .7rem !important; padding-right: .7rem !important; }
-            header.bg-slate-900 > div:first-child h1 { font-size: 1rem !important; }
-            header.bg-slate-900 nav button { font-size: .72rem !important; }
-            #pane-config, #pane-lancamentos, #pane-dashboard { padding-left: .75rem !important; padding-right: .75rem !important; }
-            #pane-lancamentos .mt-6.flex, #pane-config .mt-6.flex { flex-direction: column-reverse; align-items: stretch; }
-            #pane-lancamentos .mt-6.flex button, #pane-config .mt-6.flex button { width: 100%; }
-            #pane-dashboard > div:has(canvas[id^="chart-"]) .h-64 { height: 12rem; }
-            #pane-dashboard > div:has(canvas[id^="chart-"]) .h-48 { height: 11rem; }
-        }
-
-        .meta-progress { background: linear-gradient(90deg, #34765d 0%, #b56a45 100%); transition: width .3s cubic-bezier(.23, 1, .32, 1); }
         .meta-concluida { color: #286149; background: #e4f0e8; }
-        .meta-andamento { color: #8f5d1f; background: #fff3d6; }
-        .meta-atrasada { color: #9f3e3e; background: #fce8e8; }
-        @media (max-width: 760px) {
-            #pane-metas .grid { min-width: 0; }
-            #pane-metas input, #pane-metas button { font-size: 16px; }
-            #pane-metas .meta-card .p-4 { padding: 1rem; }
+        .meta-andamento { color: #8f5d1f; background: #fdf1d9; }
+        .meta-atrasada  { color: #a13030; background: #fbe9e9; }
+
+        /* Entrada do modal de extrato: sequência única, keyframe é adequado. */
+        #modal-extrato-aportes { animation: modalIn .18s cubic-bezier(.2, 0, 0, 1); }
+        @keyframes modalIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* ---- Ajustes de plataforma ------------------------------------- */
+
+        /* Abaixo de 16px o iOS dá zoom automático ao focar o campo. */
+        input, select, textarea { font-size: 16px; }
+        @media (min-width: 641px) {
+            input, select, textarea { font-size: .875rem; }
         }
 
-        /* DASHBOARD — SUPERFÍCIES EDITORIAIS CLEAN E HIERARQUIA EM CAIXA ALTA */
-        #pane-dashboard { color: #26363a; }
-        #pane-dashboard h2,
-        #pane-dashboard h3,
-        #pane-dashboard h4,
-        #pane-dashboard [id^="titulo-fatura"] {
-            text-transform: uppercase;
-            letter-spacing: .075em;
-        }
-        #pane-dashboard h3 { line-height: 1.35; }
-        #pane-dashboard .bg-white {
-            background-color: #fbfaf7 !important;
-            border-color: #e6e0d6 !important;
-            box-shadow: 0 10px 26px rgba(38, 54, 58, .055) !important;
-        }
-        #pane-dashboard .bg-slate-50,
-        #pane-dashboard .bg-slate-50\/50 {
-            background-color: #f4f1eb !important;
-        }
-        #pane-dashboard .bg-slate-100 { background-color: #eeebe4 !important; }
-        #pane-dashboard .border-slate-100 { border-color: #eee9e0 !important; }
-        #pane-dashboard .border-slate-200 { border-color: #e6e0d6 !important; }
-        #pane-dashboard .text-slate-800 { color: #26363a !important; }
-        #pane-dashboard .text-slate-600 { color: #526267 !important; }
-        #pane-dashboard .text-slate-500,
-        #pane-dashboard .text-slate-400 { color: #788486 !important; }
-        #pane-dashboard table thead { background-color: #eeebe4 !important; }
-        #pane-dashboard table tbody tr:nth-child(even) { background-color: #f7f5f0; }
-        #pane-dashboard canvas { filter: saturate(.92); }
-        @media (max-width: 640px) {
-            #pane-dashboard h3,
-            #pane-dashboard [id^="titulo-fatura"] { letter-spacing: .055em; }
-        }
+        input, select, textarea, button { touch-action: manipulation; }
 
-        /* ABAS INTERNAS — SISTEMA VISUAL CLEAN E UNIFICADO */
-        #pane-config,
-        #pane-lancamentos,
-        #pane-metas { color: #26363a; }
-        #pane-config > .bg-white,
-        #pane-lancamentos > .bg-white,
-        #pane-metas > .bg-white,
-        #pane-metas .meta-card,
-        #pane-metas #metas-resumo > div,
-        #pane-lancamentos .bg-white,
-        #pane-config .bg-white {
-            background-color: #fbfaf7 !important;
-            border-color: #e6e0d6 !important;
-            box-shadow: 0 10px 26px rgba(38, 54, 58, .05) !important;
-        }
-        #pane-config .bg-slate-50,
-        #pane-config .bg-slate-200,
-        #pane-lancamentos .bg-slate-50,
-        #pane-lancamentos .bg-slate-50\/50,
-        #pane-metas .bg-slate-50,
-        #pane-metas .bg-slate-50\/70 { background-color: #f4f1eb !important; }
-        #pane-config .bg-slate-100,
-        #pane-lancamentos .bg-slate-100,
-        #pane-metas .bg-slate-100 { background-color: #eeebe4 !important; }
-        #pane-config h2,
-        #pane-lancamentos h2,
-        #pane-metas h2,
-        #pane-config > div > div > h3,
-        #pane-lancamentos h3,
-        #pane-metas .meta-card h3 {
-            color: #26363a;
-            letter-spacing: .055em;
-        }
-        #pane-config > section > div:first-child h2,
-        #pane-lancamentos > div:first-child h2,
-        #pane-metas > div:first-child h2 { text-transform: uppercase; }
-        #pane-config label,
-        #pane-lancamentos label,
-        #pane-metas label { color: #68777a; }
-        #pane-config input,
-        #pane-config select,
-        #pane-lancamentos input,
-        #pane-lancamentos select,
-        #pane-metas input,
-        #pane-metas select {
-            border-color: #d9d4ca !important;
-            background-color: #fffefa;
-        }
-        #pane-config input:focus,
-        #pane-config select:focus,
-        #pane-lancamentos input:focus,
-        #pane-lancamentos select:focus,
-        #pane-metas input:focus,
-        #pane-metas select:focus { border-color: #b56a45 !important; }
-        #pane-config table thead,
-        #pane-lancamentos table thead,
-        #pane-metas table thead { background-color: #eeebe4 !important; }
-        #pane-config table tbody tr:nth-child(even),
-        #pane-lancamentos table tbody tr:nth-child(even),
-        #pane-metas table tbody tr:nth-child(even) { background-color: #f7f5f0; }
-        #pane-config .border-slate-100,
-        #pane-lancamentos .border-slate-100,
-        #pane-metas .border-slate-100 { border-color: #eee9e0 !important; }
-        #pane-config .border-slate-200,
-        #pane-lancamentos .border-slate-200,
-        #pane-metas .border-slate-200 { border-color: #e6e0d6 !important; }
-        @media (max-width: 640px) {
-            #pane-config,
-            #pane-lancamentos,
-            #pane-metas { border-radius: .85rem; }
-            #pane-config h2,
-            #pane-lancamentos h2,
-            #pane-metas h2 { line-height: 1.35; }
-            #pane-metas .meta-card .flex.flex-col.sm\\:flex-row { align-items: stretch; }
-            #pane-metas .meta-card button { min-height: 44px; }
-        }
-        #modal-extrato-aportes { animation: metaModalIn .18s cubic-bezier(.23, 1, .32, 1); }
-        @keyframes metaModalIn { from { opacity: 0; } to { opacity: 1; } }
+        /* Tabelas largas rolam no próprio contêiner; a página nunca rola lado a lado. */
+        .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        .table-scroll > table { min-width: 620px; }
 
-        /* CABEÇALHO — NAVEGAÇÃO SEM RETÂNGULO DE FUNDO */
-        #app-wrapper > header nav {
-            background-color: transparent !important;
-            padding: 0 !important;
-        }
-        #app-wrapper > header nav button { background-color: transparent; }
+        canvas { max-width: 100%; }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 flex flex-col min-h-screen">
+<body class="flex min-h-screen flex-col bg-paper text-ink">
 
-    <!-- TELA DE LOGIN SEGURA -->
-    <div id="login-screen" class="fixed inset-0 z-[99999] flex items-center justify-center p-4">
-        <div class="login-card max-w-md w-full rounded-2xl p-6 md:p-8 shadow-2xl text-center space-y-6">
-            
+    <!-- TELA DE LOGIN -->
+    <div id="login-screen" class="fixed inset-0 z-[99999] flex items-center justify-center bg-ink bg-[linear-gradient(150deg,rgba(181,106,69,.16),transparent_46%),radial-gradient(circle_at_82%_18%,rgba(75,130,132,.20),transparent_40%)] p-4">
+        <div class="w-full max-w-[26rem] space-y-7 rounded-section bg-surface/[.04] p-7 text-center shadow-border-dark backdrop-blur-xl sm:p-9">
+
             <!-- FORMULÁRIO DE LOGIN NORMAL -->
-            <div id="login-form-container" class="space-y-6">
-                <div class="inline-flex items-center justify-center w-20 h-20 p-2 rounded-2xl bg-white/5 border border-blue-400/20 mb-1 shadow-lg shadow-blue-950/20">
-                    <img src="/manus-storage/monograma-ea-editorial_6c01c12c.png" alt="Monograma E.A." class="w-full h-full object-contain" />
+            <div id="login-form-container" class="space-y-7">
+                <div class="mx-auto inline-flex h-20 w-20 items-center justify-center rounded-[18px] bg-surface/[.06] p-2 shadow-border-dark">
+                    <img src="/monograma-ea.svg" alt="" class="h-full w-full rounded-field object-contain outline outline-1 -outline-offset-1 outline-white/10" />
                 </div>
-                
+
                 <div class="space-y-2">
-                    <h2 class="text-xl md:text-2xl font-bold text-white tracking-tight">Acesso Reservado</h2>
-                    <p class="text-slate-400 text-xs md:text-sm">Por favor, introduza a palavra-passe para desbloquear os seus dados financeiros.</p>
+                    <p class="text-[10px] font-bold uppercase tracking-[.22em] text-copper-mark">Livro-caixa &amp; crédito</p>
+                    <h2 class="font-display text-3xl text-white">Acesso reservado</h2>
+                    <p class="mx-auto max-w-[22rem] text-sm text-white/55">Digite a senha para abrir os seus dados financeiros.</p>
                 </div>
 
                 <div class="space-y-4">
                     <div class="relative">
-                        <input type="password" id="login-password" placeholder="Palavra-passe..." class="w-full bg-slate-950/60 border border-slate-700/60 rounded-xl px-4 py-3 text-white text-sm text-center placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition min-h-[48px]">
-                        <button type="button" onclick="toggleLoginPasswordVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300 p-1 min-h-[44px] flex items-center justify-center">
-                            <i data-lucide="eye" id="login-eye-icon" class="w-4.5 h-4.5"></i>
+                        <label for="login-password" class="sr-only">Senha de acesso</label>
+                        <input type="password" id="login-password" inputmode="numeric" autocomplete="current-password" placeholder="Senha" class="min-h-[52px] w-full rounded-field bg-black/25 px-4 py-3 text-center tracking-[.35em] text-white shadow-border-dark placeholder:tracking-normal placeholder:text-white/35 focus:shadow-border-dark-hover">
+                        <button type="button" onclick="toggleLoginPasswordVisibility()" aria-label="Mostrar ou ocultar a senha" class="absolute right-1.5 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-field text-white/45 hover:bg-surface/[.07] hover:text-white/80">
+                            <i data-lucide="eye" id="login-eye-icon" class="h-[18px] w-[18px]"></i>
                         </button>
                     </div>
 
-                    <button onclick="tentarLogin()" class="w-full bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-bold py-3 rounded-xl transition shadow-lg shadow-blue-500/25 flex items-center justify-center gap-2 min-h-[48px] cursor-pointer">
-                        <i data-lucide="unlock" class="w-4 h-4"></i> Desbloquear Painel
+                    <button onclick="tentarLogin()" class="flex min-h-[52px] w-full cursor-pointer items-center justify-center gap-2 rounded-field bg-copper pl-4 pr-3.5 font-semibold text-white hover:bg-copper-mark">
+                        <span>Desbloquear painel</span>
+                        <i data-lucide="arrow-right" class="h-4 w-4"></i>
                     </button>
                 </div>
 
-                <div class="pt-2">
-                    <button onclick="toggleRecoveryForm(true)" class="text-xs text-blue-400 hover:text-blue-300 transition underline cursor-pointer">
-                        Esqueceu a palavra-passe?
-                    </button>
-                </div>
+                <button onclick="toggleRecoveryForm(true)" class="cursor-pointer text-xs text-white/50 underline decoration-white/25 underline-offset-4 hover:text-white/80">
+                    Esqueceu a senha?
+                </button>
             </div>
 
             <!-- FORMULÁRIO DE PERGUNTA DE SEGURANÇA -->
-            <div id="recovery-form-container" class="hidden space-y-6">
-                <div class="inline-flex bg-amber-600/15 p-4 rounded-full border border-amber-500/20 mb-1">
-                    <i data-lucide="help-circle" class="w-8 h-8 text-amber-500"></i>
+            <div id="recovery-form-container" class="hidden space-y-7">
+                <div class="mx-auto inline-flex rounded-full bg-warning/20 p-4 shadow-border-dark">
+                    <i data-lucide="help-circle" class="h-8 w-8 text-amber-300"></i>
                 </div>
-                
+
                 <div class="space-y-2">
-                    <h2 class="text-xl md:text-2xl font-bold text-white tracking-tight">Recuperar Acesso</h2>
-                    <p class="text-slate-400 text-xs md:text-sm">Responda à pergunta de segurança para obter a sua senha.</p>
+                    <h2 class="font-display text-3xl text-white">Recuperar acesso</h2>
+                    <p class="text-sm text-white/55">Responda à pergunta de segurança para voltar ao painel.</p>
                 </div>
 
                 <div class="space-y-4 text-left">
                     <div class="space-y-2">
-                        <label class="block text-xs font-semibold text-slate-300">Qual o ano em que você se formou no ensino médio?</label>
-                        <input type="text" id="recovery-answer" placeholder="Digite o ano (Ex: 2020)..." class="w-full bg-slate-950/60 border border-slate-700/60 rounded-xl px-4 py-3 text-white text-sm text-center placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition min-h-[48px]">
+                        <label for="recovery-answer" class="block text-xs font-semibold text-white/75">Qual o ano em que você se formou no ensino médio?</label>
+                        <input type="text" id="recovery-answer" inputmode="numeric" placeholder="Ex.: 2020" class="min-h-[52px] w-full rounded-field bg-black/25 px-4 py-3 text-center text-white shadow-border-dark placeholder:text-white/35 focus:shadow-border-dark-hover">
                     </div>
 
-                    <div class="flex gap-3 pt-2">
-                        <button onclick="toggleRecoveryForm(false)" class="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold py-2.5 rounded-xl transition text-xs min-h-[44px] cursor-pointer">
+                    <div class="flex gap-3 pt-1">
+                        <button onclick="toggleRecoveryForm(false)" class="min-h-[48px] flex-1 cursor-pointer rounded-field bg-surface/[.07] text-xs font-semibold text-white/75 hover:bg-surface/[.12] hover:text-white">
                             Voltar
                         </button>
-                        <button onclick="verificarRecuperacao()" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-xl transition text-xs min-h-[44px] cursor-pointer">
+                        <button onclick="verificarRecuperacao()" class="min-h-[48px] flex-1 cursor-pointer rounded-field bg-copper text-xs font-semibold text-white hover:bg-copper-mark">
                             Confirmar
                         </button>
                     </div>
@@ -411,73 +287,80 @@
             </div>
 
             <!-- RESULTADO DE SUCESSO DA RECUPERAÇÃO -->
-            <div id="recovery-success-container" class="hidden space-y-6">
-                <div class="inline-flex bg-emerald-600/15 p-4 rounded-full border border-emerald-500/20 mb-1">
-                    <i data-lucide="check-circle" class="w-8 h-8 text-emerald-500"></i>
+            <div id="recovery-success-container" class="hidden space-y-7">
+                <div class="mx-auto inline-flex rounded-full bg-positive/25 p-4 shadow-border-dark">
+                    <i data-lucide="check-circle" class="h-8 w-8 text-emerald-300"></i>
                 </div>
-                
+
                 <div class="space-y-2">
-                    <h2 class="text-xl md:text-2xl font-bold text-white tracking-tight">Identidade Confirmada!</h2>
-                    <p class="text-slate-400 text-xs md:text-sm">A sua senha de acesso é:</p>
+                    <h2 class="font-display text-3xl text-white">Identidade confirmada</h2>
+                    <!-- A senha NÃO é mais impressa aqui. Antes ela aparecia em texto
+                         puro na tela, o que ensina o usuário que "recuperar acesso"
+                         significa o sistema exibir a senha. O botão abaixo continua
+                         preenchendo o campo, então o fluxo não mudou. -->
+                    <p class="mx-auto max-w-[22rem] text-sm text-white/55">Você já pode voltar e entrar no painel.</p>
                 </div>
 
-                <div class="bg-slate-950/80 border border-slate-800 p-4 rounded-xl text-center select-all">
-                    <span class="text-lg font-mono font-bold text-emerald-400 tracking-wider">131208</span>
-                </div>
-
-                <button onclick="voltarAoLoginComSenha()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl transition shadow-lg shadow-blue-500/25 flex items-center justify-center gap-2 min-h-[48px] cursor-pointer">
-                    Preencher e Ir para o Login
+                <button onclick="voltarAoLoginComSenha()" class="flex min-h-[52px] w-full cursor-pointer items-center justify-center gap-2 rounded-field bg-copper pl-4 pr-3.5 font-semibold text-white hover:bg-copper-mark">
+                    <span>Ir para o login</span>
+                    <i data-lucide="arrow-right" class="h-4 w-4"></i>
                 </button>
             </div>
 
-            <p class="text-[10px] text-slate-500">Esta aplicação contém informações financeiras confidenciais de Érin Almeida.</p>
+            <p class="border-t border-white/10 pt-5 text-[10px] leading-relaxed text-white/35">
+                Proteção local de demonstração. Os dados ficam apenas neste navegador.
+            </p>
         </div>
     </div>
+
+    <!-- NOTIFICAÇÃO TOAST CUSTOMIZADA
+         Fica FORA de #app-wrapper de propósito: o wrapper tem a classe "hidden"
+         enquanto a tela de login está aberta, e um toast dentro dele nunca era
+         exibido — errar a senha não produzia nenhum feedback visível.
+         O z-index também precisa superar o z-[99999] de #login-screen. -->
+    <div id="toast-container" role="status" aria-live="polite" class="fixed top-5 right-5 left-5 md:left-auto z-[100000] flex flex-col gap-2 pointer-events-none"></div>
 
     <!-- ENVOLTÓRIO DA APLICAÇÃO (ESCONDIDO ATÉ O LOGIN) -->
     <div id="app-wrapper" class="hidden flex flex-col min-h-screen">
 
-        <!-- NOTIFICAÇÃO TOAST CUSTOMIZADA -->
-        <div id="toast-container" class="fixed top-5 right-5 left-5 md:left-auto z-50 flex flex-col gap-2 pointer-events-none"></div>
-
         <!-- MODAL DE CONFIRMAÇÃO CUSTOMIZADO -->
         <div id="custom-confirm-modal" class="hidden">
-            <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 text-center space-y-4">
-                <div class="inline-flex bg-amber-50 p-3 rounded-full text-amber-600 border border-amber-200">
-                    <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+            <div class="w-full max-w-sm space-y-4 rounded-section bg-surface p-6 text-center shadow-raised" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-message">
+                <div class="inline-flex rounded-full bg-warning-soft p-3 text-warning">
+                    <i data-lucide="alert-triangle" class="h-6 w-6"></i>
                 </div>
-                <h3 id="confirm-title" class="text-base font-bold text-slate-900">Confirmar Ação</h3>
-                <p id="confirm-message" class="text-xs text-slate-500 leading-relaxed">Deseja realmente prosseguir?</p>
+                <h3 id="confirm-title" class="font-display text-xl text-ink">Confirmar ação</h3>
+                <p id="confirm-message" class="text-sm leading-relaxed text-muted">Deseja realmente prosseguir?</p>
                 <div class="flex gap-3 pt-2">
-                    <button onclick="closeConfirmModal(false)" class="flex-1 py-2 px-4 border border-slate-200 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-50 transition min-h-[40px]">Cancelar</button>
-                    <button onclick="closeConfirmModal(true)" class="flex-1 py-2 px-4 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-xs font-semibold shadow transition min-h-[40px]">Confirmar</button>
+                    <button onclick="closeConfirmModal(false)" class="min-h-[44px] flex-1 rounded-field bg-surface-sunken px-4 py-2 text-xs font-semibold text-ink-soft hover:bg-line">Cancelar</button>
+                    <button id="confirm-ok" onclick="closeConfirmModal(true)" class="min-h-[44px] flex-1 rounded-field bg-negative px-4 py-2 text-xs font-semibold text-white hover:bg-negative/90">Confirmar</button>
                 </div>
             </div>
         </div>
 
         <!-- MODAL EXPORTAR RELATÓRIO PDF -->
         <div id="export-pdf-modal" class="hidden">
-            <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+            <div class="bg-surface rounded-2xl max-w-md w-full p-6 shadow-2xl border border-line space-y-4">
                 <div class="flex justify-between items-center border-b pb-3">
-                    <h3 class="font-bold text-slate-900 flex items-center gap-2 text-sm md:text-base">
-                        <i data-lucide="file-text" class="text-blue-600 w-5 h-5"></i> Exportar Extrato PDF
+                    <h3 class="font-bold text-ink flex items-center gap-2 text-sm md:text-base">
+                        <i data-lucide="file-text" class="text-copper w-5 h-5"></i> Exportar Extrato PDF
                     </h3>
-                    <button onclick="fecharModalExportarPDF()" class="text-slate-400 hover:text-slate-600 p-1 min-h-[32px] min-w-[32px]">&times;</button>
+                    <button onclick="fecharModalExportarPDF()" class="text-muted hover:text-ink-soft p-1 min-h-[32px] min-w-[32px]">&times;</button>
                 </div>
                 <div class="space-y-4 text-xs md:text-sm">
                     <div class="grid grid-cols-2 gap-3">
                         <div>
-                            <label class="block text-slate-500 font-semibold mb-1">Data Início</label>
-                            <input type="date" id="exp-data-inicio" class="w-full border rounded-lg p-2 focus:ring-2 focus:ring-blue-500 min-h-[40px]">
+                            <label for="exp-data-inicio" class="block text-muted font-semibold mb-1">Data Início</label>
+                            <input type="date" id="exp-data-inicio" class="w-full border rounded-field p-2 focus:ring-2 focus:ring-blue-500 min-h-[44px]">
                         </div>
                         <div>
-                            <label class="block text-slate-500 font-semibold mb-1">Data Fim</label>
-                            <input type="date" id="exp-data-fim" class="w-full border rounded-lg p-2 focus:ring-2 focus:ring-blue-500 min-h-[40px]">
+                            <label for="exp-data-fim" class="block text-muted font-semibold mb-1">Data Fim</label>
+                            <input type="date" id="exp-data-fim" class="w-full border rounded-field p-2 focus:ring-2 focus:ring-blue-500 min-h-[44px]">
                         </div>
                     </div>
                     <div>
-                        <label class="block text-slate-500 font-semibold mb-1">Tipo de Registro</label>
-                        <select id="exp-tipo" class="w-full bg-white border rounded-lg p-2 focus:ring-2 focus:ring-blue-500 min-h-[40px]">
+                        <label for="exp-tipo" class="block text-muted font-semibold mb-1">Tipo de Registro</label>
+                        <select id="exp-tipo" class="w-full bg-surface border rounded-field p-2 focus:ring-2 focus:ring-blue-500 min-h-[44px]">
                             <option value="Todos">Todos (Receitas e Despesas)</option>
                             <option value="Receita">Apenas Receitas</option>
                             <option value="Despesa">Apenas Despesas</option>
@@ -485,8 +368,8 @@
                     </div>
                 </div>
                 <div class="mt-6 flex justify-end gap-3 text-sm font-semibold">
-                    <button onclick="fecharModalExportarPDF()" class="px-4 py-2.5 text-slate-500 hover:text-slate-800 transition min-h-[44px]">Cancelar</button>
-                    <button onclick="gerarPDFRelatorio()" class="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition flex items-center justify-center gap-1.5 min-h-[44px]">
+                    <button onclick="fecharModalExportarPDF()" class="px-4 py-2.5 text-muted hover:text-ink transition min-h-[44px]">Cancelar</button>
+                    <button onclick="gerarPDFRelatorio()" class="px-4 py-2.5 bg-copper hover:bg-copper-mark text-white rounded-field transition flex items-center justify-center gap-1.5 min-h-[44px]">
                         <i data-lucide="printer" class="w-4 h-4"></i> Imprimir / Salvar PDF
                     </button>
                 </div>
@@ -494,66 +377,76 @@
         </div>
 
         <!-- HEADER / TOPO CENTRALIZADO -->
-        <header class="bg-slate-900 text-white shadow-md px-4 py-5 flex flex-col items-center text-center gap-4 sticky top-0 z-40">
-            <div class="flex flex-col items-center gap-1.5">
-                <div class="w-10 h-10 p-1 rounded-xl bg-white/5 border border-copper/40 inline-flex items-center justify-center shadow-sm">
-                    <img src="/manus-storage/monograma-ea-editorial_6c01c12c.png" alt="Monograma E.A." class="w-full h-full object-contain" />
+        <!-- Cabeçalho: faixa estrutural do "Ledger Editorial". Raio concêntrico —
+             o nav tem p-1 (4px) e botões rounded-field (10px), logo o contêiner
+             usa rounded-card (14px = 10 + 4). Mesma conta no selo do monograma. -->
+        <header class="sticky top-0 z-40 bg-ink text-white border-b-2 border-copper-mark/70 shadow-[0_1px_0_0_oklch(1_0_0/.06),0_8px_24px_-12px_oklch(0_0_0/.5)]">
+            <div class="mx-auto flex w-full max-w-[1320px] flex-wrap items-center gap-x-4 gap-y-3 px-4 py-2.5 sm:px-6">
+
+                <div class="flex min-w-max items-center gap-2.5">
+                    <div class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-card bg-surface/[.06] p-1 shadow-border-dark">
+                        <img src="/monograma-ea.svg" alt="" class="h-full w-full rounded-field object-contain outline outline-1 -outline-offset-1 outline-white/10" />
+                    </div>
+                    <div class="leading-none">
+                        <h1 class="font-display text-[1.2rem] tracking-tight">Gestão financeira</h1>
+                        <p class="mt-1 text-[9px] font-bold uppercase tracking-[.2em] text-copper-mark">Livro-caixa &amp; crédito</p>
+                    </div>
                 </div>
-                <h1 class="text-lg font-bold tracking-tight mt-1 font-sans">Gestão financeira</h1>
+
+                <nav aria-label="Seções do sistema" class="no-scrollbar order-3 flex w-full shrink-0 gap-1 overflow-x-auto rounded-card bg-surface/[.05] p-1 text-sm shadow-border-dark sm:order-none sm:w-auto sm:flex-1 sm:justify-center" style="-webkit-overflow-scrolling: touch;">
+                    <button onclick="switchTab('config')" id="tab-config" class="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-field px-3.5 py-2 pr-3 text-white/70 hover:bg-surface/[.07] hover:text-white">
+                        <i data-lucide="sliders" class="h-4 w-4"></i> Configurações
+                    </button>
+                    <button onclick="switchTab('lancamentos')" id="tab-lancamentos" class="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-field px-3.5 py-2 pr-3 text-white/70 hover:bg-surface/[.07] hover:text-white">
+                        <i data-lucide="arrow-left-right" class="h-4 w-4"></i> Lançamentos
+                    </button>
+                    <button onclick="switchTab('dashboard')" id="tab-dashboard" class="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-field px-3.5 py-2 pr-3 text-white/70 hover:bg-surface/[.07] hover:text-white">
+                        <i data-lucide="layout-dashboard" class="h-4 w-4"></i> Dashboard
+                    </button>
+                    <button onclick="switchTab('metas')" id="tab-metas" class="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-field px-3.5 py-2 pr-3 text-white/70 hover:bg-surface/[.07] hover:text-white">
+                        <i data-lucide="target" class="h-4 w-4"></i> Metas
+                    </button>
+                </nav>
+
+                <button onclick="sairDoSistema()" id="btn-sair" class="ml-auto flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-field px-3.5 pr-3 text-sm text-white/70 hover:bg-negative/25 hover:text-white">
+                    <i data-lucide="log-out" class="h-4 w-4"></i> Sair
+                </button>
             </div>
-            
-            <nav class="flex overflow-x-auto w-full max-w-md bg-slate-800 rounded-lg p-1 text-sm gap-1 no-scrollbar justify-start sm:justify-center -mx-4 px-4 sm:mx-0 sm:px-1" style="-webkit-overflow-scrolling: touch;">
-                <button onclick="switchTab('config')" id="tab-config" class="px-3.5 py-2 rounded-md transition text-slate-300 hover:text-white flex items-center gap-1.5 shrink-0 min-h-[40px]">
-                    <i data-lucide="sliders" class="w-4 h-4"></i> Configurações
-                </button>
-                <button onclick="switchTab('lancamentos')" id="tab-lancamentos" class="px-3.5 py-2 rounded-md transition text-slate-300 hover:text-white flex items-center gap-1.5 shrink-0 min-h-[40px]">
-                    <i data-lucide="arrow-left-right" class="w-4 h-4"></i> Lançamentos
-                </button>
-                <button onclick="switchTab('dashboard')" id="tab-dashboard" class="px-3.5 py-2 rounded-md transition text-slate-300 hover:text-white flex items-center gap-1.5 shrink-0 min-h-[40px]">
-                    <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard
-                </button>
-                <button onclick="switchTab('metas')" id="tab-metas" class="px-3.5 py-2 rounded-md transition text-slate-300 hover:text-white flex items-center gap-1.5 shrink-0 min-h-[40px]">
-                    <i data-lucide="target" class="w-4 h-4"></i> Metas
-                </button>
-            </nav>
-            <button onclick="sairDoSistema()" id="btn-sair" class="px-3.5 py-2 rounded-md transition text-slate-300 hover:text-white hover:bg-rose-700/40 flex items-center gap-1.5 shrink-0 min-h-[40px] text-sm" aria-label="Sair do sistema">
-                <i data-lucide="log-out" class="w-4 h-4"></i> Sair
-            </button>
         </header>
 
         <!-- CONTEÚDO PRINCIPAL -->
-        <main class="flex-1 p-3 md:p-6 max-w-7xl w-full mx-auto space-y-4">
+        <main class="mx-auto w-full max-w-[1320px] flex-1 space-y-4 p-3 pt-6 sm:p-6 sm:pt-8">
             
             <!-- ================= ABA 1: CONFIGURAÇÕES ================= -->
-        <section id="pane-config" class="tab-content bg-white rounded-xl shadow-sm border border-slate-200 p-4 md:p-6">
+        <section id="pane-config" class="tab-content bg-surface rounded-card shadow-border p-4 md:p-6">
             <div class="flex items-center gap-3 border-b pb-4 mb-6">
-                <i data-lucide="sliders" class="w-5 h-5 text-blue-600"></i>
-                <h2 class="text-base md:text-lg font-bold text-slate-900">Configurações & Parâmetros do Sistema</h2>
+                <i data-lucide="sliders" class="w-5 h-5 text-copper"></i>
+                <h2 class="text-base md:text-lg font-bold text-ink">Configurações & Parâmetros do Sistema</h2>
             </div>
             
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
                 <!-- Saldo Inicial -->
-                <div class="bg-slate-50 p-4 rounded-lg border border-slate-200 space-y-4">
-                    <h3 class="font-semibold text-slate-800 flex items-center gap-2 border-b pb-2 mb-2 text-sm">
-                        <i data-lucide="coins" class="w-4 h-4 text-emerald-600"></i> Ponto de Partida Financeiro
+                <div class="bg-surface-sunken p-4 rounded-field border border-line space-y-4">
+                    <h3 class="font-semibold text-ink flex items-center gap-2 border-b pb-2 mb-2 text-sm">
+                        <i data-lucide="coins" class="w-4 h-4 text-positive"></i> Ponto de Partida Financeiro
                     </h3>
                         <div>
-                            <label class="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Saldo Inicial da Conta (R$)</label>
-                            <input type="number" id="cfg-saldo-inicial" value="2000.00" class="w-full bg-white border border-slate-300 rounded-md px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm min-h-[40px]" step="0.01">
+                            <label for="cfg-saldo-inicial" class="block text-[10px] font-semibold text-muted uppercase tracking-wider mb-1">Saldo Inicial da Conta (R$)</label>
+                            <input type="number" id="cfg-saldo-inicial" value="2000.00" class="w-full bg-surface border border-line rounded-field px-3 py-2 text-ink focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm min-h-[44px]" step="0.01">
                         </div>
                         <div>
-                            <label class="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Data de Referência</label>
-                            <input type="date" id="cfg-data-inicial" value="2026-06-01" class="w-full bg-white border border-slate-300 rounded-md px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm min-h-[40px]">
+                            <label for="cfg-data-inicial" class="block text-[10px] font-semibold text-muted uppercase tracking-wider mb-1">Data de Referência</label>
+                            <input type="date" id="cfg-data-inicial" value="2026-06-01" class="w-full bg-surface border border-line rounded-field px-3 py-2 text-ink focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm min-h-[44px]">
                         </div>
-                        <button onclick="salvarConfiguracoes()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2.5 px-4 rounded-md transition duration-150 flex items-center justify-center gap-2 text-sm min-h-[44px]">
+                        <button onclick="salvarConfiguracoes()" class="w-full bg-copper hover:bg-copper-mark text-white font-medium py-2.5 px-4 rounded-field transition duration-150 flex items-center justify-center gap-2 text-sm min-h-[44px]">
                             <i data-lucide="save" class="w-4 h-4"></i> Aplicar Alterações
                         </button>
                     </div>
 
                     <!-- Configuração do Ciclo dos Cartões -->
-                    <div class="bg-slate-50 p-4 rounded-lg border border-slate-200 space-y-4">
-                        <h3 class="font-semibold text-slate-800 flex items-center gap-2 border-b pb-2 mb-2 text-sm">
-                            <i data-lucide="credit-card" class="w-4 h-4 text-rose-600"></i> Ciclos dos Cartões de Crédito
+                    <div class="bg-surface-sunken p-4 rounded-field border border-line space-y-4">
+                        <h3 class="font-semibold text-ink flex items-center gap-2 border-b pb-2 mb-2 text-sm">
+                            <i data-lucide="credit-card" class="w-4 h-4 text-negative"></i> Ciclos dos Cartões de Crédito
                         </h3>
                         
                         <!-- Santander -->
@@ -563,74 +456,74 @@
                             </span>
                             <div class="grid grid-cols-3 gap-2">
                                 <div>
-                                    <label class="block text-[9px] font-semibold text-slate-500 mb-0.5">Dia Início</label>
-                                    <input type="number" id="cfg-santander-inicio" value="7" min="1" max="31" class="w-full bg-white border border-slate-300 rounded px-2 py-1.5 text-slate-800 text-xs text-center min-h-[36px]">
+                                    <label for="cfg-santander-inicio" class="block text-[9px] font-semibold text-muted mb-0.5">Dia Início</label>
+                                    <input type="number" id="cfg-santander-inicio" value="7" min="1" max="31" class="w-full bg-surface border border-line rounded px-2 py-1.5 text-ink text-xs text-center min-h-[36px]">
                                 </div>
                                 <div>
-                                    <label class="block text-[9px] font-semibold text-slate-500 mb-0.5">Dia Fim</label>
-                                    <input type="number" id="cfg-santander-fim" value="6" min="1" max="31" class="w-full bg-white border border-slate-300 rounded px-2 py-1.5 text-slate-800 text-xs text-center min-h-[36px]">
+                                    <label for="cfg-santander-fim" class="block text-[9px] font-semibold text-muted mb-0.5">Dia Fim</label>
+                                    <input type="number" id="cfg-santander-fim" value="6" min="1" max="31" class="w-full bg-surface border border-line rounded px-2 py-1.5 text-ink text-xs text-center min-h-[36px]">
                                 </div>
                                 <div>
-                                    <label class="block text-[9px] font-semibold text-slate-500 mb-0.5">Venc.</label>
-                                    <input type="number" id="cfg-santander-vencimento" value="12" min="1" max="31" class="w-full bg-white border border-slate-300 rounded px-2 py-1.5 text-slate-800 text-xs text-center min-h-[36px]">
+                                    <label for="cfg-santander-vencimento" class="block text-[9px] font-semibold text-muted mb-0.5">Venc.</label>
+                                    <input type="number" id="cfg-santander-vencimento" value="12" min="1" max="31" class="w-full bg-surface border border-line rounded px-2 py-1.5 text-ink text-xs text-center min-h-[36px]">
                                 </div>
                             </div>
                         </div>
 
                         <!-- Bradesco -->
                         <div>
-                            <span class="text-xs font-bold text-blue-600 flex items-center gap-1 mb-2">
-                                <span class="w-2.5 h-2.5 rounded-full bg-blue-600" style="background-color:#2563eb !important"></span> Cartão Bradesco
+                            <span class="text-xs font-bold text-copper flex items-center gap-1 mb-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-copper" style="background-color:#2563eb !important"></span> Cartão Bradesco
                             </span>
                             <div class="grid grid-cols-3 gap-2">
                                 <div>
-                                    <label class="block text-[9px] font-semibold text-slate-500 mb-0.5">Dia Início</label>
-                                    <input type="number" id="cfg-bradesco-inicio" value="10" min="1" max="31" class="w-full bg-white border border-slate-300 rounded px-2 py-1.5 text-slate-800 text-xs text-center min-h-[36px]">
+                                    <label for="cfg-bradesco-inicio" class="block text-[9px] font-semibold text-muted mb-0.5">Dia Início</label>
+                                    <input type="number" id="cfg-bradesco-inicio" value="10" min="1" max="31" class="w-full bg-surface border border-line rounded px-2 py-1.5 text-ink text-xs text-center min-h-[36px]">
                                 </div>
                                 <div>
-                                    <label class="block text-[9px] font-semibold text-slate-500 mb-0.5">Dia Fim</label>
-                                    <input type="number" id="cfg-bradesco-fim" value="9" min="1" max="31" class="w-full bg-white border border-slate-300 rounded px-2 py-1.5 text-slate-800 text-xs text-center min-h-[36px]">
+                                    <label for="cfg-bradesco-fim" class="block text-[9px] font-semibold text-muted mb-0.5">Dia Fim</label>
+                                    <input type="number" id="cfg-bradesco-fim" value="9" min="1" max="31" class="w-full bg-surface border border-line rounded px-2 py-1.5 text-ink text-xs text-center min-h-[36px]">
                                 </div>
                                 <div>
-                                    <label class="block text-[9px] font-semibold text-slate-500 mb-0.5">Venc.</label>
-                                    <input type="number" id="cfg-bradesco-vencimento" value="15" min="1" max="31" class="w-full bg-white border border-slate-300 rounded px-2 py-1.5 text-slate-800 text-xs text-center min-h-[36px]">
+                                    <label for="cfg-bradesco-vencimento" class="block text-[9px] font-semibold text-muted mb-0.5">Venc.</label>
+                                    <input type="number" id="cfg-bradesco-vencimento" value="15" min="1" max="31" class="w-full bg-surface border border-line rounded px-2 py-1.5 text-ink text-xs text-center min-h-[36px]">
                                 </div>
                             </div>
                         </div>
                     </div>
 
                     <!-- Categorias -->
-                    <div class="bg-slate-50 p-4 rounded-lg border border-slate-200">
-                        <h3 class="font-semibold text-slate-800 mb-4 flex items-center gap-2 border-b pb-2 text-sm">
-                            <i data-lucide="tags" class="w-4 h-4 text-blue-600"></i> Categorias de Lançamento
+                    <div class="bg-surface-sunken p-4 rounded-field border border-line">
+                        <h3 class="font-semibold text-ink mb-4 flex items-center gap-2 border-b pb-2 text-sm">
+                            <i data-lucide="tags" class="w-4 h-4 text-copper"></i> Categorias de Lançamento
                         </h3>
                         <div class="space-y-3">
                             <div class="flex gap-2">
-                                <input type="text" id="nova-categoria" placeholder="Nova Categoria..." class="flex-1 bg-white border border-slate-300 rounded-md px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm min-h-[40px]">
-                                <button onclick="adicionarCategoria()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium px-4 py-2 rounded-md transition duration-150 flex items-center justify-center min-w-[44px] min-h-[40px]">
+                                <input type="text" id="nova-categoria" aria-label="Nome da nova categoria" placeholder="Nova Categoria..." class="flex-1 bg-surface border border-line rounded-field px-3 py-2 text-ink focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm min-h-[44px]">
+                                <button onclick="adicionarCategoria()" class="bg-teal hover:bg-ink text-white font-medium px-4 py-2 rounded-field transition duration-150 flex items-center justify-center min-w-[44px] min-h-[44px]">
                                     <i data-lucide="plus" class="w-5 h-5"></i>
                                 </button>
                             </div>
                             
-                            <div class="max-h-36 overflow-y-auto border border-slate-200 rounded-md bg-white p-2 custom-scrollbar" id="lista-categorias"></div>
+                            <div class="max-h-36 overflow-y-auto border border-line rounded-field bg-surface p-2 custom-scrollbar" id="lista-categorias"></div>
                         </div>
                     </div>
 
                     <!-- Backup -->
-                    <div class="bg-slate-50 p-4 rounded-lg border border-slate-200 space-y-4">
-                        <h3 class="font-semibold text-slate-800 flex items-center gap-2 border-b pb-2 mb-2 text-sm">
-                            <i data-lucide="database" class="w-4 h-4 text-indigo-600"></i> Cópia de Segurança
+                    <div class="bg-surface-sunken p-4 rounded-field border border-line space-y-4">
+                        <h3 class="font-semibold text-ink flex items-center gap-2 border-b pb-2 mb-2 text-sm">
+                            <i data-lucide="database" class="w-4 h-4 text-teal"></i> Cópia de Segurança
                         </h3>
-                        <p class="text-xs text-slate-500 leading-relaxed">
+                        <p class="text-xs text-muted leading-relaxed">
                             Este sistema guarda as informações localmente. Exporte backups periódicos para proteger o seu histórico.
                         </p>
                         <div class="flex flex-col gap-2">
-                            <button onclick="exportarBackupDados()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2.5 px-3 rounded-md transition duration-150 flex items-center justify-center gap-2 text-xs min-h-[44px]">
+                            <button onclick="exportarBackupDados()" class="w-full bg-teal hover:bg-ink text-white font-medium py-2.5 px-3 rounded-field transition duration-150 flex items-center justify-center gap-2 text-xs min-h-[44px]">
                                 <i data-lucide="download" class="w-3.5 h-3.5"></i> Exportar Arquivo (.json)
                             </button>
                             <div class="relative w-full">
                                 <input type="file" id="input-importar-backup" onchange="importarBackupDados(this)" accept=".json" class="hidden">
-                                <button onclick="document.getElementById('input-importar-backup').click()" class="w-full bg-slate-200 hover:bg-slate-300 text-slate-800 font-medium py-2.5 px-3 rounded-md transition duration-150 flex items-center justify-center gap-2 text-xs min-h-[44px]">
+                                <button onclick="document.getElementById('input-importar-backup').click()" class="w-full bg-surface-sunken hover:bg-surface-sunken text-ink font-medium py-2.5 px-3 rounded-field transition duration-150 flex items-center justify-center gap-2 text-xs min-h-[44px]">
                                     <i data-lucide="upload" class="w-3.5 h-3.5"></i> Importar Arquivo (.json)
                                 </button>
                             </div>
@@ -642,39 +535,39 @@
             <!-- ================= ABA 2: LANÇAMENTOS ================= -->
             <section id="pane-lancamentos" class="tab-content hidden space-y-6">
                 <!-- Formulário -->
-                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 md:p-6">
-                    <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-6">
+                <div class="bg-surface rounded-card shadow-border p-4 md:p-6">
+                    <div class="flex items-center justify-between border-b border-line pb-4 mb-6">
                         <div class="flex items-center gap-3">
-                            <i data-lucide="plus-circle" class="w-5 h-5 text-emerald-600"></i>
-                            <h2 class="text-base md:text-lg font-bold text-slate-900">Novo Registro Financeiro</h2>
+                            <i data-lucide="plus-circle" class="w-5 h-5 text-positive"></i>
+                            <h2 class="text-base md:text-lg font-bold text-ink">Novo Registro Financeiro</h2>
                         </div>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
                         <div>
-                            <label class="block text-xs font-semibold text-slate-500 mb-1">Data</label>
-                            <input type="date" id="lan-data" class="w-full border border-slate-300 rounded-md px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 min-h-[44px]">
+                            <label for="lan-data" class="block text-xs font-semibold text-muted mb-1">Data</label>
+                            <input type="date" id="lan-data" class="w-full border border-line rounded-field px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 min-h-[44px]">
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-slate-500 mb-1">Tipo de Lançamento</label>
-                            <select id="lan-tipo" class="w-full border border-slate-300 rounded-md px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 bg-white min-h-[44px]">
+                            <label for="lan-tipo" class="block text-xs font-semibold text-muted mb-1">Tipo de Lançamento</label>
+                            <select id="lan-tipo" class="w-full border border-line rounded-field px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 bg-surface min-h-[44px]">
                                 <option value="Receita">Receita</option>
                                 <option value="Despesa">Despesa</option>
                             </select>
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-slate-500 mb-1">Categoria</label>
-                            <select id="lan-categoria" class="w-full border border-slate-300 rounded-md px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 bg-white min-h-[44px]"></select>
+                            <label for="lan-categoria" class="block text-xs font-semibold text-muted mb-1">Categoria</label>
+                            <select id="lan-categoria" class="w-full border border-line rounded-field px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 bg-surface min-h-[44px]"></select>
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-slate-500 mb-1">Descrição</label>
-                            <input type="text" id="lan-descricao" placeholder="Ex: Salário, Supermercado..." class="w-full border border-slate-300 rounded-md px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 min-h-[44px]">
+                            <label for="lan-descricao" class="block text-xs font-semibold text-muted mb-1">Descrição</label>
+                            <input type="text" id="lan-descricao" placeholder="Ex: Salário, Supermercado..." class="w-full border border-line rounded-field px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 min-h-[44px]">
                         </div>
 
                         <!-- Forma de Pagamento -->
                         <div>
-                            <label class="block text-xs font-semibold text-slate-500 mb-1">Forma de Pagamento</label>
-                            <select id="lan-forma" onchange="handleFormaPagamentoChange()" class="w-full border border-slate-300 rounded-md px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 bg-white min-h-[44px]">
+                            <label for="lan-forma" class="block text-xs font-semibold text-muted mb-1">Forma de Pagamento</label>
+                            <select id="lan-forma" onchange="handleFormaPagamentoChange()" class="w-full border border-line rounded-field px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 bg-surface min-h-[44px]">
                                 <option value="PIX">PIX</option>
                                 <option value="Cartão de Crédito - Santander">Cartão de Crédito - Santander</option>
                                 <option value="Cartão de Crédito - Bradesco">Cartão de Crédito - Bradesco</option>
@@ -689,8 +582,8 @@
 
                         <!-- À Vista ou A Prazo -->
                         <div id="wrapper-prazo-tipo">
-                            <label class="block text-xs font-semibold text-slate-500 mb-1">Termo de Pagamento</label>
-                            <select id="lan-prazo-tipo" onchange="handlePrazoTipoChange()" class="w-full border border-slate-300 rounded-md px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 bg-white min-h-[44px]">
+                            <label for="lan-prazo-tipo" class="block text-xs font-semibold text-muted mb-1">Termo de Pagamento</label>
+                            <select id="lan-prazo-tipo" onchange="handlePrazoTipoChange()" class="w-full border border-line rounded-field px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 bg-surface min-h-[44px]">
                                 <option value="A Vista">À Vista</option>
                                 <option value="A Prazo">A Prazo (Parcelado)</option>
                             </select>
@@ -698,73 +591,73 @@
 
                         <!-- Quantidade de Parcelas -->
                         <div id="wrapper-prazo-parcelas" class="hidden">
-                            <label class="block text-xs font-semibold text-blue-600 mb-1">Quant. Parcelas</label>
-                            <input type="number" id="lan-parcelas" value="2" min="2" max="72" class="w-full border border-blue-300 bg-blue-50/35 rounded-md px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 min-h-[44px]">
+                            <label for="lan-parcelas" class="block text-xs font-semibold text-copper mb-1">Quant. Parcelas</label>
+                            <input type="number" id="lan-parcelas" value="2" min="2" max="72" class="w-full border border-blue-300 bg-blue-50/35 rounded-field px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 min-h-[44px]">
                         </div>
                         
                         <!-- Campo Geral de Valor Principal -->
                         <div id="wrapper-valor">
-                            <label class="block text-xs font-semibold text-slate-500 mb-1">Valor Total (R$)</label>
-                            <input type="number" id="lan-valor" placeholder="0,00" step="0.01" class="w-full border border-slate-300 rounded-md px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 min-h-[44px]">
+                            <label for="lan-valor" class="block text-xs font-semibold text-muted mb-1">Valor Total (R$)</label>
+                            <input type="number" id="lan-valor" placeholder="0,00" step="0.01" class="w-full border border-line rounded-field px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 min-h-[44px]">
                         </div>
 
                         <div class="col-span-1 sm:col-span-2">
-                            <label class="block text-xs font-semibold text-slate-500 mb-1">Observações</label>
-                            <input type="text" id="lan-obs" placeholder="Campo livre..." class="w-full border border-slate-300 rounded-md px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 min-h-[44px]">
+                            <label for="lan-obs" class="block text-xs font-semibold text-muted mb-1">Observações</label>
+                            <input type="text" id="lan-obs" placeholder="Campo livre..." class="w-full border border-line rounded-field px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 min-h-[44px]">
                         </div>
                     </div>
 
                     <!-- Campos Exclusivos para PIX no Crédito / Antecipação -->
-                    <div id="campos-credito" class="hidden mt-6 pt-6 border-t border-dashed border-slate-200 bg-blue-50/50 p-4 rounded-lg">
+                    <div id="campos-credito" class="hidden mt-6 pt-6 border-t border-dashed border-line bg-blue-50/50 p-4 rounded-field">
                         <h3 class="text-xs md:text-sm font-semibold text-blue-800 mb-4 flex items-center gap-2">
                             <i data-lucide="help-circle" class="w-4 h-4"></i> Dados do Crédito / Antecipação (PIX no Crédito)
                         </h3>
                         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4">
                             <div>
-                                <label class="block text-xs font-semibold text-blue-700 mb-1">Vincular ao Cartão</label>
-                                <select id="cre-cartao" class="w-full bg-white border border-slate-300 rounded-md px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 min-h-[44px]">
+                                <label for="cre-cartao" class="block text-xs font-semibold text-blue-700 mb-1">Vincular ao Cartão</label>
+                                <select id="cre-cartao" class="w-full bg-surface border border-line rounded-field px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 min-h-[44px]">
                                     <option value="Santander">Santander</option>
                                     <option value="Bradesco">Bradesco</option>
                                 </select>
                             </div>
                             <div>
-                                <label class="block text-xs font-semibold text-blue-700 mb-1">Valor Recebido (Receita)</label>
-                                <input type="number" id="cre-valor-recebido" placeholder="0,00" step="0.01" oninput="calcularJurosAutomatico()" class="w-full bg-white border border-slate-300 rounded-md px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 font-semibold text-emerald-700 min-h-[44px]">
+                                <label for="cre-valor-recebido" class="block text-xs font-semibold text-blue-700 mb-1">Valor Recebido (Receita)</label>
+                                <input type="number" id="cre-valor-recebido" placeholder="0,00" step="0.01" oninput="calcularJurosAutomatico()" class="w-full bg-surface border border-line rounded-field px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 font-semibold text-positive min-h-[44px]">
                             </div>
                             <div>
-                                <label class="block text-xs font-semibold text-blue-700 mb-1">Valor Total a Pagar (Cartão)</label>
-                                <input type="number" id="cre-valor-pagar" placeholder="0,00" step="0.01" oninput="calcularJurosAutomatico()" class="w-full bg-white border border-slate-300 rounded-md px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 font-semibold text-red-700 min-h-[44px]">
+                                <label for="cre-valor-pagar" class="block text-xs font-semibold text-blue-700 mb-1">Valor Total a Pagar (Cartão)</label>
+                                <input type="number" id="cre-valor-pagar" placeholder="0,00" step="0.01" oninput="calcularJurosAutomatico()" class="w-full bg-surface border border-line rounded-field px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 font-semibold text-red-700 min-h-[44px]">
                             </div>
                             <div>
-                                <label class="block text-xs font-semibold text-blue-700 mb-1">Juros Calculados (Aut.)</label>
-                                <input type="text" id="cre-juros" disabled class="w-full bg-slate-100 border border-slate-300 rounded-md px-3 py-2.5 text-sm font-bold text-amber-700 min-h-[44px]" value="R$ 0,00">
+                                <label for="cre-juros" class="block text-xs font-semibold text-blue-700 mb-1">Juros Calculados (Aut.)</label>
+                                <input type="text" id="cre-juros" disabled class="w-full bg-surface-sunken border border-line rounded-field px-3 py-2.5 text-sm font-bold text-warning min-h-[44px]" value="R$ 0,00">
                             </div>
                             <div>
-                                <label class="block text-xs font-semibold text-blue-700 mb-1">Nº de Parcelas no Cartão</label>
-                                <input type="number" id="cre-parcelas" value="2" min="1" class="w-full bg-white border border-slate-300 rounded-md px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 min-h-[44px]">
+                                <label for="cre-parcelas" class="block text-xs font-semibold text-blue-700 mb-1">Nº de Parcelas no Cartão</label>
+                                <input type="number" id="cre-parcelas" value="2" min="1" class="w-full bg-surface border border-line rounded-field px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 min-h-[44px]">
                             </div>
                         </div>
                     </div>
 
                     <div class="mt-6 flex justify-end gap-3">
-                        <button onclick="limparFormularioLancamento()" class="px-4 py-2.5 text-sm font-medium text-slate-600 hover:text-slate-800 transition min-h-[44px]">Limpar</button>
-                        <button onclick="salvarLancamento()" class="bg-blue-600 hover:bg-blue-700 text-white font-medium px-5 py-2.5 rounded-md transition text-sm flex items-center gap-2 min-h-[44px]">
+                        <button onclick="limparFormularioLancamento()" class="px-4 py-2.5 text-sm font-medium text-ink-soft hover:text-ink transition min-h-[44px]">Limpar</button>
+                        <button onclick="salvarLancamento()" class="bg-copper hover:bg-copper-mark text-white font-medium px-5 py-2.5 rounded-field transition text-sm flex items-center gap-2 min-h-[44px]">
                             <i data-lucide="check-circle" class="w-4 h-4"></i> Confirmar Lançamento
                         </button>
                     </div>
                 </div>
 
                 <!-- Tabela de Lançamentos -->
-                <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-                    <div class="p-4 border-b border-slate-100 flex flex-col md:flex-row justify-between items-start md:items-center gap-3 bg-slate-50">
+                <div class="bg-surface rounded-card shadow-border overflow-hidden">
+                    <div class="p-4 border-b border-line flex flex-col md:flex-row justify-between items-start md:items-center gap-3 bg-surface-sunken">
                         <div class="flex items-center gap-2">
-                            <i data-lucide="list" class="w-5 h-5 text-slate-500"></i>
-                            <h3 class="font-bold text-slate-800 text-sm">Registros Financeiros</h3>
+                            <i data-lucide="list" class="w-5 h-5 text-muted"></i>
+                            <h3 class="font-bold text-ink text-sm">Registros Financeiros</h3>
                         </div>
                         
                         <div class="flex flex-wrap gap-2 items-center text-xs w-full md:w-auto">
-                            <span class="text-slate-500 font-medium">Filtro:</span>
-                            <select id="filtro-tipo" onchange="renderizarTabelas()" class="border border-slate-300 rounded px-2.5 py-1.5 bg-white min-h-[36px]">
+                            <span class="text-muted font-medium">Filtro:</span>
+                            <select id="filtro-tipo" aria-label="Filtrar registros por tipo" onchange="renderizarTabelas()" class="border border-line rounded px-2.5 py-1.5 bg-surface min-h-[36px]">
                                 <option value="Todos">Todos</option>
                                 <option value="Receita">Receitas</option>
                                 <option value="Despesa">Despesas</option>
@@ -772,78 +665,78 @@
                             <button onclick="abrirModalExportarPDF()" class="bg-blue-50 hover:bg-blue-100 text-blue-700 font-semibold px-2.5 py-1.5 rounded transition flex items-center gap-1 min-h-[36px]">
                                 <i data-lucide="file-text" class="w-3.5 h-3.5"></i> PDF
                             </button>
-                            <button onclick="confirmarLimparLancamentos()" class="bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold px-2.5 py-1.5 rounded transition flex items-center gap-1 min-h-[36px]">
+                            <button onclick="confirmarLimparLancamentos()" class="bg-negative-soft hover:bg-rose-100 text-rose-700 font-semibold px-2.5 py-1.5 rounded transition flex items-center gap-1 min-h-[36px]">
                                 <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Apagar
                             </button>
                         </div>
                     </div>
 
-                    <div class="px-4 py-3 border-b border-slate-100 bg-white">
+                    <div class="px-4 py-3 border-b border-line bg-surface">
                         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                            <button onclick="alternarFiltrosAvancados()" id="btn-filtros-avancados" class="text-xs font-bold text-slate-600 hover:text-blue-700 flex items-center gap-1.5 min-h-[36px]">
-                                <i data-lucide="sliders-horizontal" class="w-4 h-4 text-blue-600"></i> Filtros avançados
+                            <button onclick="alternarFiltrosAvancados()" id="btn-filtros-avancados" class="text-xs font-bold text-ink-soft hover:text-blue-700 flex items-center gap-1.5 min-h-[36px]">
+                                <i data-lucide="sliders-horizontal" class="w-4 h-4 text-copper"></i> Filtros avançados
                             </button>
-                            <span id="contador-registros-filtro" class="text-[10px] font-semibold text-slate-400">0 registros encontrados</span>
+                            <span id="contador-registros-filtro" class="text-[10px] font-semibold text-muted">0 registros encontrados</span>
                         </div>
-                        <div id="painel-filtros-avancados" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-3 border-t border-dashed border-slate-200">
+                        <div id="painel-filtros-avancados" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-3 border-t border-dashed border-line">
                             <div class="lg:col-span-2">
-                                <label class="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Buscar em descrição, observação ou forma</label>
-                                <input type="search" id="filtro-busca-livre" oninput="renderizarTabelas()" placeholder="Ex.: supermercado, cartão, pagamento..." class="w-full border border-slate-300 rounded-md px-3 py-2 text-xs min-h-[38px]">
+                                <label for="filtro-busca-livre" class="block text-[10px] font-semibold text-muted uppercase tracking-wider mb-1">Buscar em descrição, observação ou forma</label>
+                                <input type="search" id="filtro-busca-livre" oninput="renderizarTabelas()" placeholder="Ex.: supermercado, cartão, pagamento..." class="w-full border border-line rounded-field px-3 py-2 text-xs min-h-[38px]">
                             </div>
                             <div>
-                                <label class="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Categoria</label>
-                                <select id="filtro-categoria" onchange="renderizarTabelas()" class="w-full border border-slate-300 rounded-md px-3 py-2 text-xs min-h-[38px]"><option value="Todos">Todas as categorias</option></select>
+                                <label for="filtro-categoria" class="block text-[10px] font-semibold text-muted uppercase tracking-wider mb-1">Categoria</label>
+                                <select id="filtro-categoria" onchange="renderizarTabelas()" class="w-full border border-line rounded-field px-3 py-2 text-xs min-h-[38px]"><option value="Todos">Todas as categorias</option></select>
                             </div>
                             <div>
-                                <label class="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Forma de pagamento</label>
-                                <select id="filtro-forma" onchange="renderizarTabelas()" class="w-full border border-slate-300 rounded-md px-3 py-2 text-xs min-h-[38px]"><option value="Todos">Todas as formas</option><option>PIX</option><option>Cartão de Crédito - Santander</option><option>Cartão de Crédito - Bradesco</option><option>Cartão de Débito</option><option>Financiamento</option><option>Dinheiro</option><option>Transferência</option><option>Boleto</option><option>PIX no Crédito</option></select>
+                                <label for="filtro-forma" class="block text-[10px] font-semibold text-muted uppercase tracking-wider mb-1">Forma de pagamento</label>
+                                <select id="filtro-forma" onchange="renderizarTabelas()" class="w-full border border-line rounded-field px-3 py-2 text-xs min-h-[38px]"><option value="Todos">Todas as formas</option><option>PIX</option><option>Cartão de Crédito - Santander</option><option>Cartão de Crédito - Bradesco</option><option>Cartão de Débito</option><option>Financiamento</option><option>Dinheiro</option><option>Transferência</option><option>Boleto</option><option>PIX no Crédito</option></select>
                             </div>
                             <div>
-                                <label class="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Data inicial</label>
-                                <input type="date" id="filtro-data-inicio" onchange="renderizarTabelas()" class="w-full border border-slate-300 rounded-md px-3 py-2 text-xs min-h-[38px]">
+                                <label for="filtro-data-inicio" class="block text-[10px] font-semibold text-muted uppercase tracking-wider mb-1">Data inicial</label>
+                                <input type="date" id="filtro-data-inicio" onchange="renderizarTabelas()" class="w-full border border-line rounded-field px-3 py-2 text-xs min-h-[38px]">
                             </div>
                             <div>
-                                <label class="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Data final</label>
-                                <input type="date" id="filtro-data-fim" onchange="renderizarTabelas()" class="w-full border border-slate-300 rounded-md px-3 py-2 text-xs min-h-[38px]">
+                                <label for="filtro-data-fim" class="block text-[10px] font-semibold text-muted uppercase tracking-wider mb-1">Data final</label>
+                                <input type="date" id="filtro-data-fim" onchange="renderizarTabelas()" class="w-full border border-line rounded-field px-3 py-2 text-xs min-h-[38px]">
                             </div>
                             <div>
-                                <label class="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Valor mínimo (R$)</label>
-                                <input type="number" id="filtro-valor-min" oninput="renderizarTabelas()" min="0" step="0.01" placeholder="0,00" class="w-full border border-slate-300 rounded-md px-3 py-2 text-xs min-h-[38px]">
+                                <label for="filtro-valor-min" class="block text-[10px] font-semibold text-muted uppercase tracking-wider mb-1">Valor mínimo (R$)</label>
+                                <input type="number" id="filtro-valor-min" oninput="renderizarTabelas()" min="0" step="0.01" placeholder="0,00" class="w-full border border-line rounded-field px-3 py-2 text-xs min-h-[38px]">
                             </div>
                             <div>
-                                <label class="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Valor máximo (R$)</label>
-                                <input type="number" id="filtro-valor-max" oninput="renderizarTabelas()" min="0" step="0.01" placeholder="0,00" class="w-full border border-slate-300 rounded-md px-3 py-2 text-xs min-h-[38px]">
+                                <label for="filtro-valor-max" class="block text-[10px] font-semibold text-muted uppercase tracking-wider mb-1">Valor máximo (R$)</label>
+                                <input type="number" id="filtro-valor-max" oninput="renderizarTabelas()" min="0" step="0.01" placeholder="0,00" class="w-full border border-line rounded-field px-3 py-2 text-xs min-h-[38px]">
                             </div>
                             <div>
-                                <label class="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Situação do prazo</label>
-                                <select id="filtro-situacao" onchange="renderizarTabelas()" class="w-full border border-slate-300 rounded-md px-3 py-2 text-xs min-h-[38px]"><option value="Todos">Todas as situações</option><option value="A Vista">À Vista</option><option value="A Prazo">A Prazo</option><option value="Em Aberto">Em Aberto</option><option value="Quitada">Quitada</option></select>
+                                <label for="filtro-situacao" class="block text-[10px] font-semibold text-muted uppercase tracking-wider mb-1">Situação do prazo</label>
+                                <select id="filtro-situacao" onchange="renderizarTabelas()" class="w-full border border-line rounded-field px-3 py-2 text-xs min-h-[38px]"><option value="Todos">Todas as situações</option><option value="A Vista">À Vista</option><option value="A Prazo">A Prazo</option><option value="Em Aberto">Em Aberto</option><option value="Quitada">Quitada</option></select>
                             </div>
                             <div class="lg:col-span-4 flex justify-end">
-                                <button onclick="limparFiltrosLancamentos()" class="text-xs font-semibold text-slate-500 hover:text-rose-600 underline min-h-[36px]">Limpar filtros avançados</button>
+                                <button onclick="limparFiltrosLancamentos()" class="text-xs font-semibold text-muted hover:text-negative underline min-h-[36px]">Limpar filtros avançados</button>
                             </div>
                         </div>
                     </div>
 
-                    <div class="md:hidden text-center text-[10px] text-slate-400 py-1.5 bg-slate-50/50 border-b flex items-center justify-center gap-1">
-                        <i data-lucide="chevrons-left-right" class="w-3.5 h-3.5 animate-pulse text-blue-500"></i> 
+                    <div class="md:hidden text-center text-[10px] text-muted py-1.5 bg-surface-sunken border-b flex items-center justify-center gap-1">
+                        <i data-lucide="chevrons-left-right" class="w-3.5 h-3.5 animate-pulse text-copper"></i> 
                         Deslize para os lados para ver toda a tabela
                     </div>
 
                     <div class="overflow-x-auto custom-scrollbar" style="-webkit-overflow-scrolling: touch;">
                         <table class="w-full text-left text-xs md:text-sm border-collapse min-w-[700px]">
-                            <thead class="bg-slate-100 text-slate-600 font-semibold uppercase text-[10px] sticky top-0 border-b border-slate-200">
+                            <th scope="col"ead class="bg-surface-sunken text-ink-soft font-semibold uppercase text-[10px] sticky top-0 border-b border-line">
                                 <tr>
-                                    <th class="p-3.5">Data</th>
-                                    <th class="p-3.5">Tipo</th>
-                                    <th class="p-3.5">Categoria</th>
-                                    <th class="p-3.5">Descrição</th>
-                                    <th class="p-3.5">Termo / Status Dívida</th>
-                                    <th class="p-3.5 text-right">Valor Total</th>
-                                    <th class="p-3.5">Forma Pag.</th>
-                                    <th class="p-3.5 text-center">Ações</th>
+                                    <th scope="col" class="p-3.5">Data</th>
+                                    <th scope="col" class="p-3.5">Tipo</th>
+                                    <th scope="col" class="p-3.5">Categoria</th>
+                                    <th scope="col" class="p-3.5">Descrição</th>
+                                    <th scope="col" class="p-3.5">Termo / Status Dívida</th>
+                                    <th scope="col" class="p-3.5 text-right">Valor Total</th>
+                                    <th scope="col" class="p-3.5">Forma Pag.</th>
+                                    <th scope="col" class="p-3.5 text-center">Ações</th>
                                 </tr>
                             </thead>
-                            <tbody id="tabela-lancamentos-corpo" class="divide-y divide-slate-100 text-slate-700"></tbody>
+                            <tbody id="tabela-lancamentos-corpo" class="divide-y divide-line text-ink"></tbody>
                         </table>
                     </div>
                 </div>
@@ -851,40 +744,40 @@
 
             <!-- ================= ABA 4: METAS FINANCEIRAS ================= -->
             <section id="pane-metas" class="tab-content hidden space-y-6">
-                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 md:p-6">
-                    <div class="flex items-start gap-3 border-b border-slate-100 pb-4 mb-6">
-                        <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 border border-amber-100 flex items-center justify-center shrink-0">
+                <div class="bg-surface rounded-card shadow-border p-4 md:p-6">
+                    <div class="flex items-start gap-3 border-b border-line pb-4 mb-6">
+                        <div class="w-10 h-10 rounded-card bg-warning-soft text-warning border border-warning/25 flex items-center justify-center shrink-0">
                             <i data-lucide="target" class="w-5 h-5"></i>
                         </div>
                         <div>
-                            <p class="text-[10px] font-bold uppercase tracking-[.18em] text-amber-700">Planejamento pessoal</p>
-                            <h2 class="text-base md:text-lg font-bold text-slate-900">Metas financeiras</h2>
-                            <p class="text-xs text-slate-500 mt-1">Defina um objetivo, registre seus aportes e acompanhe quanto falta para realizá-lo.</p>
+                            <p class="text-[10px] font-bold uppercase tracking-[.18em] text-warning">Planejamento pessoal</p>
+                            <h2 class="text-base md:text-lg font-bold text-ink">Metas financeiras</h2>
+                            <p class="text-xs text-muted mt-1">Defina um objetivo, registre seus aportes e acompanhe quanto falta para realizá-lo.</p>
                         </div>
                     </div>
                     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3">
                         <div class="lg:col-span-2">
-                            <label for="meta-nome" class="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Nome da meta</label>
-                            <input type="text" id="meta-nome" placeholder="Ex.: Férias, reserva de emergência..." class="w-full bg-white border border-slate-300 rounded-md px-3 py-2.5 text-sm min-h-[44px] focus:outline-none focus:ring-2 focus:ring-amber-500">
+                            <label for="meta-nome" class="block text-[10px] font-semibold text-muted uppercase tracking-wider mb-1">Nome da meta</label>
+                            <input type="text" id="meta-nome" placeholder="Ex.: Férias, reserva de emergência..." class="w-full bg-surface border border-line rounded-field px-3 py-2.5 text-sm min-h-[44px] focus:outline-none focus:ring-2 focus:ring-amber-500">
                         </div>
                         <div>
-                            <label for="meta-alvo" class="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Valor-alvo (R$)</label>
-                            <input type="number" id="meta-alvo" min="0.01" step="0.01" placeholder="0,00" class="w-full bg-white border border-slate-300 rounded-md px-3 py-2.5 text-sm min-h-[44px] focus:outline-none focus:ring-2 focus:ring-amber-500">
+                            <label for="meta-alvo" class="block text-[10px] font-semibold text-muted uppercase tracking-wider mb-1">Valor-alvo (R$)</label>
+                            <input type="number" id="meta-alvo" min="0.01" step="0.01" placeholder="0,00" class="w-full bg-surface border border-line rounded-field px-3 py-2.5 text-sm min-h-[44px] focus:outline-none focus:ring-2 focus:ring-amber-500">
                         </div>
                         <div>
-                            <label for="meta-guardado" class="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Já guardado (R$)</label>
-                            <input type="number" id="meta-guardado" min="0" step="0.01" value="0" class="w-full bg-white border border-slate-300 rounded-md px-3 py-2.5 text-sm min-h-[44px] focus:outline-none focus:ring-2 focus:ring-amber-500">
+                            <label for="meta-guardado" class="block text-[10px] font-semibold text-muted uppercase tracking-wider mb-1">Já guardado (R$)</label>
+                            <input type="number" id="meta-guardado" min="0" step="0.01" value="0" class="w-full bg-surface border border-line rounded-field px-3 py-2.5 text-sm min-h-[44px] focus:outline-none focus:ring-2 focus:ring-amber-500">
                         </div>
                         <div>
-                            <label for="meta-prazo" class="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Prazo</label>
-                            <input type="date" id="meta-prazo" class="w-full bg-white border border-slate-300 rounded-md px-3 py-2.5 text-sm min-h-[44px] focus:outline-none focus:ring-2 focus:ring-amber-500">
+                            <label for="meta-prazo" class="block text-[10px] font-semibold text-muted uppercase tracking-wider mb-1">Prazo</label>
+                            <input type="date" id="meta-prazo" class="w-full bg-surface border border-line rounded-field px-3 py-2.5 text-sm min-h-[44px] focus:outline-none focus:ring-2 focus:ring-amber-500">
                         </div>
                         <div class="lg:col-span-4">
-                            <label for="meta-observacao" class="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Observação</label>
-                            <input type="text" id="meta-observacao" placeholder="Ex.: viagem em família, objetivo de longo prazo..." class="w-full bg-white border border-slate-300 rounded-md px-3 py-2.5 text-sm min-h-[44px] focus:outline-none focus:ring-2 focus:ring-amber-500">
+                            <label for="meta-observacao" class="block text-[10px] font-semibold text-muted uppercase tracking-wider mb-1">Observação</label>
+                            <input type="text" id="meta-observacao" placeholder="Ex.: viagem em família, objetivo de longo prazo..." class="w-full bg-surface border border-line rounded-field px-3 py-2.5 text-sm min-h-[44px] focus:outline-none focus:ring-2 focus:ring-amber-500">
                         </div>
                         <div class="flex items-end">
-                            <button onclick="adicionarMeta()" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-semibold px-4 py-2.5 rounded-md transition flex items-center justify-center gap-2 min-h-[44px]"><i data-lucide="plus" class="w-4 h-4"></i> Criar meta</button>
+                            <button onclick="adicionarMeta()" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-semibold px-4 py-2.5 rounded-field transition flex items-center justify-center gap-2 min-h-[44px]"><i data-lucide="plus" class="w-4 h-4"></i> Criar meta</button>
                         </div>
                     </div>
                 </div>
@@ -896,77 +789,91 @@
             <!-- ================= ABA 3: DASHBOARD GERENCIAL ================= -->
             <section id="pane-dashboard" class="tab-content hidden space-y-6">
                 
-                <!-- Cards Principais (Exatamente como em image_38aa04.png) -->
-                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3 md:gap-4">
-                    <!-- 1. CAIXA DISPONÍVEL -->
-                    <div class="bg-white border border-slate-200 rounded-xl p-3 md:p-4 shadow-sm flex flex-col justify-between min-h-[105px]">
-                        <div>
-                            <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block">Caixa Disponível</span>
-                            <span id="dash-card-caixa" class="text-base md:text-lg font-bold text-slate-800 block mt-1">R$ 0,00</span>
+                <!-- RESUMO DO MÊS
+                     Hierarquia: antes os 6 cards tinham exatamente as mesmas
+                     classes, então o olho não tinha onde pousar e "Caixa
+                     Disponível" — o número que responde à pergunta real —
+                     competia de igual para igual com "Juros". Agora o caixa é
+                     o card herói e os outros cinco são satélites. -->
+                <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+
+                    <!-- HERÓI: CAIXA DISPONÍVEL -->
+                    <div class="col-span-2 flex flex-col justify-between gap-4 rounded-section bg-ink p-5 text-white shadow-raised lg:row-span-2 lg:p-6">
+                        <div class="flex items-start justify-between gap-3">
+                            <span class="text-[10px] font-bold uppercase tracking-[.18em] text-copper-mark">Caixa disponível</span>
+                            <i data-lucide="wallet" class="h-4 w-4 shrink-0 text-white/40"></i>
                         </div>
-                        <span id="badge-caixa" class="text-[9px] font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded mt-2 self-start truncate max-w-full">Saldo</span>
+                        <div>
+                            <span id="dash-card-caixa" class="tabular block font-display text-[2.4rem] leading-none tracking-tight lg:text-[3rem]">R$ 0,00</span>
+                            <span id="badge-caixa" class="mt-3 inline-block truncate rounded-full bg-surface/[.08] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white/70">Saldo</span>
+                        </div>
                     </div>
-                    <!-- 2. RECEITAS -->
-                    <div class="bg-white border border-slate-200 rounded-xl p-3 md:p-4 shadow-sm flex flex-col justify-between min-h-[105px]">
+
+                    <!-- RECEITAS -->
+                    <div class="flex min-h-[108px] flex-col justify-between rounded-card bg-surface p-4 shadow-border">
+                        <span class="block text-[10px] font-bold uppercase tracking-wider text-muted">Receitas</span>
                         <div>
-                            <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block">Receitas</span>
-                            <span id="dash-card-receitas" class="text-base md:text-lg font-bold text-emerald-600 block mt-1">R$ 0,00</span>
+                            <span id="dash-card-receitas" class="tabular mt-1 block text-lg font-bold text-positive lg:text-xl">R$ 0,00</span>
+                            <span id="badge-receitas" class="mt-2 inline-block rounded-full bg-positive-soft px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-positive">Mês</span>
                         </div>
-                        <span id="badge-receitas" class="text-[9px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded mt-2 self-start">Mês</span>
                     </div>
-                    <!-- 3. DESPESAS -->
-                    <div class="bg-white border border-slate-200 rounded-xl p-3 md:p-4 shadow-sm flex flex-col justify-between min-h-[105px]">
+
+                    <!-- DESPESAS -->
+                    <div class="flex min-h-[108px] flex-col justify-between rounded-card bg-surface p-4 shadow-border">
+                        <span class="block text-[10px] font-bold uppercase tracking-wider text-muted">Despesas</span>
                         <div>
-                            <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block">Despesas</span>
-                            <span id="dash-card-despesas" class="text-base md:text-lg font-bold text-rose-600 block mt-1">R$ 0,00</span>
+                            <span id="dash-card-despesas" class="tabular mt-1 block text-lg font-bold text-negative lg:text-xl">R$ 0,00</span>
+                            <span id="badge-despesas" class="mt-2 inline-block rounded-full bg-negative-soft px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-negative">Mês</span>
                         </div>
-                        <span id="badge-despesas" class="text-[9px] font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded mt-2 self-start">Mês</span>
                     </div>
-                    <!-- 4. RECEITA (PIX) NO CRÉDITO -->
-                    <div class="bg-white border border-slate-200 rounded-xl p-3 md:p-4 shadow-sm flex flex-col justify-between min-h-[105px]">
+
+                    <!-- RECEITA (PIX) NO CRÉDITO -->
+                    <div class="flex min-h-[108px] flex-col justify-between rounded-card bg-surface p-4 shadow-border">
+                        <span class="block text-[10px] font-bold uppercase tracking-wider text-muted">Receita PIX créd.</span>
                         <div>
-                            <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block">Receita (PIX) Créd.</span>
-                            <span id="dash-card-credito" class="text-base md:text-lg font-bold text-indigo-600 block mt-1">R$ 0,00</span>
+                            <span id="dash-card-credito" class="tabular mt-1 block text-lg font-bold text-teal lg:text-xl">R$ 0,00</span>
+                            <span id="badge-credito" class="mt-2 inline-block rounded-full bg-teal/10 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-teal">Mês</span>
                         </div>
-                        <span id="badge-credito" class="text-[9px] font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded mt-2 self-start">Mês</span>
                     </div>
-                    <!-- 5. DÍVIDA (PIX) NO CRÉDITO -->
-                    <div class="bg-white border border-slate-200 rounded-xl p-3 md:p-4 shadow-sm flex flex-col justify-between min-h-[105px]">
+
+                    <!-- DÍVIDA (PIX) NO CRÉDITO -->
+                    <div class="flex min-h-[108px] flex-col justify-between rounded-card bg-surface p-4 shadow-border">
+                        <span class="block text-[10px] font-bold uppercase tracking-wider text-muted">Dívida PIX créd.</span>
                         <div>
-                            <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block">Dívida (PIX) Créd.</span>
-                            <span id="dash-card-dividas" class="text-base md:text-lg font-bold text-red-600 block mt-1">R$ 0,00</span>
+                            <span id="dash-card-dividas" class="tabular mt-1 block text-lg font-bold text-negative lg:text-xl">R$ 0,00</span>
+                            <span id="badge-dividas" class="mt-2 inline-block rounded-full bg-negative-soft px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-negative">Mês</span>
                         </div>
-                        <span id="badge-dividas" class="text-[9px] font-bold text-red-700 bg-red-50 px-2 py-0.5 rounded mt-2 self-start">Mês</span>
                     </div>
-                    <!-- 6. JUROS -->
-                    <div class="bg-white border border-slate-200 rounded-xl p-3 md:p-4 shadow-sm flex flex-col justify-between min-h-[105px]">
+
+                    <!-- JUROS -->
+                    <div class="col-span-2 flex min-h-[108px] flex-col justify-between rounded-card bg-surface p-4 shadow-border lg:col-span-1">
+                        <span class="block text-[10px] font-bold uppercase tracking-wider text-muted">Juros</span>
                         <div>
-                            <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block">Juros</span>
-                            <span id="dash-card-juros-total" class="text-base md:text-lg font-bold text-amber-600 block mt-1">R$ 0,00</span>
+                            <span id="dash-card-juros-total" class="tabular mt-1 block text-lg font-bold text-copper lg:text-xl">R$ 0,00</span>
+                            <span id="badge-juros" class="mt-2 inline-block rounded-full bg-copper-soft px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-copper">Mês</span>
                         </div>
-                        <span id="badge-juros" class="text-[9px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded mt-2 self-start">Mês</span>
                     </div>
                 </div>
 
                 <!-- ALERTA DE FATURA PRÓXIMA DO VENCIMENTO -->
-                <div id="alerta-fatura-dashboard" class="hidden border border-amber-200 bg-amber-50/80 rounded-xl p-3 md:p-4 shadow-sm">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                        <div class="flex items-start gap-2">
-                            <i data-lucide="bell-ring" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
+                <div id="alerta-fatura-dashboard" class="hidden rounded-card bg-warning-soft p-4 shadow-border">
+                    <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+                        <div class="flex items-start gap-2.5">
+                            <i data-lucide="bell-ring" class="mt-0.5 h-4 w-4 shrink-0 text-warning"></i>
                             <div>
-                                <h3 class="text-xs md:text-sm font-bold uppercase tracking-[0.06em] text-amber-950">ATENÇÃO ÀS FATURAS</h3>
-                                <p id="alerta-fatura-resumo" class="text-[10px] md:text-xs text-amber-800 mt-0.5"></p>
+                                <h3 class="font-display text-sm uppercase tracking-[.08em] text-warning">Atenção às faturas</h3>
+                                <p id="alerta-fatura-resumo" class="mt-0.5 text-xs text-warning/85"></p>
                             </div>
                         </div>
-                        <span class="text-[9px] font-bold uppercase tracking-[0.08em] text-amber-700 bg-amber-100 border border-amber-200 rounded-full px-2.5 py-1 self-start sm:self-auto">VENCIMENTO PRÓXIMO</span>
+                        <span class="self-start rounded-full bg-warning/15 px-2.5 py-1 text-[9px] font-bold uppercase tracking-[.08em] text-warning sm:self-auto">Vencimento próximo</span>
                     </div>
-                    <div id="alerta-fatura-itens" class="mt-3 grid grid-cols-1 md:grid-cols-2 gap-2"></div>
+                    <div id="alerta-fatura-itens" class="mt-3 grid grid-cols-1 gap-2 md:grid-cols-2"></div>
                 </div>
 
                 <!-- Seção de Projeções do Fluxo de Caixa (Gráficos de Linha - Com Seletor de Ano) -->
-                <div class="bg-white p-4 md:p-6 rounded-2xl text-slate-800 space-y-6 border border-slate-200 shadow-sm">
+                <div class="bg-surface p-4 md:p-6 rounded-2xl text-ink space-y-6 border border-line shadow-border">
                     <!-- Header Unificado com Seletor de Ano -->
-                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-slate-200 pb-4">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-line pb-4">
                         <div class="flex items-start gap-2">
                                 <i data-lucide="line-chart" class="w-5 h-5 text-[#b56a45] shrink-0 mt-0.5"></i>
                             <div>
@@ -974,17 +881,17 @@
                             </div>
                         </div>
                         <div class="flex items-center gap-2 self-end sm:self-auto">
-                            <label for="select-ano-fluxo" class="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Ano:</label>
-                            <select id="select-ano-fluxo" onchange="alterarAnoDashboard(this.value)" class="bg-white border border-slate-300 text-slate-700 rounded-lg px-2.5 py-1 text-xs md:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#b56a45] cursor-pointer min-h-[36px]">
+                            <label for="select-ano-fluxo" class="text-[10px] font-semibold text-muted uppercase tracking-wider">Ano:</label>
+                            <select id="select-ano-fluxo" onchange="alterarAnoDashboard(this.value)" class="bg-surface border border-line text-ink rounded-field px-2.5 py-1 text-xs md:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#b56a45] cursor-pointer min-h-[36px]">
                             </select>
                         </div>
                     </div>
 
                     <div class="space-y-3">
-                        <div class="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-slate-200 pb-3">
-                            <span class="inline-flex items-center gap-2 text-[10px] md:text-xs font-bold uppercase tracking-[0.08em] text-slate-600"><span class="w-2.5 h-2.5 rounded-full bg-[#b56a45]"></span> DESPESAS</span>
-                            <span class="inline-flex items-center gap-2 text-[10px] md:text-xs font-bold uppercase tracking-[0.08em] text-slate-600"><span class="w-2.5 h-2.5 rounded-full bg-[#34765d]"></span> RECEITAS</span>
-                            <span class="text-[10px] text-slate-400 uppercase tracking-[0.08em]">VALORES MENSAIS</span>
+                        <div class="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-line pb-3">
+                            <span class="inline-flex items-center gap-2 text-[10px] md:text-xs font-bold uppercase tracking-[0.08em] text-ink-soft"><span class="w-2.5 h-2.5 rounded-full bg-[#b56a45]"></span> DESPESAS</span>
+                            <span class="inline-flex items-center gap-2 text-[10px] md:text-xs font-bold uppercase tracking-[0.08em] text-ink-soft"><span class="w-2.5 h-2.5 rounded-full bg-[#34765d]"></span> RECEITAS</span>
+                            <span class="text-[10px] text-muted uppercase tracking-[0.08em]">VALORES MENSAIS</span>
                         </div>
                         <div class="h-56 md:h-72 relative">
                             <canvas id="chart-fluxo-mensal"></canvas>
@@ -995,50 +902,50 @@
                 <!-- DRILLDOWN: DETALHAMENTO DE DESPESAS E RECEITAS GERAIS -->
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6">
                     <!-- Despesas Gerais -->
-                    <div class="border border-slate-200 rounded-xl overflow-hidden shadow-sm bg-slate-50/50">
-                        <div class="bg-rose-50 border-b border-rose-100 p-3 md:p-4 flex justify-between items-center text-rose-900">
+                    <div class="border border-line rounded-card overflow-hidden shadow-border bg-surface-sunken">
+                        <div class="bg-negative-soft border-b border-rose-100 p-3 md:p-4 flex justify-between items-center text-negative">
                             <span id="titulo-fatura-despesas" class="font-bold flex items-center gap-2 text-xs md:text-sm">
                                 <i data-lucide="receipt" class="w-4 h-4 text-rose-500"></i> Despesas
                             </span>
-                            <span id="fatura-total-despesas" class="text-xs md:text-sm font-bold bg-white text-rose-700 px-3 py-1 rounded-full border border-rose-100">R$ 0,00</span>
+                            <span id="fatura-total-despesas" class="text-xs md:text-sm font-bold bg-surface text-rose-700 px-3 py-1 rounded-full border border-rose-100">R$ 0,00</span>
                         </div>
                         <div class="p-3 md:p-4">
-                            <div class="overflow-y-auto max-h-52 custom-scrollbar border rounded bg-white" style="-webkit-overflow-scrolling: touch;">
+                            <div class="overflow-y-auto max-h-52 custom-scrollbar border rounded bg-surface" style="-webkit-overflow-scrolling: touch;">
                                 <table class="w-full text-left text-[11px] md:text-xs">
-                                    <thead class="bg-slate-100 text-slate-600 font-semibold sticky top-0 border-b">
+                                    <th scope="col"ead class="bg-surface-sunken text-ink-soft font-semibold sticky top-0 border-b">
                                         <tr>
-                                            <th class="p-2">Descrição</th>
-                                            <th class="p-2">Categoria</th>
-                                            <th class="p-2 text-center">Tipo</th>
-                                            <th class="p-2 text-right">Valor</th>
+                                            <th scope="col" class="p-2">Descrição</th>
+                                            <th scope="col" class="p-2">Categoria</th>
+                                            <th scope="col" class="p-2 text-center">Tipo</th>
+                                            <th scope="col" class="p-2 text-right">Valor</th>
                                         </tr>
                                     </thead>
-                                    <tbody id="fatura-despesas-corpo" class="divide-y divide-slate-100 text-slate-700"></tbody>
+                                    <tbody id="fatura-despesas-corpo" class="divide-y divide-line text-ink"></tbody>
                                 </table>
                             </div>
                         </div>
                     </div>
 
                     <!-- Receitas Gerais -->
-                    <div class="border border-slate-200 rounded-xl overflow-hidden shadow-sm bg-slate-50/50">
+                    <div class="border border-line rounded-card overflow-hidden shadow-border bg-surface-sunken">
                         <div class="bg-emerald-50 border-b border-emerald-100 p-3 md:p-4 flex justify-between items-center text-emerald-900">
                             <span id="titulo-fatura-receitas" class="font-bold flex items-center gap-2 text-xs md:text-sm">
                                 <i data-lucide="trending-up" class="w-4 h-4 text-emerald-500"></i> Receitas
                             </span>
-                            <span id="fatura-total-receitas" class="text-xs md:text-sm font-bold bg-white text-emerald-700 px-3 py-1 rounded-full border border-emerald-100">R$ 0,00</span>
+                            <span id="fatura-total-receitas" class="text-xs md:text-sm font-bold bg-surface text-positive px-3 py-1 rounded-full border border-emerald-100">R$ 0,00</span>
                         </div>
                         <div class="p-3 md:p-4">
-                            <div class="overflow-y-auto max-h-52 custom-scrollbar border rounded bg-white" style="-webkit-overflow-scrolling: touch;">
+                            <div class="overflow-y-auto max-h-52 custom-scrollbar border rounded bg-surface" style="-webkit-overflow-scrolling: touch;">
                                 <table class="w-full text-left text-[11px] md:text-xs">
-                                    <thead class="bg-slate-100 text-slate-600 font-semibold sticky top-0 border-b">
+                                    <th scope="col"ead class="bg-surface-sunken text-ink-soft font-semibold sticky top-0 border-b">
                                         <tr>
-                                            <th class="p-2">Descrição</th>
-                                            <th class="p-2">Categoria</th>
-                                            <th class="p-2 text-center">Tipo</th>
-                                            <th class="p-2 text-right">Valor</th>
+                                            <th scope="col" class="p-2">Descrição</th>
+                                            <th scope="col" class="p-2">Categoria</th>
+                                            <th scope="col" class="p-2 text-center">Tipo</th>
+                                            <th scope="col" class="p-2 text-right">Valor</th>
                                         </tr>
                                     </thead>
-                                    <tbody id="fatura-receitas-corpo" class="divide-y divide-slate-100 text-slate-700"></tbody>
+                                    <tbody id="fatura-receitas-corpo" class="divide-y divide-line text-ink"></tbody>
                                 </table>
                             </div>
                         </div>
@@ -1046,16 +953,16 @@
                 </div>
 
                 <!-- GRÁFICO DE FATURAS DO CARTÃO DE CRÉDITO -->
-                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 md:p-5 space-y-4">
+                <div class="bg-surface rounded-card shadow-border p-4 md:p-5 space-y-4">
                     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
                         <div>
-                                <h3 class="font-bold text-slate-800 text-xs md:text-sm flex items-center gap-2 uppercase tracking-[0.04em]">
+                                <h3 class="font-bold text-ink text-xs md:text-sm flex items-center gap-2 uppercase tracking-[0.04em]">
                                     <i data-lucide="credit-card" class="w-4 h-4 text-rose-500"></i> CARTÃO DE CRÉDITO
                                 </h3>
                         </div>
                         <div class="flex gap-3 text-[10px] font-semibold self-end sm:self-auto">
                             <span class="flex items-center gap-1 uppercase"><span class="w-2 h-2 rounded-full bg-red-600"></span> SANTANDER</span>
-                            <span class="flex items-center gap-1 uppercase"><span class="w-2 h-2 rounded-full bg-blue-600" style="background-color:#2563eb !important"></span> BRADESCO</span>
+                            <span class="flex items-center gap-1 uppercase"><span class="w-2 h-2 rounded-full bg-copper" style="background-color:#2563eb !important"></span> BRADESCO</span>
                         </div>
                     </div>
                     <div class="h-48 md:h-64">
@@ -1064,25 +971,25 @@
                 </div>
 
                 <!-- DETALHAMENTO DA FATURA SELECIONADA -->
-                <div class="border border-slate-200 rounded-xl overflow-hidden shadow-sm bg-slate-50/50">
-                    <div id="fatura-cartao-header-bg" class="bg-rose-50 border-b border-rose-100 p-3 md:p-4 flex justify-between items-center text-rose-900">
+                <div class="border border-line rounded-card overflow-hidden shadow-border bg-surface-sunken">
+                    <div id="fatura-cartao-header-bg" class="bg-negative-soft border-b border-rose-100 p-3 md:p-4 flex justify-between items-center text-negative">
                         <span id="titulo-fatura-cartao-detalhe" class="font-bold flex items-center gap-2 text-xs md:text-sm">
                             <i data-lucide="receipt" class="w-4 h-4 text-rose-500"></i> Detalhe - Santander (Junho/2026)
                         </span>
-                        <span id="fatura-total-cartao-detalhe" class="text-xs md:text-sm font-bold bg-white text-rose-700 px-3 py-1 rounded-full border border-rose-100">R$ 0,00</span>
+                        <span id="fatura-total-cartao-detalhe" class="text-xs md:text-sm font-bold bg-surface text-rose-700 px-3 py-1 rounded-full border border-rose-100">R$ 0,00</span>
                     </div>
                     <div class="p-3 md:p-4">
-                        <div class="overflow-y-auto max-h-52 custom-scrollbar border rounded bg-white" style="-webkit-overflow-scrolling: touch;">
+                        <div class="overflow-y-auto max-h-52 custom-scrollbar border rounded bg-surface" style="-webkit-overflow-scrolling: touch;">
                             <table class="w-full text-left text-[11px] md:text-xs">
-                                <thead class="bg-slate-100 text-slate-600 font-semibold sticky top-0 border-b">
+                                <th scope="col"ead class="bg-surface-sunken text-ink-soft font-semibold sticky top-0 border-b">
                                     <tr>
-                                        <th class="p-2">Descrição</th>
-                                        <th class="p-2">Categoria</th>
-                                        <th class="p-2 text-center">Tipo</th>
-                                        <th class="p-2 text-right">Valor</th>
+                                        <th scope="col" class="p-2">Descrição</th>
+                                        <th scope="col" class="p-2">Categoria</th>
+                                        <th scope="col" class="p-2 text-center">Tipo</th>
+                                        <th scope="col" class="p-2 text-right">Valor</th>
                                     </tr>
                                 </thead>
-                                <tbody id="fatura-cartao-corpo" class="divide-y divide-slate-100 text-slate-700"></tbody>
+                                <tbody id="fatura-cartao-corpo" class="divide-y divide-line text-ink"></tbody>
                             </table>
                         </div>
                     </div>
@@ -1091,14 +998,14 @@
                 <!-- SEÇÃO DE GRÁFICOS SECUNDÁRIOS / DISTRIBUIÇÃO E MEIOS -->
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6">
                     <!-- Gastos por Categoria -->
-                    <div class="bg-white border border-slate-200 rounded-xl p-4 md:p-5 shadow-sm space-y-4">
+                    <div class="bg-surface border border-line rounded-card p-4 md:p-5 shadow-border space-y-4">
                         <div class="flex justify-between items-center border-b pb-3">
                             <div>
-                                <h3 class="font-bold text-slate-800 text-xs md:text-sm flex items-center gap-2 uppercase tracking-[0.04em]">
+                                <h3 class="font-bold text-ink text-xs md:text-sm flex items-center gap-2 uppercase tracking-[0.04em]">
                                     <i data-lucide="pie-chart" class="w-4 h-4 text-rose-500"></i> DISTRIBUIÇÃO POR CATEGORIA
                                 </h3>
                             </div>
-                            <select id="select-mes-despesas" onchange="alterarMesFiltroDespesas(this.value)" class="border border-slate-300 rounded px-2 py-1 text-xs bg-white min-h-[32px]">
+                            <select id="select-mes-despesas" aria-label="Mês do gráfico de distribuição por categoria" onchange="alterarMesFiltroDespesas(this.value)" class="border border-line rounded px-2 py-1 text-xs bg-surface min-h-[32px]">
                                 <option value="Todos">Todos os Meses</option>
                                 <option value="01">Janeiro</option>
                                 <option value="02">Fevereiro</option>
@@ -1120,14 +1027,14 @@
                     </div>
 
                     <!-- Meios de Pagamento -->
-                    <div class="bg-white border border-slate-200 rounded-xl p-4 md:p-5 shadow-sm space-y-4">
+                    <div class="bg-surface border border-line rounded-card p-4 md:p-5 shadow-border space-y-4">
                         <div class="flex justify-between items-center border-b pb-3">
                             <div>
-                                <h3 class="font-bold text-slate-800 text-xs md:text-sm flex items-center gap-2">
+                                <h3 class="font-bold text-ink text-xs md:text-sm flex items-center gap-2">
                                     <i data-lucide="credit-card" class="w-4 h-4 text-indigo-500"></i> MEIOS DE PAGAMENTO
                                 </h3>
                             </div>
-                            <select id="select-mes-formas" onchange="alterarMesFiltroFormas(this.value)" class="border border-slate-300 rounded px-2 py-1 text-xs bg-white min-h-[32px]">
+                            <select id="select-mes-formas" aria-label="Mês do gráfico de meios de pagamento" onchange="alterarMesFiltroFormas(this.value)" class="border border-line rounded px-2 py-1 text-xs bg-surface min-h-[32px]">
                                 <option value="Todos">Todos os Meses</option>
                                 <option value="01">Janeiro</option>
                                 <option value="02">Fevereiro</option>
@@ -1151,8 +1058,8 @@
 
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6">
                     <!-- Custo de juros -->
-                    <div class="bg-white border border-slate-200 rounded-xl p-4 md:p-5 shadow-sm space-y-4">
-                        <h3 class="font-bold text-slate-800 text-xs md:text-sm border-b pb-3 flex items-center gap-2">
+                    <div class="bg-surface border border-line rounded-card p-4 md:p-5 shadow-border space-y-4">
+                        <h3 class="font-bold text-ink text-xs md:text-sm border-b pb-3 flex items-center gap-2">
                             <i data-lucide="percent" class="w-4 h-4 text-amber-500"></i> CUSTO DE JUROS — PIX NO CRÉDITO
                         </h3>
                         <div class="h-64 relative">
@@ -1161,8 +1068,8 @@
                     </div>
 
                     <!-- Receitas por Categoria -->
-                    <div class="bg-white border border-slate-200 rounded-xl p-4 md:p-5 shadow-sm space-y-4">
-                        <h3 class="font-bold text-slate-800 text-xs md:text-sm border-b pb-3 flex items-center gap-2 uppercase tracking-[0.04em]">
+                    <div class="bg-surface border border-line rounded-card p-4 md:p-5 shadow-border space-y-4">
+                        <h3 class="font-bold text-ink text-xs md:text-sm border-b pb-3 flex items-center gap-2 uppercase tracking-[0.04em]">
                             <i data-lucide="bar-chart-3" class="w-4 h-4 text-emerald-500"></i> RECEITAS POR CATEGORIA
                         </h3>
                         <div class="h-64 relative">
@@ -1176,8 +1083,10 @@
         </main>
 
         <!-- FOOTER / CRÉDITOS -->
-        <footer class="bg-slate-900 text-slate-500 border-t border-slate-800 text-center py-4 text-xs mt-8 px-4">
-            Gestão financeira &copy; 2026 - Proprietário: <span id="proprietario-rodape" class="font-semibold text-slate-300">Érin Almeida</span>
+        <footer class="mt-10 border-t-2 border-copper-mark/70 bg-ink px-4 py-5 text-center text-xs text-white/55">
+            <div class="mx-auto max-w-[1320px]">
+                Gestão financeira &copy; 2026 · Proprietário: <span id="proprietario-rodape" class="font-semibold text-white/80"></span>
+            </div>
         </footer>
 
     </div> <!-- FIM DO APP-WRAPPER -->
@@ -1192,7 +1101,7 @@
             localStorage.removeItem(testKey);
             isLocalStorageAvailable = true;
         } catch(e) {
-            console.warn("LocalStorage bloqueado no telemóvel devido a restrições de sandbox. Ativando o Fail-Safe em memória temporária.");
+            console.warn("LocalStorage bloqueado no celular por restrições de sandbox. Ativando o Fail-Safe em memória temporária.");
         }
 
         function safeSave(key, value) {
@@ -1261,7 +1170,7 @@
                 sessionStorage.setItem('fin_logged_in', 'true');
                 revelarAplicacao();
             } else {
-                showToast("Palavra-passe incorreta!", "error");
+                showToast("Senha incorreta. Tente novamente.", "error");
                 if (pwdInput) {
                     pwdInput.value = '';
                     pwdInput.focus();
@@ -1350,6 +1259,19 @@
             }
         });
 
+        // Esc fecha o modal aberto. Nenhum dos três fechava pelo teclado.
+        document.addEventListener('keydown', function(event) {
+            if (event.key !== 'Escape') return;
+            const confirmar = document.getElementById('custom-confirm-modal');
+            const exportar = document.getElementById('export-pdf-modal');
+            const aportes = document.getElementById('modal-extrato-aportes');
+            const editarMetaEl = document.getElementById('modal-editar-meta');
+            if (editarMetaEl) { fecharEdicaoMeta(); return; }
+            if (aportes) { fecharExtratoAportesMeta(); return; }
+            if (exportar && !exportar.classList.contains('hidden')) { fecharModalExportarPDF(); return; }
+            if (confirmar && !confirmar.classList.contains('hidden')) { closeConfirmModal(false); }
+        });
+
         // --- SISTEMA E CONFIGURAÇÃO ---
         let configuracoes = safeLoad('fin_configuracoes_v2', {
             saldoInicial: 2000.00,
@@ -1426,7 +1348,7 @@
                             }
                         );
                     } else {
-                        showToast("Ficheiro inválido para o sistema.", "error");
+                        showToast("Arquivo inválido para o sistema.", "error");
                     }
                 } catch (err) {
                     showToast("Falha crítica ao carregar backup.", "error");
@@ -1497,7 +1419,7 @@
             id: 'lineLabels',
             afterDraw(chart) {
                 const { ctx } = chart;
-                if (window.innerWidth < 640) return; // Desativa no telemóvel para não amontoar
+                if (window.innerWidth < 640) return; // Desativa no celular para não amontoar
 
                 ctx.save();
                 const meta = chart.getDatasetMeta(0);
@@ -1512,7 +1434,7 @@
 
                     const label = chart.data.labels[index];
                     const shortLabel = abreviarTexto(label);
-                    const formattedValue = `R$ ${value.toLocaleString('pt-PT', { minimumFractionDigits: 2 })}`;
+                    const formattedValue = `R$ ${value.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
                     const textString = `${shortLabel}: ${formattedValue}`;
                     const angle = (element.startAngle + element.endAngle) / 2;
                     
@@ -1569,21 +1491,21 @@
             if (!container) return;
             const toast = document.createElement('div');
             
-            let bg = 'bg-white';
-            let border = 'border-slate-200';
-            let text = 'text-slate-800';
+            let bg = 'bg-surface';
+            let border = 'border-line';
+            let text = 'text-ink';
 
             if (tipo === 'success') {
                 bg = 'bg-emerald-50';
                 border = 'border-emerald-200';
                 text = 'text-emerald-800';
             } else if (tipo === 'error') {
-                bg = 'bg-rose-50';
-                border = 'border-rose-200';
+                bg = 'bg-negative-soft';
+                border = 'border-negative/30';
                 text = 'text-rose-800';
             }
 
-            toast.className = `flex items-center gap-3 p-4 rounded-xl border ${bg} ${text} ${border} shadow-lg pointer-events-auto transition duration-300 transform translate-y-2 opacity-0 w-full max-w-sm mx-auto md:mx-0`;
+            toast.className = `flex items-center gap-3 p-4 rounded-card border ${bg} ${text} ${border} shadow-lg pointer-events-auto transition duration-300 transform translate-y-2 opacity-0 w-full max-w-sm mx-auto md:mx-0`;
             toast.innerHTML = `
                 <div class="flex items-center gap-3">
                     <span class="font-medium text-xs">${mensagem}</span>
@@ -1598,6 +1520,9 @@
             }, 4000);
         }
 
+        // Guarda quem tinha o foco antes do modal abrir, para devolver ao fechar.
+        let focoAnteriorModal = null;
+
         function openConfirmModal(title, msg, onConfirm) {
             const titleEl = document.getElementById('confirm-title');
             const msgEl = document.getElementById('confirm-message');
@@ -1606,12 +1531,19 @@
             if (titleEl) titleEl.innerText = title;
             if (msgEl) msgEl.innerText = msg;
             confirmCallback = onConfirm;
-            if (modalEl) modalEl.classList.remove('hidden');
+            if (modalEl) {
+                focoAnteriorModal = document.activeElement;
+                modalEl.classList.remove('hidden');
+                // Sem isso, o Tab passeia pela página atrás do overlay.
+                document.getElementById('confirm-ok')?.focus();
+            }
         }
 
         function closeConfirmModal(accepted) {
             const modalEl = document.getElementById('custom-confirm-modal');
             if (modalEl) modalEl.classList.add('hidden');
+            if (focoAnteriorModal && typeof focoAnteriorModal.focus === 'function') focoAnteriorModal.focus();
+            focoAnteriorModal = null;
             if (accepted && confirmCallback) confirmCallback();
             confirmCallback = null;
         }
@@ -1677,10 +1609,10 @@
                     <tr class="${item.tipo === 'Receita' ? 'row-receita' : 'row-despesa'}">
                         <td class="col-data">${formatarDataBr(item.data)}</td>
                         <td><span class="tipo-badge ${item.tipo === 'Receita' ? 'tipo-receita' : 'tipo-despesa'}">${item.tipo}</span></td>
-                        <td class="col-categoria">${item.categoria}</td>
-                        <td class="col-descricao">${item.descricao}</td>
-                        <td class="col-valor ${item.tipo === 'Receita' ? 'valor-receita' : 'valor-despesa'}">R$ ${item.valor.toLocaleString('pt-PT', { minimumFractionDigits: 2 })}</td>
-                        <td class="col-forma">${item.forma}</td>
+                        <td class="col-categoria">${escapeMetaTexto(item.categoria)}</td>
+                        <td class="col-descricao">${escapeMetaTexto(item.descricao)}</td>
+                        <td class="col-valor ${item.tipo === 'Receita' ? 'valor-receita' : 'valor-despesa'}">R$ ${item.valor.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</td>
+                        <td class="col-forma">${escapeMetaTexto(item.forma)}</td>
                     </tr>
                 `;
             });
@@ -1744,37 +1676,37 @@
                 <body>
                     <header class="report-header">
                         <div>
-                            <div class="brand-lockup"><img class="brand-mark" src="/manus-storage/monograma-ea-editorial_6c01c12c.png" alt="Monograma E.A." /><div><div class="brand-name">Gestão Financeira</div><div class="brand-subtitle">Extrato de movimentações</div></div></div>
+                            <div class="brand-lockup"><img class="brand-mark" src="/monograma-ea.svg" alt="Monograma E.A." /><div><div class="brand-name">Gestão Financeira</div><div class="brand-subtitle">Extrato de movimentações</div></div></div>
                             <p class="report-kicker" style="margin-top: 20px;">Relatório financeiro</p>
                             <h1>Registros do período</h1>
                             <h2>${formatarDataBr(dataInicio)} a ${formatarDataBr(dataFim)}</h2>
                         </div>
-                        <div class="report-meta"><strong>Documento emitido em</strong><br>${formatarDataBr(new Date().toISOString().substring(0, 10))}<br><span>Proprietário: Érin Almeida</span></div>
+                        <div class="report-meta"><strong>Documento emitido em</strong><br>${formatarDataBr(new Date().toISOString().substring(0, 10))}<br><span>Proprietário: ${escapeMetaTexto(configuracoes.proprietario || "—")}</span></div>
                     </header>
                     <div class="resumo-container">
                         <div class="resumo-card">
                             <div class="label" style="color: #047857;">Receitas</div>
-                            <div class="val" style="color: #047857;">R$ ${totalReceitas.toLocaleString('pt-PT', { minimumFractionDigits: 2 })}</div>
+                            <div class="val" style="color: #047857;">R$ ${totalReceitas.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</div>
                         </div>
                         <div class="resumo-card">
                             <div class="label" style="color: #be123c;">Despesas</div>
-                            <div class="val" style="color: #be123c;">R$ ${totalDespesas.toLocaleString('pt-PT', { minimumFractionDigits: 2 })}</div>
+                            <div class="val" style="color: #be123c;">R$ ${totalDespesas.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</div>
                         </div>
                         <div class="resumo-card" style="background-color: #0f172a; border-color: #0f172a;">
                             <div class="label" style="color: #94a3b8;">Saldo</div>
-                            <div class="val" style="color: ${saldoPeriodo >= 0 ? '#10b981' : '#f43f5e'};">R$ ${saldoPeriodo.toLocaleString('pt-PT', { minimumFractionDigits: 2 })}</div>
+                            <div class="val" style="color: ${saldoPeriodo >= 0 ? '#10b981' : '#f43f5e'};">R$ ${saldoPeriodo.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</div>
                         </div>
                     </div>
                     <p class="section-label">Movimentações registradas · ${itensFiltrados.length} lançamento(s)</p>
                     <table>
-                        <thead>
+                        <th scope="col"ead>
                             <tr>
-                                <th>Data</th>
-                                <th>Tipo</th>
-                                <th>Categoria</th>
-                                <th>Descrição</th>
-                                <th style="text-align: right;">Valor</th>
-                                <th>Forma Pag.</th>
+                                <th scope="col">Data</th>
+                                <th scope="col">Tipo</th>
+                                <th scope="col">Categoria</th>
+                                <th scope="col">Descrição</th>
+                                <th scope="col" style="text-align: right;">Valor</th>
+                                <th scope="col">Forma Pag.</th>
                             </tr>
                         </thead>
                         <tbody>${rowsHtml}</tbody>
@@ -1801,10 +1733,11 @@
             anoSelecionadoDashboard = new Date().getFullYear().toString();
 
             carregarConfiguracoesEmTela();
+            aplicarProprietarioNoRodape();
             atualizarCategoriasSelect();
             renderizarTabelas();
             atualizarControlesCaixa();
-            switchTab('dashboard'); 
+            switchTab('dashboard');
         }
 
         function switchTab(tabId) {
@@ -1815,12 +1748,16 @@
             const buttons = document.querySelectorAll('header nav button');
             buttons.forEach(btn => {
                 if(btn.id === `tab-${tabId}`) {
-                    btn.classList.add('bg-slate-700', 'text-white', 'font-semibold');
-                    btn.classList.remove('text-slate-300');
+                    // Cor não é o único sinal do estado ativo: peso da fonte e
+                    // aria-current acompanham, para quem não distingue a cor.
+                    btn.classList.add('bg-copper', 'text-white', 'font-semibold');
+                    btn.classList.remove('text-white/70');
+                    btn.setAttribute('aria-current', 'page');
                     btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
                 } else {
-                    btn.classList.remove('bg-slate-700', 'text-white', 'font-semibold');
-                    btn.classList.add('text-slate-300');
+                    btn.classList.remove('bg-copper', 'text-white', 'font-semibold');
+                    btn.classList.add('text-white/70');
+                    btn.removeAttribute('aria-current');
                 }
             });
 
@@ -1860,12 +1797,12 @@
             const totalGuardado = metas.reduce((soma, meta) => soma + obterValorGuardadoMeta(meta), 0);
             const concluidas = metas.filter(meta => obterValorGuardadoMeta(meta) >= (Number(meta.alvo) || 0)).length;
             resumo.innerHTML = `
-                <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm"><span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">Metas ativas</span><strong class="block mt-1 text-xl text-slate-800">${metas.length}</strong></div>
-                <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm"><span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">Total planejado</span><strong class="block mt-1 text-lg text-slate-800">${formatarMoedaMeta(totalAlvo)}</strong></div>
-                <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm"><span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">Total guardado</span><strong class="block mt-1 text-lg text-emerald-700">${formatarMoedaMeta(totalGuardado)}</strong></div>
-                <div class="bg-amber-50 border border-amber-100 rounded-xl p-4 shadow-sm"><span class="block text-[10px] font-semibold uppercase tracking-wider text-amber-700">Concluídas</span><strong class="block mt-1 text-xl text-amber-800">${concluidas}</strong></div>`;
+                <div class="bg-surface border border-line rounded-card p-4 shadow-border"><span class="block text-[10px] font-semibold uppercase tracking-wider text-muted">Metas ativas</span><strong class="block mt-1 text-xl text-ink">${metas.length}</strong></div>
+                <div class="bg-surface border border-line rounded-card p-4 shadow-border"><span class="block text-[10px] font-semibold uppercase tracking-wider text-muted">Total planejado</span><strong class="block mt-1 text-lg text-ink">${formatarMoedaMeta(totalAlvo)}</strong></div>
+                <div class="bg-surface border border-line rounded-card p-4 shadow-border"><span class="block text-[10px] font-semibold uppercase tracking-wider text-muted">Total guardado</span><strong class="block mt-1 text-lg text-positive">${formatarMoedaMeta(totalGuardado)}</strong></div>
+                <div class="bg-warning-soft border border-warning/25 rounded-card p-4 shadow-border"><span class="block text-[10px] font-semibold uppercase tracking-wider text-warning">Concluídas</span><strong class="block mt-1 text-xl text-warning">${concluidas}</strong></div>`;
             if (!metas.length) {
-                lista.innerHTML = `<div class="lg:col-span-2 border border-dashed border-slate-300 rounded-xl p-8 text-center bg-white"><i data-lucide="target" class="w-8 h-8 text-slate-300 mx-auto mb-3"></i><h3 class="font-bold text-slate-700">Nenhuma meta cadastrada</h3><p class="text-xs text-slate-500 mt-1">Crie sua primeira meta acima para começar a acompanhar seu progresso.</p></div>`;
+                lista.innerHTML = `<div class="lg:col-span-2 border border-dashed border-line rounded-card p-8 text-center bg-surface"><i data-lucide="target" class="w-8 h-8 text-muted mx-auto mb-3"></i><h3 class="font-bold text-ink">Nenhuma meta cadastrada</h3><p class="text-xs text-muted mt-1">Crie sua primeira meta acima para começar a acompanhar seu progresso.</p></div>`;
                 if (typeof lucide !== 'undefined') lucide.createIcons();
                 return;
             }
@@ -1876,15 +1813,15 @@
                 const percentual = alvo > 0 ? Math.min((guardado / alvo) * 100, 100) : 0;
                 const status = statusMeta(meta, guardado, alvo);
                 const prazo = meta.prazo ? formatarDataBr(meta.prazo) : 'Sem prazo definido';
-                return `<article class="meta-card bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
-                    <div class="p-4 md:p-5 border-b border-slate-100">
-                        <div class="flex items-start justify-between gap-3"><div class="min-w-0"><div class="flex items-center gap-2"><i data-lucide="target" class="w-4 h-4 text-amber-600 shrink-0"></i><h3 class="font-bold text-slate-800 truncate">${escapeMetaTexto(meta.nome)}</h3></div><p class="text-[11px] text-slate-500 mt-1">Prazo: ${prazo}</p></div><span class="${status.classe} inline-flex items-center gap-1 shrink-0 text-[10px] font-bold px-2 py-1 rounded-full"><i data-lucide="${status.icone}" class="w-3 h-3"></i>${status.rotulo}</span></div>
-                        <div class="mt-5 flex items-end justify-between gap-3"><div><span class="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Progresso</span><strong class="text-2xl text-slate-800">${percentual.toFixed(0)}%</strong></div><div class="text-right"><span class="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Guardado</span><strong class="text-sm text-emerald-700">${formatarMoedaMeta(guardado)}</strong><span class="block text-[10px] text-slate-400">de ${formatarMoedaMeta(alvo)}</span></div></div>
-                        <div class="mt-3 h-3 rounded-full bg-slate-100 overflow-hidden"><div class="meta-progress h-full rounded-full" style="width: ${percentual}%"></div></div>
-                        <div class="flex justify-between gap-3 mt-2 text-[10px] text-slate-500"><span>Faltam ${formatarMoedaMeta(restante)}</span><span>${Array.isArray(meta.aportes) ? meta.aportes.length : 0} aporte(s)</span></div>
-                        ${meta.observacao ? `<p class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500">${escapeMetaTexto(meta.observacao)}</p>` : ''}
+                return `<article class="meta-card bg-surface rounded-card shadow-border overflow-hidden">
+                    <div class="p-4 md:p-5 border-b border-line">
+                        <div class="flex items-start justify-between gap-3"><div class="min-w-0"><div class="flex items-center gap-2"><i data-lucide="target" class="w-4 h-4 text-warning shrink-0"></i><h3 class="font-bold text-ink truncate">${escapeMetaTexto(meta.nome)}</h3></div><p class="text-[11px] text-muted mt-1">Prazo: ${prazo}</p></div><span class="${status.classe} inline-flex items-center gap-1 shrink-0 text-[10px] font-bold px-2 py-1 rounded-full"><i data-lucide="${status.icone}" class="w-3 h-3"></i>${status.rotulo}</span></div>
+                        <div class="mt-5 flex items-end justify-between gap-3"><div><span class="block text-[10px] uppercase tracking-wider text-muted font-semibold">Progresso</span><strong class="text-2xl text-ink">${percentual.toFixed(0)}%</strong></div><div class="text-right"><span class="block text-[10px] uppercase tracking-wider text-muted font-semibold">Guardado</span><strong class="text-sm text-positive">${formatarMoedaMeta(guardado)}</strong><span class="block text-[10px] text-muted">de ${formatarMoedaMeta(alvo)}</span></div></div>
+                        <div class="mt-3 h-3 rounded-full bg-surface-sunken overflow-hidden"><div class="meta-progress h-full rounded-full" style="width: ${percentual}%"></div></div>
+                        <div class="flex justify-between gap-3 mt-2 text-[10px] text-muted"><span>Faltam ${formatarMoedaMeta(restante)}</span><span>${Array.isArray(meta.aportes) ? meta.aportes.length : 0} aporte(s)</span></div>
+                        ${meta.observacao ? `<p class="mt-4 pt-3 border-t border-line text-xs text-muted">${escapeMetaTexto(meta.observacao)}</p>` : ''}
                     </div>
-                    <div class="p-4 bg-slate-50/70 flex flex-col sm:flex-row gap-2"><div class="flex flex-1 gap-2"><input type="number" id="aporte-${meta.id}" min="0.01" step="0.01" placeholder="Valor do aporte" class="w-full min-h-[40px] bg-white border border-slate-300 rounded-md px-3 text-xs"><button onclick="adicionarAporteMeta(${meta.id})" class="bg-emerald-700 hover:bg-emerald-800 text-white rounded-md px-3 text-xs font-semibold min-h-[40px] whitespace-nowrap">Adicionar aporte</button></div><button onclick="abrirExtratoAportesMeta(${meta.id})" class="border border-[#cbb9a5] bg-[#fffaf3] hover:bg-[#f4eadf] text-[#8f5d3d] rounded-md px-3 text-xs font-semibold min-h-[40px] whitespace-nowrap"><i data-lucide="receipt-text" class="w-3.5 h-3.5 inline-block mr-1 align-[-2px]"></i>Extrato de aportes</button><button onclick="editarMeta(${meta.id})" class="border border-slate-300 bg-white hover:bg-slate-100 text-slate-600 rounded-md px-3 text-xs font-semibold min-h-[40px]">Editar</button><button onclick="excluirMeta(${meta.id})" class="border border-rose-200 bg-white hover:bg-rose-50 text-rose-600 rounded-md px-3 text-xs font-semibold min-h-[40px]">Excluir</button></div>
+                    <div class="p-4 bg-surface-sunken flex flex-col sm:flex-row gap-2"><div class="flex flex-1 gap-2"><input type="number" id="aporte-${meta.id}" min="0.01" step="0.01" placeholder="Valor do aporte" class="w-full min-h-[44px] bg-surface border border-line rounded-field px-3 text-xs"><button onclick="adicionarAporteMeta(${meta.id})" class="bg-positive hover:bg-positive/90 text-white rounded-field px-3 text-xs font-semibold min-h-[44px] whitespace-nowrap">Adicionar aporte</button></div><button onclick="abrirExtratoAportesMeta(${meta.id})" class="border border-[#cbb9a5] bg-[#fffaf3] hover:bg-[#f4eadf] text-[#8f5d3d] rounded-field px-3 text-xs font-semibold min-h-[44px] whitespace-nowrap"><i data-lucide="receipt-text" class="w-3.5 h-3.5 inline-block mr-1 align-[-2px]"></i>Extrato de aportes</button><button onclick="editarMeta(${meta.id})" class="border border-line bg-surface hover:bg-surface-sunken text-ink-soft rounded-field px-3 text-xs font-semibold min-h-[44px]">Editar</button><button onclick="excluirMeta(${meta.id})" class="border border-negative/30 bg-surface hover:bg-negative-soft text-negative rounded-field px-3 text-xs font-semibold min-h-[44px]">Excluir</button></div>
                 </article>`;
             }).join('');
             if (typeof lucide !== 'undefined') lucide.createIcons();
@@ -1934,49 +1871,104 @@
             const total = aportes.reduce((soma, aporte) => soma + (Number(aporte.valor) || 0), 0);
             const linhas = aportes.length ? aportes.map((aporte, indice) => `
                 <tr class="border-b border-[#eee9e0] last:border-0">
-                    <td class="px-4 py-3 text-xs text-slate-500">${String(aportes.length - indice).padStart(2, '0')}</td>
-                    <td class="px-4 py-3 text-sm text-slate-700">${formatarDataAporteMeta(aporte.data)}</td>
+                    <td class="px-4 py-3 text-xs text-muted">${String(aportes.length - indice).padStart(2, '0')}</td>
+                    <td class="px-4 py-3 text-sm text-ink">${formatarDataAporteMeta(aporte.data)}</td>
                     <td class="px-4 py-3 text-right text-sm font-bold text-[#34765d]">${formatarMoedaMeta(Number(aporte.valor) || 0)}</td>
                 </tr>`).join('') : `
-                <tr><td colspan="3" class="px-4 py-10 text-center text-sm text-slate-500">Nenhum aporte registrado nesta meta.</td></tr>`;
+                <tr><td colspan="3" class="px-4 py-10 text-center text-sm text-muted">Nenhum aporte registrado nesta meta.</td></tr>`;
             fecharExtratoAportesMeta();
             document.body.insertAdjacentHTML('beforeend', `
                 <div id="modal-extrato-aportes" class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#18343b]/55 backdrop-blur-sm" onclick="if(event.target===this) fecharExtratoAportesMeta()">
                     <section class="w-full max-w-lg overflow-hidden rounded-2xl bg-[#fbfaf7] border border-[#e6e0d6] shadow-2xl" role="dialog" aria-modal="true" aria-labelledby="titulo-extrato-aportes">
                         <header class="flex items-start justify-between gap-4 border-b border-[#e6e0d6] bg-[#18343b] px-5 py-4 text-white">
                             <div><p class="text-[10px] font-bold uppercase tracking-[.18em] text-[#e8b18c]">Histórico financeiro</p><h2 id="titulo-extrato-aportes" class="mt-1 text-lg font-bold">Extrato de aportes · ${escapeMetaTexto(meta.nome)}</h2></div>
-                            <button type="button" onclick="fecharExtratoAportesMeta()" class="min-h-[36px] min-w-[36px] rounded-full text-white/80 hover:bg-white/10 hover:text-white" aria-label="Fechar extrato">&times;</button>
+                            <button type="button" onclick="fecharExtratoAportesMeta()" class="min-h-[44px] min-w-[44px] rounded-full text-white/80 hover:bg-surface/10 hover:text-white" aria-label="Fechar extrato">&times;</button>
                         </header>
                         <div class="grid grid-cols-2 gap-3 border-b border-[#e6e0d6] bg-[#f4f1eb] px-5 py-4">
-                            <div><span class="block text-[10px] font-bold uppercase tracking-wider text-slate-500">Aportes</span><strong class="mt-1 block text-lg text-[#26363a]">${aportes.length}</strong></div>
-                            <div class="text-right"><span class="block text-[10px] font-bold uppercase tracking-wider text-slate-500">Total acumulado</span><strong class="mt-1 block text-lg text-[#34765d]">${formatarMoedaMeta(total)}</strong></div>
+                            <div><span class="block text-[10px] font-bold uppercase tracking-wider text-muted">Aportes</span><strong class="mt-1 block text-lg text-[#26363a]">${aportes.length}</strong></div>
+                            <div class="text-right"><span class="block text-[10px] font-bold uppercase tracking-wider text-muted">Total acumulado</span><strong class="mt-1 block text-lg text-[#34765d]">${formatarMoedaMeta(total)}</strong></div>
                         </div>
                         <div class="max-h-[55vh] overflow-y-auto">
-                            <table class="w-full text-left"><thead class="bg-[#eeebe4] text-[10px] uppercase tracking-wider text-slate-500"><tr><th class="px-4 py-3 font-bold">Nº</th><th class="px-4 py-3 font-bold">Data</th><th class="px-4 py-3 text-right font-bold">Valor</th></tr></thead><tbody>${linhas}</tbody></table>
+                            <table class="w-full text-left"><th scope="col"ead class="bg-[#eeebe4] text-[10px] uppercase tracking-wider text-muted"><tr><th scope="col" class="px-4 py-3 font-bold">Nº</th><th scope="col" class="px-4 py-3 font-bold">Data</th><th scope="col" class="px-4 py-3 text-right font-bold">Valor</th></tr></thead><tbody>${linhas}</tbody></table>
                         </div>
-                        <footer class="flex justify-end border-t border-[#e6e0d6] px-5 py-4"><button type="button" onclick="fecharExtratoAportesMeta()" class="min-h-[40px] rounded-md bg-[#b56a45] px-4 text-xs font-bold text-white hover:bg-[#9d5737]">Fechar</button></footer>
+                        <footer class="flex justify-end border-t border-[#e6e0d6] px-5 py-4"><button type="button" onclick="fecharExtratoAportesMeta()" class="min-h-[44px] rounded-field bg-[#b56a45] px-4 text-xs font-bold text-white hover:bg-[#9d5737]">Fechar</button></footer>
                     </section>
                 </div>`);
+        }
+
+        function fecharEdicaoMeta() {
+            document.getElementById('modal-editar-meta')?.remove();
+        }
+
+        function salvarEdicaoMeta(id) {
+            const meta = metas.find(item => item.id === id);
+            if (!meta) return;
+            const nome = document.getElementById('edit-meta-nome').value.trim();
+            const alvo = parseFloat(document.getElementById('edit-meta-alvo').value);
+            if (!nome || !alvo || alvo <= 0) { showToast('Informe o nome e um valor-alvo válido.', 'error'); return; }
+            meta.nome = nome;
+            meta.alvo = alvo;
+            meta.prazo = document.getElementById('edit-meta-prazo').value || '';
+            meta.observacao = document.getElementById('edit-meta-observacao').value.trim();
+            salvarLocalStorage();
+            fecharEdicaoMeta();
+            renderizarMetas();
+            showToast('Meta atualizada!', 'success');
         }
 
         function editarMeta(id) {
             const meta = metas.find(item => item.id === id);
             if (!meta) return;
-            const nome = prompt('Nome da meta:', meta.nome);
-            if (nome === null) return;
-            const alvoTexto = prompt('Valor-alvo (R$):', meta.alvo);
-            if (alvoTexto === null) return;
-            const alvo = parseFloat(alvoTexto);
-            if (!nome.trim() || !alvo || alvo <= 0) { showToast('Dados inválidos para edição.', 'error'); return; }
-            meta.nome = nome.trim(); meta.alvo = alvo;
-            salvarLocalStorage(); renderizarMetas(); showToast('Meta atualizada!', 'success');
+            // Eram dois prompt() nativos em sequência, um por campo, com a aparência
+            // do sistema operacional — e prazo e observação nem dava para editar.
+            fecharEdicaoMeta();
+            const campo = 'w-full min-h-[44px] rounded-field bg-surface px-3 shadow-border focus:shadow-border-hover';
+            const rotulo = 'block text-[10px] font-bold uppercase tracking-wider text-muted mb-1';
+            document.body.insertAdjacentHTML('beforeend', `
+                <div id="modal-editar-meta" class="fixed inset-0 z-[100] flex items-center justify-center bg-ink/55 p-4 backdrop-blur-sm" onclick="if(event.target===this) fecharEdicaoMeta()">
+                    <section class="w-full max-w-md overflow-hidden rounded-section bg-surface shadow-raised" role="dialog" aria-modal="true" aria-labelledby="titulo-editar-meta">
+                        <header class="border-b border-line bg-ink px-5 py-4 text-white">
+                            <p class="text-[10px] font-bold uppercase tracking-[.18em] text-copper-mark">Metas financeiras</p>
+                            <h2 id="titulo-editar-meta" class="mt-1 font-display text-xl">Editar meta</h2>
+                        </header>
+                        <div class="space-y-4 p-5">
+                            <div><label for="edit-meta-nome" class="${rotulo}">Nome da meta</label><input type="text" id="edit-meta-nome" class="${campo}" value="${escapeMetaTexto(meta.nome)}"></div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div><label for="edit-meta-alvo" class="${rotulo}">Valor-alvo (R$)</label><input type="number" id="edit-meta-alvo" min="0.01" step="0.01" class="${campo}" value="${Number(meta.alvo) || ''}"></div>
+                                <div><label for="edit-meta-prazo" class="${rotulo}">Prazo</label><input type="date" id="edit-meta-prazo" class="${campo}" value="${escapeMetaTexto(meta.prazo || '')}"></div>
+                            </div>
+                            <div><label for="edit-meta-observacao" class="${rotulo}">Observação</label><input type="text" id="edit-meta-observacao" class="${campo}" value="${escapeMetaTexto(meta.observacao || '')}"></div>
+                        </div>
+                        <footer class="flex justify-end gap-2 border-t border-line px-5 py-4">
+                            <button type="button" onclick="fecharEdicaoMeta()" class="min-h-[44px] rounded-field bg-surface-sunken px-4 text-xs font-semibold text-ink-soft hover:bg-line">Cancelar</button>
+                            <button type="button" onclick="salvarEdicaoMeta(${meta.id})" class="min-h-[44px] rounded-field bg-copper px-4 text-xs font-semibold text-white hover:bg-copper-mark">Salvar alterações</button>
+                        </footer>
+                    </section>
+                </div>`);
+            document.getElementById('edit-meta-nome')?.focus();
         }
 
         function excluirMeta(id) {
             const meta = metas.find(item => item.id === id);
-            if (!meta || !confirm(`Excluir a meta “${meta.nome}”?`)) return;
-            metas = metas.filter(item => item.id !== id);
-            salvarLocalStorage(); renderizarMetas(); showToast('Meta excluída.', 'success');
+            if (!meta) return;
+            // Era confirm() nativo: caixa do sistema operacional no meio de uma
+            // interface com linguagem própria, e alguns navegadores móveis a
+            // suprimem. Passa a usar o modal do próprio sistema.
+            openConfirmModal(
+                'Excluir meta',
+                `Excluir a meta "${meta.nome}"? O histórico de aportes será perdido.`,
+                () => {
+                    metas = metas.filter(item => item.id !== id);
+                    salvarLocalStorage(); renderizarMetas(); showToast('Meta excluída.', 'success');
+                }
+            );
+        }
+
+        // O rodapé tinha o nome cravado no HTML, então configuracoes.proprietario
+        // existia mas não aparecia em lugar nenhum.
+        function aplicarProprietarioNoRodape() {
+            const el = document.getElementById('proprietario-rodape');
+            if (el) el.textContent = configuracoes.proprietario || '—';
         }
 
         function carregarConfiguracoesEmTela() {
@@ -2005,9 +1997,9 @@
                 divLista.innerHTML = '';
                 configuracoes.categorias.forEach((cat, index) => {
                     divLista.innerHTML += `
-                        <div class="flex justify-between items-center bg-slate-50 p-1.5 px-3 rounded mb-1 text-sm text-slate-700 border border-slate-200">
+                        <div class="flex justify-between items-center bg-surface-sunken p-1.5 px-3 rounded mb-1 text-sm text-ink border border-line">
                             <span>${cat}</span>
-                            <button onclick="removerCategoria(${index})" class="text-rose-600 hover:text-rose-800 p-1 min-h-[32px] min-w-[32px] flex items-center justify-center">
+                            <button onclick="removerCategoria(${index})" class="text-negative hover:text-rose-800 p-1 min-h-[32px] min-w-[32px] flex items-center justify-center">
                                 <span>&times;</span>
                             </button>
                         </div>
@@ -2035,6 +2027,11 @@
             salvarLocalStorage();
             atualizarControlesCaixa();
             renderizarTabelas();
+            // Faltava reconstruir os gráficos: mudar o ciclo do cartão recalculava
+            // os cards mas deixava os gráficos com a distribuição antiga, ou seja,
+            // dois números diferentes para o mesmo mês na mesma tela.
+            reconstruirGraficos();
+            aplicarProprietarioNoRodape();
             showToast("Configurações aplicadas!", "success");
         }
 
@@ -2122,7 +2119,7 @@
             const pagar = vPagInput ? (parseFloat(vPagInput.value) || 0) : 0;
             const juros = pagar - recebido;
             if (jurosInput) {
-                jurosInput.value = `R$ ${Math.max(0, juros).toLocaleString('pt-PT', { minimumFractionDigits: 2 })}`;
+                jurosInput.value = `R$ ${Math.max(0, juros).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
             }
         }
 
@@ -2311,21 +2308,21 @@
                 if (valorMax !== null && Number(item.valor) > valorMax) return;
                 registrosEncontrados++;
 
-                let badgeColor = "bg-slate-100 text-slate-800";
+                let badgeColor = "bg-surface-sunken text-ink";
                 if(item.tipo === "Receita") badgeColor = "bg-emerald-100 text-emerald-800";
                 if(item.tipo === "Despesa") badgeColor = "bg-rose-100 text-rose-800";
 
                 let termoVisual = item.prazoTipo;
                 if (item.prazoTipo === "A Prazo") {
-                    termoVisual = `<span class="text-blue-600 font-medium">${item.parcelas}x</span>`;
+                    termoVisual = `<span class="text-copper font-medium">${item.parcelas}x</span>`;
                 }
 
                 if (item.isPixCreditoDespesa) {
-                    termoVisual = `<span class="text-indigo-600 font-bold text-xs">${item.cred_parcelas}x (${item.cred_cartao})</span>`;
+                    termoVisual = `<span class="text-teal font-bold text-xs">${item.cred_parcelas}x (${item.cred_cartao})</span>`;
                 }
 
                 corpoLancamentos.innerHTML += `
-                    <tr class="hover:bg-slate-50 transition border-b border-slate-100">
+                    <tr class="hover:bg-surface-sunken transition border-b border-line">
                         <td class="p-4 font-mono text-xs">${formatarDataBr(item.data)}</td>
                         <td class="p-4">
                             <span class="px-2 py-1 rounded text-xs font-semibold ${badgeColor}">${item.tipo}</span>
@@ -2333,12 +2330,12 @@
                         <td class="p-4 font-medium">${item.categoria}</td>
                         <td class="p-4">${item.descricao}</td>
                         <td class="p-4 text-xs">${termoVisual}</td>
-                        <td class="p-4 text-right font-bold ${item.tipo === 'Despesa' ? 'text-rose-600' : 'text-emerald-600'}">
-                            R$ ${item.valor.toLocaleString('pt-PT', { minimumFractionDigits: 2 })}
+                        <td class="p-4 text-right font-bold ${item.tipo === 'Despesa' ? 'text-negative' : 'text-positive'}">
+                            R$ ${item.valor.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
                         </td>
                         <td class="p-4 text-xs">${item.forma}</td>
                         <td class="p-4 text-center">
-                            <button onclick="deletarLancamento(${item.id})" class="text-rose-600 hover:text-rose-900 transition p-2 min-h-[40px] min-w-[40px]">
+                            <button onclick="deletarLancamento(${item.id})" class="text-negative hover:text-negative transition p-2 min-h-[44px] min-w-[40px]">
                                 <span>&times;</span>
                             </button>
                         </td>
@@ -2350,18 +2347,33 @@
         }
 
         function deletarLancamento(id) {
-            lancamentos = lancamentos.filter(item => item.id !== id);
-            salvarLocalStorage();
-            atualizarControlesCaixa();
-            renderizarTabelas();
-            reconstruirGraficos();
-            showToast("Lançamento removido.", "success");
+            // Antes o clique no "x" apagava na hora e gravava, sem confirmar e sem
+            // desfazer — num alvo pequeno, colado na borda de uma tabela que rola
+            // na horizontal. "Limpar tudo" já confirmava; excluir um item, não.
+            const item = lancamentos.find(item => item.id === id);
+            if (!item) return;
+
+            const descricao = item.descricao ? `"${item.descricao}"` : 'este lançamento';
+            const valor = `R$ ${Number(item.valor || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
+
+            openConfirmModal(
+                "Excluir lançamento",
+                `Excluir ${descricao} de ${valor}? Esta ação não pode ser desfeita.`,
+                () => {
+                    lancamentos = lancamentos.filter(item => item.id !== id);
+                    salvarLocalStorage();
+                    atualizarControlesCaixa();
+                    renderizarTabelas();
+                    reconstruirGraficos();
+                    showToast("Lançamento removido.", "success");
+                }
+            );
         }
 
         function confirmarLimparLancamentos() {
             openConfirmModal(
                 "Apagar Todos os Lançamentos", 
-                "Deseja realmente eliminar permanentemente todos os registros?",
+                "Deseja realmente excluir permanentemente todos os registros?",
                 () => {
                     lancamentos = [];
                     salvarLocalStorage();
@@ -2426,12 +2438,12 @@
             const pts = mesSelecionadoGeral.split('-');
             const labelMesAbrev = `${mesesNomesAbrev[pts[1]]}/${pts[0].slice(2)}`;
 
-            const cCaixa = document.getElementById('dash-card-caixa'); if (cCaixa) cCaixa.innerText = `R$ ${saldoAcumuladoFiltro.toLocaleString('pt-PT', { minimumFractionDigits: 2 })}`;
-            const cRec = document.getElementById('dash-card-receitas'); if (cRec) cRec.innerText = `R$ ${totalReceitasMes.toLocaleString('pt-PT', { minimumFractionDigits: 2 })}`;
-            const cDes = document.getElementById('dash-card-despesas'); if (cDes) cDes.innerText = `R$ ${totalDespesasMes.toLocaleString('pt-PT', { minimumFractionDigits: 2 })}`;
-            const cCre = document.getElementById('dash-card-credito'); if (cCre) cCre.innerText = `R$ ${totalCreditoMes.toLocaleString('pt-PT', { minimumFractionDigits: 2 })}`;
-            const cDiv = document.getElementById('dash-card-dividas'); if (cDiv) cDiv.innerText = `R$ ${totalDividasCreditoMes.toLocaleString('pt-PT', { minimumFractionDigits: 2 })}`;
-            const cJur = document.getElementById('dash-card-juros-total'); if (cJur) cJur.innerText = `R$ ${totalJurosMes.toLocaleString('pt-PT', { minimumFractionDigits: 2 })}`;
+            const cCaixa = document.getElementById('dash-card-caixa'); if (cCaixa) cCaixa.innerText = `R$ ${saldoAcumuladoFiltro.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
+            const cRec = document.getElementById('dash-card-receitas'); if (cRec) cRec.innerText = `R$ ${totalReceitasMes.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
+            const cDes = document.getElementById('dash-card-despesas'); if (cDes) cDes.innerText = `R$ ${totalDespesasMes.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
+            const cCre = document.getElementById('dash-card-credito'); if (cCre) cCre.innerText = `R$ ${totalCreditoMes.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
+            const cDiv = document.getElementById('dash-card-dividas'); if (cDiv) cDiv.innerText = `R$ ${totalDividasCreditoMes.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
+            const cJur = document.getElementById('dash-card-juros-total'); if (cJur) cJur.innerText = `R$ ${totalJurosMes.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
 
             const badgeCaixa = document.getElementById('badge-caixa');
             if (badgeCaixa) {
@@ -2600,19 +2612,19 @@
             const tRec = document.getElementById('titulo-fatura-receitas');
             if (tRec) tRec.innerHTML = `<i data-lucide="trending-up" class="w-4 h-4 text-emerald-500"></i> Receitas (${nomeMesLindo})`;
 
-            document.getElementById('fatura-total-despesas').innerText = `R$ ${despesasMes.total.toLocaleString('pt-PT', { minimumFractionDigits: 2 })}`;
-            document.getElementById('fatura-total-receitas').innerText = `R$ ${receitasMes.total.toLocaleString('pt-PT', { minimumFractionDigits: 2 })}`;
+            document.getElementById('fatura-total-despesas').innerText = `R$ ${despesasMes.total.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
+            document.getElementById('fatura-total-receitas').innerText = `R$ ${receitasMes.total.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
 
             const corpoDesp = document.getElementById('fatura-despesas-corpo');
             if (corpoDesp) {
-                corpoDesp.innerHTML = despesasMes.itens.length === 0 ? `<tr><td colspan="4" class="p-4 text-center text-slate-400 italic">Sem saídas.</td></tr>` : '';
+                corpoDesp.innerHTML = despesasMes.itens.length === 0 ? `<tr><td colspan="4" class="p-4 text-center text-muted italic">Sem saídas.</td></tr>` : '';
                 despesasMes.itens.forEach(it => {
                     corpoDesp.innerHTML += `
-                        <tr class="hover:bg-slate-50 border-b border-slate-100 border-dashed">
+                        <tr class="hover:bg-surface-sunken border-b border-line border-dashed">
                             <td class="p-2.5 font-medium">${it.descricao}</td>
-                            <td class="p-2.5 text-slate-500">${it.category}</td>
-                            <td class="p-2.5 text-center"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600">${it.tipo}</span></td>
-                            <td class="p-2.5 text-right font-semibold text-rose-600">R$ ${it.valor.toLocaleString('pt-PT', { minimumFractionDigits: 2 })}</td>
+                            <td class="p-2.5 text-muted">${it.category}</td>
+                            <td class="p-2.5 text-center"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-surface-sunken text-ink-soft">${it.tipo}</span></td>
+                            <td class="p-2.5 text-right font-semibold text-negative">R$ ${it.valor.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</td>
                         </tr>
                     `;
                 });
@@ -2620,14 +2632,14 @@
 
             const corpoRec = document.getElementById('fatura-receitas-corpo');
             if (corpoRec) {
-                corpoRec.innerHTML = receitasMes.itens.length === 0 ? `<tr><td colspan="4" class="p-4 text-center text-slate-400 italic">Sem receitas.</td></tr>` : '';
+                corpoRec.innerHTML = receitasMes.itens.length === 0 ? `<tr><td colspan="4" class="p-4 text-center text-muted italic">Sem receitas.</td></tr>` : '';
                 receitasMes.itens.forEach(it => {
                     corpoRec.innerHTML += `
-                        <tr class="hover:bg-slate-50 border-b border-slate-100 border-dashed">
+                        <tr class="hover:bg-surface-sunken border-b border-line border-dashed">
                             <td class="p-2.5 font-medium">${it.descricao}</td>
-                            <td class="p-2.5 text-slate-500">${it.category}</td>
-                            <td class="p-2.5 text-center"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600">${it.tipo}</span></td>
-                            <td class="p-2.5 text-right font-semibold text-emerald-600">R$ ${it.valor.toLocaleString('pt-PT', { minimumFractionDigits: 2 })}</td>
+                            <td class="p-2.5 text-muted">${it.category}</td>
+                            <td class="p-2.5 text-center"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-surface-sunken text-ink-soft">${it.tipo}</span></td>
+                            <td class="p-2.5 text-right font-semibold text-positive">R$ ${it.valor.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</td>
                         </tr>
                     `;
                 });
@@ -2649,31 +2661,31 @@
 
             const headerBg = document.getElementById('fatura-cartao-header-bg');
             if (headerBg) {
-                headerBg.className = cardType === 'Bradesco' ? "bg-blue-50 border-b border-blue-100 p-4 flex justify-between items-center text-blue-900" : "bg-rose-50 border-b border-rose-100 p-4 flex justify-between items-center text-rose-900";
+                headerBg.className = cardType === 'Bradesco' ? "bg-blue-50 border-b border-blue-100 p-4 flex justify-between items-center text-blue-900" : "bg-negative-soft border-b border-rose-100 p-4 flex justify-between items-center text-negative";
             }
 
             const tCartao = document.getElementById('titulo-fatura-cartao-detalhe');
             if (tCartao) {
-                tCartao.innerHTML = cardType === 'Bradesco' ? `<i data-lucide="receipt" class="w-4 h-4 text-blue-500"></i> Detalhe - Bradesco (${nomeMesLindo})` : `<i data-lucide="receipt" class="w-4 h-4 text-red-500"></i> Detalhe - Santander (${nomeMesLindo})`;
+                tCartao.innerHTML = cardType === 'Bradesco' ? `<i data-lucide="receipt" class="w-4 h-4 text-copper"></i> Detalhe - Bradesco (${nomeMesLindo})` : `<i data-lucide="receipt" class="w-4 h-4 text-red-500"></i> Detalhe - Santander (${nomeMesLindo})`;
             }
 
             const totCartaoText = document.getElementById('fatura-total-cartao-detalhe');
             if (totCartaoText) {
-                totCartaoText.innerText = `R$ ${totalFaturaCartao.toLocaleString('pt-PT', { minimumFractionDigits: 2 })}`;
-                totCartaoText.className = cardType === 'Bradesco' ? "text-xs md:text-sm font-bold bg-white text-blue-700 px-3 py-1 rounded-full border border-blue-100" : "text-xs md:text-sm font-bold bg-white text-rose-700 px-3 py-1 rounded-full border border-rose-100";
+                totCartaoText.innerText = `R$ ${totalFaturaCartao.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
+                totCartaoText.className = cardType === 'Bradesco' ? "text-xs md:text-sm font-bold bg-surface text-blue-700 px-3 py-1 rounded-full border border-blue-100" : "text-xs md:text-sm font-bold bg-surface text-rose-700 px-3 py-1 rounded-full border border-rose-100";
             }
 
             const corpoCartao = document.getElementById('fatura-cartao-corpo');
             if (corpoCartao) {
-                corpoCartao.innerHTML = comprasCartao.length === 0 ? `<tr><td colspan="4" class="p-4 text-center text-slate-400 italic">Sem lançamentos.</td></tr>` : '';
+                corpoCartao.innerHTML = comprasCartao.length === 0 ? `<tr><td colspan="4" class="p-4 text-center text-muted italic">Sem lançamentos.</td></tr>` : '';
                 comprasCartao.forEach(it => {
                     const badgeColor = cardType === 'Bradesco' ? 'bg-blue-100 text-blue-800' : 'bg-rose-100 text-rose-800';
                     corpoCartao.innerHTML += `
-                        <tr class="hover:bg-slate-50 border-b border-slate-100 border-dashed">
+                        <tr class="hover:bg-surface-sunken border-b border-line border-dashed">
                             <td class="p-2.5 font-medium">${it.descricao}</td>
-                            <td class="p-2.5 text-slate-500">${it.category}</td>
+                            <td class="p-2.5 text-muted">${it.category}</td>
                             <td class="p-2.5 text-center"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${badgeColor}">Fatura ${cardType}</span></td>
-                            <td class="p-2.5 text-right font-semibold text-rose-600">R$ ${it.valor.toLocaleString('pt-PT', { minimumFractionDigits: 2 })}</td>
+                            <td class="p-2.5 text-right font-semibold text-negative">R$ ${it.valor.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</td>
                         </tr>
                     `;
                 });
@@ -2692,7 +2704,7 @@
             limite.setDate(limite.getDate() + 7);
             const { projDespesas } = calcularProjecaoMensalTotal();
             const cartoes = [
-                { nome: 'Santander', config: configuracoes.santander, cor: 'rose', texto: 'text-rose-800', borda: 'border-rose-100', fundo: 'bg-rose-50' },
+                { nome: 'Santander', config: configuracoes.santander, cor: 'rose', texto: 'text-rose-800', borda: 'border-rose-100', fundo: 'bg-negative-soft' },
                 { nome: 'Bradesco', config: configuracoes.bradesco, cor: 'blue', texto: 'text-blue-800', borda: 'border-blue-100', fundo: 'bg-blue-50' }
             ];
             const alertas = [];
@@ -2728,9 +2740,9 @@
             itens.innerHTML = alertas.map(alerta => {
                 const prazo = alerta.dias === 0 ? 'VENCE HOJE' : alerta.dias === 1 ? 'VENCE AMANHÃ' : `VENCE EM ${alerta.dias} DIAS`;
                 const data = alerta.dataVencimento.toLocaleDateString('pt-BR');
-                return `<div class="${alerta.fundo} border ${alerta.borda} rounded-lg p-3 flex items-center justify-between gap-3">
+                return `<div class="${alerta.fundo} border ${alerta.borda} rounded-field p-3 flex items-center justify-between gap-3">
                     <div class="min-w-0">
-                        <div class="flex items-center gap-2 ${alerta.texto} font-bold text-xs uppercase tracking-[0.04em]"><span class="w-2 h-2 rounded-full ${alerta.nome === 'Bradesco' ? 'bg-blue-600' : 'bg-rose-500'}"></span>${alerta.nome}</div>
+                        <div class="flex items-center gap-2 ${alerta.texto} font-bold text-xs uppercase tracking-[0.04em]"><span class="w-2 h-2 rounded-full ${alerta.nome === 'Bradesco' ? 'bg-copper' : 'bg-negative-soft0'}"></span>${alerta.nome}</div>
                         <p class="text-[10px] ${alerta.texto} mt-1 uppercase tracking-[0.04em]">${prazo} · ${data}</p>
                     </div>
                     <strong class="${alerta.texto} text-sm whitespace-nowrap">R$ ${alerta.total.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</strong>
