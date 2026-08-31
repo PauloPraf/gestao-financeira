@@ -1293,6 +1293,19 @@
 
         let metas = safeLoad('fin_metas_v1', []);
 
+        // Date.now() colide: duas operações no mesmo milissegundo geram o mesmo
+        // id, e no PIX no crédito o par (timestamp, timestamp+1) sobrepõe o par
+        // seguinte. Como o id é usado para excluir, a colisão apagava dois itens.
+        // randomUUID exige contexto seguro (https ou localhost); daí o fallback.
+        function novoId() {
+            if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+            return 'id-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+        }
+
+        // Dados antigos têm id numérico e os novos são string; comparar sempre
+        // como texto mantém os dois funcionando.
+        function mesmoId(a, b) { return String(a) === String(b); }
+
         function salvarLocalStorage() {
             safeSave('fin_configuracoes_v2', configuracoes);
             safeSave('fin_lancamentos_v2', lancamentos);
@@ -1359,9 +1372,13 @@
         }
 
         // --- PARÂMETROS E CONTROLES ---
-        let anoSelecionadoDashboard = "2026";
-        let mesSelecionadoGeral = "2026-06";
-        let mesSelecionadoCartao = "2026-06";
+        // Mês corrente no fuso local. Antes eram três literais cravados em
+        // "2026-06", então o painel sempre abria em junho de 2026.
+        const _hojeLocal = new Date();
+        const _mesAtual = `${_hojeLocal.getFullYear()}-${String(_hojeLocal.getMonth() + 1).padStart(2, '0')}`;
+        let anoSelecionadoDashboard = String(_hojeLocal.getFullYear());
+        let mesSelecionadoGeral = _mesAtual;
+        let mesSelecionadoCartao = _mesAtual;
         let cartaoSelecionadoFiltro = "Santander"; 
         let mesFiltroDespesas = "Todos";
         let mesFiltroFormas = "Todos";
@@ -1821,7 +1838,7 @@
                         <div class="flex justify-between gap-3 mt-2 text-[10px] text-muted"><span>Faltam ${formatarMoedaMeta(restante)}</span><span>${Array.isArray(meta.aportes) ? meta.aportes.length : 0} aporte(s)</span></div>
                         ${meta.observacao ? `<p class="mt-4 pt-3 border-t border-line text-xs text-muted">${escapeMetaTexto(meta.observacao)}</p>` : ''}
                     </div>
-                    <div class="p-4 bg-surface-sunken flex flex-col sm:flex-row gap-2"><div class="flex flex-1 gap-2"><input type="number" id="aporte-${meta.id}" min="0.01" step="0.01" placeholder="Valor do aporte" class="w-full min-h-[44px] bg-surface border border-line rounded-field px-3 text-xs"><button onclick="adicionarAporteMeta(${meta.id})" class="bg-positive hover:bg-positive/90 text-white rounded-field px-3 text-xs font-semibold min-h-[44px] whitespace-nowrap">Adicionar aporte</button></div><button onclick="abrirExtratoAportesMeta(${meta.id})" class="border border-[#cbb9a5] bg-[#fffaf3] hover:bg-[#f4eadf] text-[#8f5d3d] rounded-field px-3 text-xs font-semibold min-h-[44px] whitespace-nowrap"><i data-lucide="receipt-text" class="w-3.5 h-3.5 inline-block mr-1 align-[-2px]"></i>Extrato de aportes</button><button onclick="editarMeta(${meta.id})" class="border border-line bg-surface hover:bg-surface-sunken text-ink-soft rounded-field px-3 text-xs font-semibold min-h-[44px]">Editar</button><button onclick="excluirMeta(${meta.id})" class="border border-negative/30 bg-surface hover:bg-negative-soft text-negative rounded-field px-3 text-xs font-semibold min-h-[44px]">Excluir</button></div>
+                    <div class="p-4 bg-surface-sunken flex flex-col sm:flex-row gap-2"><div class="flex flex-1 gap-2"><input type="number" id="aporte-${meta.id}" min="0.01" step="0.01" placeholder="Valor do aporte" class="w-full min-h-[44px] bg-surface border border-line rounded-field px-3 text-xs"><button onclick="adicionarAporteMeta(&quot;${meta.id}&quot;)" class="bg-positive hover:bg-positive/90 text-white rounded-field px-3 text-xs font-semibold min-h-[44px] whitespace-nowrap">Adicionar aporte</button></div><button onclick="abrirExtratoAportesMeta(&quot;${meta.id}&quot;)" class="border border-[#cbb9a5] bg-[#fffaf3] hover:bg-[#f4eadf] text-[#8f5d3d] rounded-field px-3 text-xs font-semibold min-h-[44px] whitespace-nowrap"><i data-lucide="receipt-text" class="w-3.5 h-3.5 inline-block mr-1 align-[-2px]"></i>Extrato de aportes</button><button onclick="editarMeta(&quot;${meta.id}&quot;)" class="border border-line bg-surface hover:bg-surface-sunken text-ink-soft rounded-field px-3 text-xs font-semibold min-h-[44px]">Editar</button><button onclick="excluirMeta(&quot;${meta.id}&quot;)" class="border border-negative/30 bg-surface hover:bg-negative-soft text-negative rounded-field px-3 text-xs font-semibold min-h-[44px]">Excluir</button></div>
                 </article>`;
             }).join('');
             if (typeof lucide !== 'undefined') lucide.createIcons();
@@ -1834,7 +1851,7 @@
             const prazo = document.getElementById('meta-prazo')?.value || '';
             const observacao = document.getElementById('meta-observacao')?.value.trim() || '';
             if (!nome || !alvo || alvo <= 0) { showToast('Informe o nome e um valor-alvo válido.', 'error'); return; }
-            metas.push({ id: Date.now(), nome, alvo, prazo, observacao, aportes: guardado > 0 ? [{ id: Date.now() + 1, data: new Date().toISOString().substring(0, 10), valor: guardado }] : [] });
+            metas.push({ id: novoId(), nome, alvo, prazo, observacao, aportes: guardado > 0 ? [{ id: novoId(), data: new Date().toISOString().substring(0, 10), valor: guardado }] : [] });
             salvarLocalStorage();
             ['meta-nome', 'meta-alvo', 'meta-guardado', 'meta-prazo', 'meta-observacao'].forEach(id => { const el = document.getElementById(id); if (el) el.value = id === 'meta-guardado' ? '0' : ''; });
             renderizarMetas();
@@ -1844,10 +1861,10 @@
         function adicionarAporteMeta(id) {
             const input = document.getElementById(`aporte-${id}`);
             const valor = parseFloat(input?.value);
-            const meta = metas.find(item => item.id === id);
+            const meta = metas.find(item => mesmoId(item.id, id));
             if (!meta || !valor || valor <= 0) { showToast('Informe um valor de aporte válido.', 'error'); return; }
-            if (!Array.isArray(meta.aportes)) meta.aportes = meta.guardado > 0 ? [{ id: Date.now() - 1, data: new Date().toISOString().substring(0, 10), valor: Number(meta.guardado) }] : [];
-            meta.aportes.push({ id: Date.now(), data: new Date().toISOString().substring(0, 10), valor });
+            if (!Array.isArray(meta.aportes)) meta.aportes = meta.guardado > 0 ? [{ id: novoId(), data: new Date().toISOString().substring(0, 10), valor: Number(meta.guardado) }] : [];
+            meta.aportes.push({ id: novoId(), data: new Date().toISOString().substring(0, 10), valor });
             meta.guardado = obterValorGuardadoMeta(meta);
             salvarLocalStorage();
             renderizarMetas();
@@ -1865,7 +1882,7 @@
         }
 
         function abrirExtratoAportesMeta(id) {
-            const meta = metas.find(item => item.id === id);
+            const meta = metas.find(item => mesmoId(item.id, id));
             if (!meta) return;
             const aportes = Array.isArray(meta.aportes) ? [...meta.aportes].sort((a, b) => String(b.data || '').localeCompare(String(a.data || ''))) : [];
             const total = aportes.reduce((soma, aporte) => soma + (Number(aporte.valor) || 0), 0);
@@ -1901,7 +1918,7 @@
         }
 
         function salvarEdicaoMeta(id) {
-            const meta = metas.find(item => item.id === id);
+            const meta = metas.find(item => mesmoId(item.id, id));
             if (!meta) return;
             const nome = document.getElementById('edit-meta-nome').value.trim();
             const alvo = parseFloat(document.getElementById('edit-meta-alvo').value);
@@ -1917,7 +1934,7 @@
         }
 
         function editarMeta(id) {
-            const meta = metas.find(item => item.id === id);
+            const meta = metas.find(item => mesmoId(item.id, id));
             if (!meta) return;
             // Eram dois prompt() nativos em sequência, um por campo, com a aparência
             // do sistema operacional — e prazo e observação nem dava para editar.
@@ -1941,7 +1958,7 @@
                         </div>
                         <footer class="flex justify-end gap-2 border-t border-line px-5 py-4">
                             <button type="button" onclick="fecharEdicaoMeta()" class="min-h-[44px] rounded-field bg-surface-sunken px-4 text-xs font-semibold text-ink-soft hover:bg-line">Cancelar</button>
-                            <button type="button" onclick="salvarEdicaoMeta(${meta.id})" class="min-h-[44px] rounded-field bg-copper px-4 text-xs font-semibold text-white hover:bg-copper-mark">Salvar alterações</button>
+                            <button type="button" onclick="salvarEdicaoMeta(&quot;${meta.id}&quot;)" class="min-h-[44px] rounded-field bg-copper px-4 text-xs font-semibold text-white hover:bg-copper-mark">Salvar alterações</button>
                         </footer>
                     </section>
                 </div>`);
@@ -1949,7 +1966,7 @@
         }
 
         function excluirMeta(id) {
-            const meta = metas.find(item => item.id === id);
+            const meta = metas.find(item => mesmoId(item.id, id));
             if (!meta) return;
             // Era confirm() nativo: caixa do sistema operacional no meio de uma
             // interface com linguagem própria, e alguns navegadores móveis a
@@ -1958,7 +1975,7 @@
                 'Excluir meta',
                 `Excluir a meta "${meta.nome}"? O histórico de aportes será perdido.`,
                 () => {
-                    metas = metas.filter(item => item.id !== id);
+                    metas = metas.filter(item => !mesmoId(item.id, id));
                     salvarLocalStorage(); renderizarMetas(); showToast('Meta excluída.', 'success');
                 }
             );
@@ -2175,10 +2192,8 @@
                     return;
                 }
 
-                const timestamp = Date.now();
-
                 let receitaItem = {
-                    id: timestamp,
+                    id: novoId(),
                     data,
                     tipo: "Receita",
                     categoria: "Outros",
@@ -2191,7 +2206,7 @@
                 };
 
                 let despesaItem = {
-                    id: timestamp + 1,
+                    id: novoId(),
                     data,
                     tipo: "Despesa",
                     categoria,
@@ -2222,7 +2237,7 @@
                 }
 
                 let novoItem = {
-                    id: Date.now(),
+                    id: novoId(),
                     data, tipo, categoria, descricao, forma, obs, prazoTipo,
                     parcelas: prazoTipo === 'A Prazo' ? parcelas : 1,
                     valor
@@ -2335,7 +2350,7 @@
                         </td>
                         <td class="p-4 text-xs">${item.forma}</td>
                         <td class="p-4 text-center">
-                            <button onclick="deletarLancamento(${item.id})" class="text-negative hover:text-negative transition p-2 min-h-[44px] min-w-[40px]">
+                            <button onclick="deletarLancamento(&quot;${item.id}&quot;)" class="text-negative hover:text-negative transition p-2 min-h-[44px] min-w-[40px]">
                                 <span>&times;</span>
                             </button>
                         </td>
@@ -2350,7 +2365,7 @@
             // Antes o clique no "x" apagava na hora e gravava, sem confirmar e sem
             // desfazer — num alvo pequeno, colado na borda de uma tabela que rola
             // na horizontal. "Limpar tudo" já confirmava; excluir um item, não.
-            const item = lancamentos.find(item => item.id === id);
+            const item = lancamentos.find(item => mesmoId(item.id, id));
             if (!item) return;
 
             const descricao = item.descricao ? `"${item.descricao}"` : 'este lançamento';
@@ -2360,7 +2375,7 @@
                 "Excluir lançamento",
                 `Excluir ${descricao} de ${valor}? Esta ação não pode ser desfeita.`,
                 () => {
-                    lancamentos = lancamentos.filter(item => item.id !== id);
+                    lancamentos = lancamentos.filter(item => !mesmoId(item.id, id));
                     salvarLocalStorage();
                     atualizarControlesCaixa();
                     renderizarTabelas();
