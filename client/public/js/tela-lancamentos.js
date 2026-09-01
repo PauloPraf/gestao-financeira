@@ -289,10 +289,10 @@ export function renderizarTabelas() {
                 <td class="p-4 text-xs">${escapeMetaTexto(item.forma)}</td>
                 <td class="p-4">
                     <div class="flex items-center justify-center gap-1">
-                        <button onclick="editarLancamento(&quot;${item.id}&quot;)" aria-label="Editar lançamento" class="flex h-11 w-11 items-center justify-center rounded-field text-muted hover:bg-surface-sunken hover:text-ink">
+                        <button data-acao="editarLancamento" data-arg="${item.id}" aria-label="Editar lançamento" class="flex h-11 w-11 items-center justify-center rounded-field text-muted hover:bg-surface-sunken hover:text-ink">
                             <i data-lucide="pencil" class="h-4 w-4"></i>
                         </button>
-                        <button onclick="deletarLancamento(&quot;${item.id}&quot;)" aria-label="Excluir lançamento" class="flex h-11 w-11 items-center justify-center rounded-field text-muted hover:bg-negative-soft hover:text-negative">
+                        <button data-acao="deletarLancamento" data-arg="${item.id}" aria-label="Excluir lançamento" class="flex h-11 w-11 items-center justify-center rounded-field text-muted hover:bg-negative-soft hover:text-negative">
                             <i data-lucide="trash-2" class="h-4 w-4"></i>
                         </button>
                     </div>
@@ -363,7 +363,7 @@ export function editarLancamento(id) {
         .map(f => `<option value="${escapeMetaTexto(f.valor)}"${f.valor === item.forma ? ' selected' : ''}>${escapeMetaTexto(f.rotulo)}</option>`).join('');
 
     document.body.insertAdjacentHTML('beforeend', `
-        <div id="modal-editar-lancamento" class="fixed inset-0 z-[100] flex items-center justify-center bg-ink/55 p-4 backdrop-blur-sm" onclick="if(event.target===this) fecharEdicaoLancamento()">
+        <div id="modal-editar-lancamento" class="fixed inset-0 z-[100] flex items-center justify-center bg-ink/55 p-4 backdrop-blur-sm" data-acao="fecharEdicaoLancamento" data-fundo="1">
             <section class="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-section bg-surface shadow-raised" role="dialog" aria-modal="true" aria-labelledby="titulo-editar-lancamento">
                 <header class="border-b border-line bg-ink px-5 py-4 text-white">
                     <p class="text-[10px] font-bold uppercase tracking-[.18em] text-copper-mark">Registros financeiros</p>
@@ -385,8 +385,8 @@ export function editarLancamento(id) {
                     <div><label for="edit-lan-obs" class="${rotulo}">Observações</label><input type="text" id="edit-lan-obs" class="${campo}" value="${escapeMetaTexto(item.obs || '')}"></div>
                 </div>
                 <footer class="flex justify-end gap-2 border-t border-line px-5 py-4">
-                    <button type="button" onclick="fecharEdicaoLancamento()" class="min-h-[44px] rounded-field bg-surface-sunken px-4 text-xs font-semibold text-ink-soft hover:bg-line">Cancelar</button>
-                    <button type="button" onclick="salvarEdicaoLancamento(&quot;${item.id}&quot;)" class="min-h-[44px] rounded-field bg-copper px-4 text-xs font-semibold text-white hover:bg-copper-mark">Salvar alterações</button>
+                    <button type="button" data-acao="fecharEdicaoLancamento" class="min-h-[44px] rounded-field bg-surface-sunken px-4 text-xs font-semibold text-ink-soft hover:bg-line">Cancelar</button>
+                    <button type="button" data-acao="salvarEdicaoLancamento" data-arg="${item.id}" class="min-h-[44px] rounded-field bg-copper px-4 text-xs font-semibold text-white hover:bg-copper-mark">Salvar alterações</button>
                 </footer>
             </section>
         </div>`);

@@ -38,7 +38,7 @@ export function renderizarMetas() {
                 <div class="flex justify-between gap-3 mt-2 text-[10px] text-muted"><span>Faltam ${formatarMoedaMeta(restante)}</span><span>${Array.isArray(meta.aportes) ? meta.aportes.length : 0} aporte(s)</span></div>
                 ${meta.observacao ? `<p class="mt-4 pt-3 border-t border-line text-xs text-muted">${escapeMetaTexto(meta.observacao)}</p>` : ''}
             </div>
-            <div class="p-4 bg-surface-sunken flex flex-col sm:flex-row gap-2"><div class="flex flex-1 gap-2"><input type="number" id="aporte-${meta.id}" min="0.01" step="0.01" placeholder="Valor do aporte" class="w-full min-h-[44px] bg-surface border border-line rounded-field px-3 text-xs"><button onclick="adicionarAporteMeta(&quot;${meta.id}&quot;)" class="bg-positive hover:bg-positive/90 text-white rounded-field px-3 text-xs font-semibold min-h-[44px] whitespace-nowrap">Adicionar aporte</button></div><button onclick="abrirExtratoAportesMeta(&quot;${meta.id}&quot;)" class="border border-[#cbb9a5] bg-[#fffaf3] hover:bg-[#f4eadf] text-[#8f5d3d] rounded-field px-3 text-xs font-semibold min-h-[44px] whitespace-nowrap"><i data-lucide="receipt-text" class="w-3.5 h-3.5 inline-block mr-1 align-[-2px]"></i>Extrato de aportes</button><button onclick="editarMeta(&quot;${meta.id}&quot;)" class="border border-line bg-surface hover:bg-surface-sunken text-ink-soft rounded-field px-3 text-xs font-semibold min-h-[44px]">Editar</button><button onclick="excluirMeta(&quot;${meta.id}&quot;)" class="border border-negative/30 bg-surface hover:bg-negative-soft text-negative rounded-field px-3 text-xs font-semibold min-h-[44px]">Excluir</button></div>
+            <div class="p-4 bg-surface-sunken flex flex-col sm:flex-row gap-2"><div class="flex flex-1 gap-2"><input type="number" id="aporte-${meta.id}" min="0.01" step="0.01" placeholder="Valor do aporte" class="w-full min-h-[44px] bg-surface border border-line rounded-field px-3 text-xs"><button data-acao="adicionarAporteMeta" data-arg="${meta.id}" class="bg-positive hover:bg-positive/90 text-white rounded-field px-3 text-xs font-semibold min-h-[44px] whitespace-nowrap">Adicionar aporte</button></div><button data-acao="abrirExtratoAportesMeta" data-arg="${meta.id}" class="border border-[#cbb9a5] bg-[#fffaf3] hover:bg-[#f4eadf] text-[#8f5d3d] rounded-field px-3 text-xs font-semibold min-h-[44px] whitespace-nowrap"><i data-lucide="receipt-text" class="w-3.5 h-3.5 inline-block mr-1 align-[-2px]"></i>Extrato de aportes</button><button data-acao="editarMeta" data-arg="${meta.id}" class="border border-line bg-surface hover:bg-surface-sunken text-ink-soft rounded-field px-3 text-xs font-semibold min-h-[44px]">Editar</button><button data-acao="excluirMeta" data-arg="${meta.id}" class="border border-negative/30 bg-surface hover:bg-negative-soft text-negative rounded-field px-3 text-xs font-semibold min-h-[44px]">Excluir</button></div>
         </article>`;
     }).join('');
     if (typeof lucide !== 'undefined') lucide.createIcons();
@@ -89,11 +89,11 @@ export function abrirExtratoAportesMeta(id) {
         <tr><td colspan="3" class="px-4 py-10 text-center text-sm text-muted">Nenhum aporte registrado nesta meta.</td></tr>`;
     fecharExtratoAportesMeta();
     document.body.insertAdjacentHTML('beforeend', `
-        <div id="modal-extrato-aportes" class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#18343b]/55 backdrop-blur-sm" onclick="if(event.target===this) fecharExtratoAportesMeta()">
+        <div id="modal-extrato-aportes" class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#18343b]/55 backdrop-blur-sm" data-acao="fecharExtratoAportesMeta" data-fundo="1">
             <section class="w-full max-w-lg overflow-hidden rounded-2xl bg-[#fbfaf7] border border-[#e6e0d6] shadow-2xl" role="dialog" aria-modal="true" aria-labelledby="titulo-extrato-aportes">
                 <header class="flex items-start justify-between gap-4 border-b border-[#e6e0d6] bg-[#18343b] px-5 py-4 text-white">
                     <div><p class="text-[10px] font-bold uppercase tracking-[.18em] text-[#e8b18c]">Histórico financeiro</p><h2 id="titulo-extrato-aportes" class="mt-1 text-lg font-bold">Extrato de aportes · ${escapeMetaTexto(meta.nome)}</h2></div>
-                    <button type="button" onclick="fecharExtratoAportesMeta()" class="min-h-[44px] min-w-[44px] rounded-full text-white/80 hover:bg-white/10 hover:text-white" aria-label="Fechar extrato">&times;</button>
+                    <button type="button" data-acao="fecharExtratoAportesMeta" class="min-h-[44px] min-w-[44px] rounded-full text-white/80 hover:bg-white/10 hover:text-white" aria-label="Fechar extrato">&times;</button>
                 </header>
                 <div class="grid grid-cols-2 gap-3 border-b border-[#e6e0d6] bg-[#f4f1eb] px-5 py-4">
                     <div><span class="block text-[10px] font-bold uppercase tracking-wider text-muted">Aportes</span><strong class="mt-1 block text-lg text-[#26363a]">${aportes.length}</strong></div>
@@ -102,7 +102,7 @@ export function abrirExtratoAportesMeta(id) {
                 <div class="max-h-[55vh] overflow-y-auto">
                     <table class="w-full text-left"><thead class="bg-[#eeebe4] text-[10px] uppercase tracking-wider text-muted"><tr><th scope="col" class="px-4 py-3 font-bold">Nº</th><th scope="col" class="px-4 py-3 font-bold">Data</th><th scope="col" class="px-4 py-3 text-right font-bold">Valor</th></tr></thead><tbody>${linhas}</tbody></table>
                 </div>
-                <footer class="flex justify-end border-t border-[#e6e0d6] px-5 py-4"><button type="button" onclick="fecharExtratoAportesMeta()" class="min-h-[44px] rounded-field bg-[#b56a45] px-4 text-xs font-bold text-white hover:bg-[#9d5737]">Fechar</button></footer>
+                <footer class="flex justify-end border-t border-[#e6e0d6] px-5 py-4"><button type="button" data-acao="fecharExtratoAportesMeta" class="min-h-[44px] rounded-field bg-[#b56a45] px-4 text-xs font-bold text-white hover:bg-[#9d5737]">Fechar</button></footer>
             </section>
         </div>`);
 }
@@ -136,7 +136,7 @@ export function editarMeta(id) {
     const campo = 'w-full min-h-[44px] rounded-field bg-surface px-3 shadow-border focus:shadow-border-hover';
     const rotulo = 'block text-[10px] font-bold uppercase tracking-wider text-muted mb-1';
     document.body.insertAdjacentHTML('beforeend', `
-        <div id="modal-editar-meta" class="fixed inset-0 z-[100] flex items-center justify-center bg-ink/55 p-4 backdrop-blur-sm" onclick="if(event.target===this) fecharEdicaoMeta()">
+        <div id="modal-editar-meta" class="fixed inset-0 z-[100] flex items-center justify-center bg-ink/55 p-4 backdrop-blur-sm" data-acao="fecharEdicaoMeta" data-fundo="1">
             <section class="w-full max-w-md overflow-hidden rounded-section bg-surface shadow-raised" role="dialog" aria-modal="true" aria-labelledby="titulo-editar-meta">
                 <header class="border-b border-line bg-ink px-5 py-4 text-white">
                     <p class="text-[10px] font-bold uppercase tracking-[.18em] text-copper-mark">Metas financeiras</p>
@@ -151,8 +151,8 @@ export function editarMeta(id) {
                     <div><label for="edit-meta-observacao" class="${rotulo}">Observação</label><input type="text" id="edit-meta-observacao" class="${campo}" value="${escapeMetaTexto(meta.observacao || '')}"></div>
                 </div>
                 <footer class="flex justify-end gap-2 border-t border-line px-5 py-4">
-                    <button type="button" onclick="fecharEdicaoMeta()" class="min-h-[44px] rounded-field bg-surface-sunken px-4 text-xs font-semibold text-ink-soft hover:bg-line">Cancelar</button>
-                    <button type="button" onclick="salvarEdicaoMeta(&quot;${meta.id}&quot;)" class="min-h-[44px] rounded-field bg-copper px-4 text-xs font-semibold text-white hover:bg-copper-mark">Salvar alterações</button>
+                    <button type="button" data-acao="fecharEdicaoMeta" class="min-h-[44px] rounded-field bg-surface-sunken px-4 text-xs font-semibold text-ink-soft hover:bg-line">Cancelar</button>
+                    <button type="button" data-acao="salvarEdicaoMeta" data-arg="${meta.id}" class="min-h-[44px] rounded-field bg-copper px-4 text-xs font-semibold text-white hover:bg-copper-mark">Salvar alterações</button>
                 </footer>
             </section>
         </div>`);

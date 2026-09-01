@@ -138,7 +138,7 @@ client/public/
     tela-config.js         ← saldo inicial, cartões, categorias
     arquivos.js            ← backup JSON, planilha CSV, extrato PDF
     importacao.js          ← fluxo de importação do extrato
-    acoes.js               ← ponte para os onclick do HTML
+    eventos.js             ← delegação: traduz data-acao para as funções
 
 testes/                    ← testes das regras e do importador
 ferramentas/               ← utilitários (gerador de PDF a partir de Markdown)
@@ -187,10 +187,19 @@ Duas coisas que valem saber antes de mexer:
   leitura: outro arquivo lê o valor atualizado, mas não consegue atribuir. Para
   escrever existe um setter (`definirMesSelecionadoGeral`, `definirLancamentos`…),
   o que também deixa rastreável quem muda o quê.
-- **`acoes.js` é a única superfície global.** O HTML usa `onclick="..."`, que só
-  enxerga o escopo global, e módulo tem escopo próprio. Esse arquivo expõe os
-  handlers em um lugar só. Se um dia os `onclick` virarem listeners registrados no
-  código, ele desaparece inteiro.
+- **Não existe variável global.** O markup declara a intenção e o `eventos.js`
+  traduz, por delegação:
+
+  ```html
+  <button data-acao="salvarLancamento">
+  <button data-acao="removerCartao" data-arg="2">
+  <select data-acao-change="alterarAnoDashboard">
+  <div    data-acao="fecharEdicaoMeta" data-fundo="1">  <!-- só ao clicar no fundo -->
+  ```
+
+  Três listeners no documento cobrem a aplicação inteira, inclusive o HTML que o
+  próprio JavaScript gera depois. Para ligar um botão novo bastam o atributo e uma
+  linha no registro de ações.
 
 ---
 
@@ -308,10 +317,8 @@ node ferramentas/md-para-pdf.mjs MUDANCAS.md docs/MUDANCAS.pdf "O que mudou no s
 
 Os itens do plano original foram concluídos. O que faria sentido a seguir:
 
-1. **Trocar os `onclick` por listeners registrados no código** — é o que permitiria
-   apagar `acoes.js` e deixar o sistema sem nenhuma variável global.
-2. **Comparativo ano a ano** — hoje os gráficos mostram um ano por vez.
-3. **Múltiplas contas** — existe um saldo só; conta corrente, poupança e carteira
+1. **Comparativo ano a ano** — hoje os gráficos mostram um ano por vez.
+2. **Múltiplas contas** — existe um saldo só; conta corrente, poupança e carteira
    digital viram um número.
 
 ---
