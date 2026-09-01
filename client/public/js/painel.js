@@ -185,11 +185,18 @@ export function alterarAnoDashboard(ano) {
 }
 
 export function atualizarDropdownFatura() {
-    if (!listaProjecaoMesesGlobal.some(m => m.anoMes === mesSelecionadoGeral)) {
-        if (listaProjecaoMesesGlobal.length > 0) mesSelecionadoGeral = listaProjecaoMesesGlobal[0].anoMes;
-    }
-    if (!listaProjecaoMesesGlobal.some(m => m.anoMes === mesSelecionadoCartao)) {
-        if (listaProjecaoMesesGlobal.length > 0) mesSelecionadoCartao = listaProjecaoMesesGlobal[0].anoMes;
+    // Se o mês selecionado não está no ano projetado, cai para o primeiro da
+    // lista. Estas atribuições precisam passar pelos setters: `import` é
+    // somente-leitura em módulo ES, e atribuir direto lança
+    // "Assignment to constant variable" — justamente aqui, no caminho que existe
+    // para se recuperar de um estado inconsistente.
+    if (listaProjecaoMesesGlobal.length > 0) {
+        if (!listaProjecaoMesesGlobal.some(m => m.anoMes === mesSelecionadoGeral)) {
+            definirMesSelecionadoGeral(listaProjecaoMesesGlobal[0].anoMes);
+        }
+        if (!listaProjecaoMesesGlobal.some(m => m.anoMes === mesSelecionadoCartao)) {
+            definirMesSelecionadoCartao(listaProjecaoMesesGlobal[0].anoMes);
+        }
     }
     renderizarFaturaMensal(mesSelecionadoGeral);
     renderizarFaturaCartao(mesSelecionadoCartao, cartaoSelecionadoFiltro);

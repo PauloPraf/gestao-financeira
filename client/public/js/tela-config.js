@@ -255,7 +255,8 @@ export function salvarConfiguracoes() {
                 item.cred_instituicao = `Banco ${c.nome}`;
             }
         });
-        if (cartaoSelecionadoFiltro === nomeAntigo) cartaoSelecionadoFiltro = c.nome;
+        // Pelo setter: atribuir direto a um import lança em módulo ES.
+        if (cartaoSelecionadoFiltro === nomeAntigo) definirCartaoSelecionadoFiltro(c.nome);
     });
     configuracoes.cartoes = depois;
 
