@@ -1893,18 +1893,28 @@
                     </header>
                     <div class="resumo-container">
                         <div class="resumo-card">
-                            <div class="label" style="color: #047857;">Receitas</div>
-                            <div class="val" style="color: #047857;">R$ ${totalReceitas.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</div>
+                            <div class="label" style="color: #34765d;">Receitas lançadas</div>
+                            <div class="val" style="color: #34765d;">R$ ${totalReceitas.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</div>
                         </div>
                         <div class="resumo-card">
-                            <div class="label" style="color: #be123c;">Despesas</div>
-                            <div class="val" style="color: #be123c;">R$ ${totalDespesas.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</div>
+                            <div class="label" style="color: #a13030;">Despesas lançadas</div>
+                            <div class="val" style="color: #a13030;">R$ ${totalDespesas.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</div>
                         </div>
-                        <div class="resumo-card" style="background-color: #0f172a; border-color: #0f172a;">
-                            <div class="label" style="color: #94a3b8;">Saldo</div>
-                            <div class="val" style="color: ${saldoPeriodo >= 0 ? '#10b981' : '#f43f5e'};">R$ ${saldoPeriodo.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</div>
+                        <div class="resumo-card" style="background-color: #12343b; border-color: #12343b;">
+                            <div class="label" style="color: #b56a45;">Resultado lançado</div>
+                            <div class="val" style="color: ${saldoPeriodo >= 0 ? '#7cc6a5' : '#e88b8b'};">R$ ${saldoPeriodo.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</div>
                         </div>
                     </div>
+                    <!-- O extrato lista compras pela DATA e pelo VALOR TOTAL, enquanto o
+                         painel distribui por parcela e ciclo de fatura. Sem esta nota, uma
+                         compra de R$ 3.600 em 12x aparecia como R$ 3.600 aqui e R$ 300 lá,
+                         e os dois números pareciam contraditórios. -->
+                    <p style="margin: 0 0 16px; padding: 8px 10px; border-left: 3px solid #b56a45; background: #f7f3ec; font-size: 9.5px; line-height: 1.5; color: #4a5a5e;">
+                        <strong>Como ler:</strong> este extrato lista cada lançamento pela data em que foi feito e pelo valor total.
+                        Compras parceladas aparecem com o valor cheio na data da compra. O painel do sistema mostra o valor
+                        distribuído por parcela e por ciclo de fatura — por isso os dois totais podem não coincidir.
+                        Saldo em caixa em ${formatarDataBr(dataFim)}: <strong>R$ ${calcularSaldoEmCaixa(String(dataFim).substring(0, 7)).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</strong>.
+                    </p>
                     <p class="section-label">Movimentações registradas · ${itensFiltrados.length} lançamento(s)</p>
                     <table>
                         <thead>
