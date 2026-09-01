@@ -1,0 +1,20 @@
+{
+  "name": "Gestão Financeira & Crédito",
+  "short_name": "Gestão Financeira",
+  "description": "Livro-caixa pessoal com controle de cartões, parcelas, PIX no crédito e metas.",
+  "start_url": "/sistema-original.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#12343b",
+  "theme_color": "#12343b",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "/monograma-ea.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
