@@ -224,11 +224,11 @@
 
     <!-- TELA DE LOGIN -->
     <div id="login-screen" class="fixed inset-0 z-[99999] flex items-center justify-center bg-ink bg-[linear-gradient(150deg,rgba(181,106,69,.16),transparent_46%),radial-gradient(circle_at_82%_18%,rgba(75,130,132,.20),transparent_40%)] p-4">
-        <div class="w-full max-w-[26rem] space-y-7 rounded-section bg-surface/[.04] p-7 text-center shadow-border-dark backdrop-blur-xl sm:p-9">
+        <div class="w-full max-w-[26rem] space-y-7 rounded-section bg-white/[.04] p-7 text-center shadow-border-dark backdrop-blur-xl sm:p-9">
 
             <!-- FORMULÁRIO DE LOGIN NORMAL -->
             <div id="login-form-container" class="space-y-7">
-                <div class="mx-auto inline-flex h-20 w-20 items-center justify-center rounded-[18px] bg-surface/[.06] p-2 shadow-border-dark">
+                <div class="mx-auto inline-flex h-20 w-20 items-center justify-center rounded-[18px] bg-white/[.06] p-2 shadow-border-dark">
                     <img src="/monograma-ea.svg" alt="" class="h-full w-full rounded-field object-contain outline outline-1 -outline-offset-1 outline-white/10" />
                 </div>
 
@@ -242,7 +242,7 @@
                     <div class="relative">
                         <label for="login-password" class="sr-only">Senha de acesso</label>
                         <input type="password" id="login-password" inputmode="numeric" autocomplete="current-password" placeholder="Senha" class="min-h-[52px] w-full rounded-field bg-black/25 px-4 py-3 text-center tracking-[.35em] text-white shadow-border-dark placeholder:tracking-normal placeholder:text-white/35 focus:shadow-border-dark-hover">
-                        <button type="button" onclick="toggleLoginPasswordVisibility()" aria-label="Mostrar ou ocultar a senha" class="absolute right-1.5 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-field text-white/45 hover:bg-surface/[.07] hover:text-white/80">
+                        <button type="button" onclick="toggleLoginPasswordVisibility()" aria-label="Mostrar ou ocultar a senha" class="absolute right-1.5 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-field text-white/45 hover:bg-white/[.07] hover:text-white/80">
                             <i data-lucide="eye" id="login-eye-icon" class="h-[18px] w-[18px]"></i>
                         </button>
                     </div>
@@ -276,7 +276,7 @@
                     </div>
 
                     <div class="flex gap-3 pt-1">
-                        <button onclick="toggleRecoveryForm(false)" class="min-h-[48px] flex-1 cursor-pointer rounded-field bg-surface/[.07] text-xs font-semibold text-white/75 hover:bg-surface/[.12] hover:text-white">
+                        <button onclick="toggleRecoveryForm(false)" class="min-h-[48px] flex-1 cursor-pointer rounded-field bg-white/[.07] text-xs font-semibold text-white/75 hover:bg-white/[.12] hover:text-white">
                             Voltar
                         </button>
                         <button onclick="verificarRecuperacao()" class="min-h-[48px] flex-1 cursor-pointer rounded-field bg-copper text-xs font-semibold text-white hover:bg-copper-mark">
@@ -384,7 +384,7 @@
             <div class="mx-auto flex w-full max-w-[1320px] flex-wrap items-center gap-x-4 gap-y-3 px-4 py-2.5 sm:px-6">
 
                 <div class="flex min-w-max items-center gap-2.5">
-                    <div class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-card bg-surface/[.06] p-1 shadow-border-dark">
+                    <div class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-card bg-white/[.06] p-1 shadow-border-dark">
                         <img src="/monograma-ea.svg" alt="" class="h-full w-full rounded-field object-contain outline outline-1 -outline-offset-1 outline-white/10" />
                     </div>
                     <div class="leading-none">
@@ -393,17 +393,17 @@
                     </div>
                 </div>
 
-                <nav aria-label="Seções do sistema" class="no-scrollbar order-3 flex w-full shrink-0 gap-1 overflow-x-auto rounded-card bg-surface/[.05] p-1 text-sm shadow-border-dark sm:order-none sm:w-auto sm:flex-1 sm:justify-center" style="-webkit-overflow-scrolling: touch;">
-                    <button onclick="switchTab('config')" id="tab-config" class="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-field px-3.5 py-2 pr-3 text-white/70 hover:bg-surface/[.07] hover:text-white">
+                <nav aria-label="Seções do sistema" class="no-scrollbar order-3 flex w-full shrink-0 gap-1 overflow-x-auto rounded-card bg-white/[.05] p-1 text-sm shadow-border-dark sm:order-none sm:w-auto sm:flex-1 sm:justify-center" style="-webkit-overflow-scrolling: touch;">
+                    <button onclick="switchTab('config')" id="tab-config" class="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-field px-3.5 py-2 pr-3 text-white/70 hover:bg-white/[.07] hover:text-white">
                         <i data-lucide="sliders" class="h-4 w-4"></i> Configurações
                     </button>
-                    <button onclick="switchTab('lancamentos')" id="tab-lancamentos" class="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-field px-3.5 py-2 pr-3 text-white/70 hover:bg-surface/[.07] hover:text-white">
+                    <button onclick="switchTab('lancamentos')" id="tab-lancamentos" class="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-field px-3.5 py-2 pr-3 text-white/70 hover:bg-white/[.07] hover:text-white">
                         <i data-lucide="arrow-left-right" class="h-4 w-4"></i> Lançamentos
                     </button>
-                    <button onclick="switchTab('dashboard')" id="tab-dashboard" class="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-field px-3.5 py-2 pr-3 text-white/70 hover:bg-surface/[.07] hover:text-white">
+                    <button onclick="switchTab('dashboard')" id="tab-dashboard" class="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-field px-3.5 py-2 pr-3 text-white/70 hover:bg-white/[.07] hover:text-white">
                         <i data-lucide="layout-dashboard" class="h-4 w-4"></i> Dashboard
                     </button>
-                    <button onclick="switchTab('metas')" id="tab-metas" class="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-field px-3.5 py-2 pr-3 text-white/70 hover:bg-surface/[.07] hover:text-white">
+                    <button onclick="switchTab('metas')" id="tab-metas" class="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-field px-3.5 py-2 pr-3 text-white/70 hover:bg-white/[.07] hover:text-white">
                         <i data-lucide="target" class="h-4 w-4"></i> Metas
                     </button>
                 </nav>
@@ -415,6 +415,31 @@
         </header>
 
         <!-- CONTEÚDO PRINCIPAL -->
+        <!-- AVISOS DE INTEGRIDADE DOS DADOS -->
+        <div class="mx-auto w-full max-w-[1320px] space-y-2 px-3 pt-4 empty:hidden sm:px-6">
+            <div id="aviso-persistencia" class="hidden rounded-card bg-negative-soft p-4 shadow-border" role="alert">
+                <div class="flex items-start gap-3">
+                    <i data-lucide="alert-triangle" class="mt-0.5 h-4 w-4 shrink-0 text-negative"></i>
+                    <div class="min-w-0">
+                        <h2 class="font-display text-sm uppercase tracking-[.08em] text-negative">Os dados não estão sendo salvos</h2>
+                        <p data-texto class="mt-1 text-xs leading-relaxed text-negative/85"></p>
+                    </div>
+                </div>
+            </div>
+            <div id="aviso-backup" class="hidden rounded-card bg-warning-soft p-4 shadow-border">
+                <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div class="flex items-start gap-3">
+                        <i data-lucide="hard-drive-download" class="mt-0.5 h-4 w-4 shrink-0 text-warning"></i>
+                        <div class="min-w-0">
+                            <h2 class="font-display text-sm uppercase tracking-[.08em] text-warning">Faça uma cópia de segurança</h2>
+                            <p data-texto class="mt-1 text-xs leading-relaxed text-warning/85"></p>
+                        </div>
+                    </div>
+                    <button onclick="exportarBackupDados()" class="min-h-[44px] shrink-0 rounded-field bg-warning px-4 text-xs font-semibold text-white hover:opacity-90">Exportar agora</button>
+                </div>
+            </div>
+        </div>
+
         <main class="mx-auto w-full max-w-[1320px] flex-1 space-y-4 p-3 pt-6 sm:p-6 sm:pt-8">
             
             <!-- ================= ABA 1: CONFIGURAÇÕES ================= -->
@@ -450,45 +475,39 @@
                         </h3>
                         
                         <!-- Santander -->
-                        <div class="border-b pb-3 mb-3">
-                            <span class="text-xs font-bold text-red-600 flex items-center gap-1 mb-2">
-                                <span class="w-2.5 h-2.5 rounded-full bg-red-600"></span> Cartão Santander
+                        <div class="mb-4 border-b border-line pb-4">
+                            <span class="mb-2 flex items-center gap-1.5 text-xs font-bold text-negative">
+                                <span class="h-2.5 w-2.5 rounded-full bg-negative"></span> Cartão Santander
                             </span>
-                            <div class="grid grid-cols-3 gap-2">
+                            <div class="grid grid-cols-2 gap-2">
                                 <div>
-                                    <label for="cfg-santander-inicio" class="block text-[9px] font-semibold text-muted mb-0.5">Dia Início</label>
-                                    <input type="number" id="cfg-santander-inicio" value="7" min="1" max="31" class="w-full bg-surface border border-line rounded px-2 py-1.5 text-ink text-xs text-center min-h-[36px]">
+                                    <label for="cfg-santander-fim" class="mb-1 block text-[9px] font-bold uppercase tracking-wider text-muted">Fechamento</label>
+                                    <input type="number" id="cfg-santander-fim" value="6" min="1" max="31" oninput="atualizarResumoCiclo()" class="min-h-[44px] w-full rounded-field bg-surface px-2 text-center text-ink shadow-border focus:shadow-border-hover">
                                 </div>
                                 <div>
-                                    <label for="cfg-santander-fim" class="block text-[9px] font-semibold text-muted mb-0.5">Dia Fim</label>
-                                    <input type="number" id="cfg-santander-fim" value="6" min="1" max="31" class="w-full bg-surface border border-line rounded px-2 py-1.5 text-ink text-xs text-center min-h-[36px]">
-                                </div>
-                                <div>
-                                    <label for="cfg-santander-vencimento" class="block text-[9px] font-semibold text-muted mb-0.5">Venc.</label>
-                                    <input type="number" id="cfg-santander-vencimento" value="12" min="1" max="31" class="w-full bg-surface border border-line rounded px-2 py-1.5 text-ink text-xs text-center min-h-[36px]">
+                                    <label for="cfg-santander-vencimento" class="mb-1 block text-[9px] font-bold uppercase tracking-wider text-muted">Vencimento</label>
+                                    <input type="number" id="cfg-santander-vencimento" value="12" min="1" max="31" oninput="atualizarResumoCiclo()" class="min-h-[44px] w-full rounded-field bg-surface px-2 text-center text-ink shadow-border focus:shadow-border-hover">
                                 </div>
                             </div>
+                            <p id="resumo-ciclo-santander" class="mt-2 text-[11px] leading-relaxed text-muted"></p>
                         </div>
 
                         <!-- Bradesco -->
                         <div>
-                            <span class="text-xs font-bold text-copper flex items-center gap-1 mb-2">
-                                <span class="w-2.5 h-2.5 rounded-full bg-copper" style="background-color:#2563eb !important"></span> Cartão Bradesco
+                            <span class="mb-2 flex items-center gap-1.5 text-xs font-bold text-teal">
+                                <span class="h-2.5 w-2.5 rounded-full bg-teal"></span> Cartão Bradesco
                             </span>
-                            <div class="grid grid-cols-3 gap-2">
+                            <div class="grid grid-cols-2 gap-2">
                                 <div>
-                                    <label for="cfg-bradesco-inicio" class="block text-[9px] font-semibold text-muted mb-0.5">Dia Início</label>
-                                    <input type="number" id="cfg-bradesco-inicio" value="10" min="1" max="31" class="w-full bg-surface border border-line rounded px-2 py-1.5 text-ink text-xs text-center min-h-[36px]">
+                                    <label for="cfg-bradesco-fim" class="mb-1 block text-[9px] font-bold uppercase tracking-wider text-muted">Fechamento</label>
+                                    <input type="number" id="cfg-bradesco-fim" value="9" min="1" max="31" oninput="atualizarResumoCiclo()" class="min-h-[44px] w-full rounded-field bg-surface px-2 text-center text-ink shadow-border focus:shadow-border-hover">
                                 </div>
                                 <div>
-                                    <label for="cfg-bradesco-fim" class="block text-[9px] font-semibold text-muted mb-0.5">Dia Fim</label>
-                                    <input type="number" id="cfg-bradesco-fim" value="9" min="1" max="31" class="w-full bg-surface border border-line rounded px-2 py-1.5 text-ink text-xs text-center min-h-[36px]">
-                                </div>
-                                <div>
-                                    <label for="cfg-bradesco-vencimento" class="block text-[9px] font-semibold text-muted mb-0.5">Venc.</label>
-                                    <input type="number" id="cfg-bradesco-vencimento" value="15" min="1" max="31" class="w-full bg-surface border border-line rounded px-2 py-1.5 text-ink text-xs text-center min-h-[36px]">
+                                    <label for="cfg-bradesco-vencimento" class="mb-1 block text-[9px] font-bold uppercase tracking-wider text-muted">Vencimento</label>
+                                    <input type="number" id="cfg-bradesco-vencimento" value="15" min="1" max="31" oninput="atualizarResumoCiclo()" class="min-h-[44px] w-full rounded-field bg-surface px-2 text-center text-ink shadow-border focus:shadow-border-hover">
                                 </div>
                             </div>
+                            <p id="resumo-ciclo-bradesco" class="mt-2 text-[11px] leading-relaxed text-muted"></p>
                         </div>
                     </div>
 
@@ -525,6 +544,9 @@
                                 <input type="file" id="input-importar-backup" onchange="importarBackupDados(this)" accept=".json" class="hidden">
                                 <button onclick="document.getElementById('input-importar-backup').click()" class="w-full bg-surface-sunken hover:bg-surface-sunken text-ink font-medium py-2.5 px-3 rounded-field transition duration-150 flex items-center justify-center gap-2 text-xs min-h-[44px]">
                                     <i data-lucide="upload" class="w-3.5 h-3.5"></i> Importar Arquivo (.json)
+                                </button>
+                                <button id="btn-desfazer-importacao" onclick="desfazerImportacao()" class="hidden min-h-[44px] w-full items-center justify-center gap-2 rounded-field px-3 py-2.5 text-xs font-medium text-copper hover:bg-copper-soft">
+                                    <i data-lucide="undo-2" class="h-3.5 w-3.5"></i> Desfazer última importação
                                 </button>
                             </div>
                         </div>
@@ -724,13 +746,14 @@
 
                     <div class="overflow-x-auto custom-scrollbar" style="-webkit-overflow-scrolling: touch;">
                         <table class="w-full text-left text-xs md:text-sm border-collapse min-w-[700px]">
-                            <th scope="col"ead class="bg-surface-sunken text-ink-soft font-semibold uppercase text-[10px] sticky top-0 border-b border-line">
+                            <thead class="bg-surface-sunken text-ink-soft font-semibold uppercase text-[10px] sticky top-0 border-b border-line">
                                 <tr>
                                     <th scope="col" class="p-3.5">Data</th>
                                     <th scope="col" class="p-3.5">Tipo</th>
                                     <th scope="col" class="p-3.5">Categoria</th>
                                     <th scope="col" class="p-3.5">Descrição</th>
-                                    <th scope="col" class="p-3.5">Termo / Status Dívida</th>
+                                    <th scope="col" class="p-3.5">Parcelamento</th>
+                                    <th scope="col" class="p-3.5">Situação</th>
                                     <th scope="col" class="p-3.5 text-right">Valor Total</th>
                                     <th scope="col" class="p-3.5">Forma Pag.</th>
                                     <th scope="col" class="p-3.5 text-center">Ações</th>
@@ -805,7 +828,16 @@
                         </div>
                         <div>
                             <span id="dash-card-caixa" class="tabular block font-display text-[2.4rem] leading-none tracking-tight lg:text-[3rem]">R$ 0,00</span>
-                            <span id="badge-caixa" class="mt-3 inline-block truncate rounded-full bg-surface/[.08] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white/70">Saldo</span>
+                            <span id="badge-caixa" class="mt-3 inline-block truncate rounded-full bg-white/[.08] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white/70">Saldo</span>
+
+                            <!-- O que o card antigo escondia: o dinheiro já gasto no
+                                 cartão que ainda não saiu da conta. Sem esta linha o
+                                 saldo parece maior do que o disponível de fato. -->
+                            <div class="mt-4 flex items-center justify-between gap-3 border-t border-white/10 pt-3">
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-white/45">A pagar em faturas</span>
+                                <span id="dash-card-comprometido" class="tabular text-sm font-semibold text-copper-mark">R$ 0,00</span>
+                            </div>
+                            <p id="dash-card-livre" class="mt-1.5 text-[11px] leading-snug text-white/40"></p>
                         </div>
                     </div>
 
@@ -912,7 +944,7 @@
                         <div class="p-3 md:p-4">
                             <div class="overflow-y-auto max-h-52 custom-scrollbar border rounded bg-surface" style="-webkit-overflow-scrolling: touch;">
                                 <table class="w-full text-left text-[11px] md:text-xs">
-                                    <th scope="col"ead class="bg-surface-sunken text-ink-soft font-semibold sticky top-0 border-b">
+                                    <thead class="bg-surface-sunken text-ink-soft font-semibold sticky top-0 border-b">
                                         <tr>
                                             <th scope="col" class="p-2">Descrição</th>
                                             <th scope="col" class="p-2">Categoria</th>
@@ -937,7 +969,7 @@
                         <div class="p-3 md:p-4">
                             <div class="overflow-y-auto max-h-52 custom-scrollbar border rounded bg-surface" style="-webkit-overflow-scrolling: touch;">
                                 <table class="w-full text-left text-[11px] md:text-xs">
-                                    <th scope="col"ead class="bg-surface-sunken text-ink-soft font-semibold sticky top-0 border-b">
+                                    <thead class="bg-surface-sunken text-ink-soft font-semibold sticky top-0 border-b">
                                         <tr>
                                             <th scope="col" class="p-2">Descrição</th>
                                             <th scope="col" class="p-2">Categoria</th>
@@ -981,7 +1013,7 @@
                     <div class="p-3 md:p-4">
                         <div class="overflow-y-auto max-h-52 custom-scrollbar border rounded bg-surface" style="-webkit-overflow-scrolling: touch;">
                             <table class="w-full text-left text-[11px] md:text-xs">
-                                <th scope="col"ead class="bg-surface-sunken text-ink-soft font-semibold sticky top-0 border-b">
+                                <thead class="bg-surface-sunken text-ink-soft font-semibold sticky top-0 border-b">
                                     <tr>
                                         <th scope="col" class="p-2">Descrição</th>
                                         <th scope="col" class="p-2">Categoria</th>
@@ -1104,13 +1136,25 @@
             console.warn("LocalStorage bloqueado no celular por restrições de sandbox. Ativando o Fail-Safe em memória temporária.");
         }
 
+        // Estado da persistência, para a interface poder avisar em vez de fingir
+        // que salvou. Antes, quota estourada ou navegador restrito produziam a
+        // mesma experiência de sucesso: o toast verde aparecia igual e o erro ia
+        // só para o console, que ninguém abre.
+        let falhaDePersistencia = null;
+
         function safeSave(key, value) {
-            if (isLocalStorageAvailable) {
-                try {
-                    localStorage.setItem(key, JSON.stringify(value));
-                } catch(e) {
-                    console.error("Erro ao salvar no LocalStorage", e);
-                }
+            if (!isLocalStorageAvailable) {
+                falhaDePersistencia = 'bloqueado';
+                return false;
+            }
+            try {
+                localStorage.setItem(key, JSON.stringify(value));
+                if (falhaDePersistencia === 'quota') falhaDePersistencia = null;
+                return true;
+            } catch (e) {
+                console.error("Erro ao salvar no LocalStorage", e);
+                falhaDePersistencia = 'quota';
+                return false;
             }
         }
 
@@ -1265,6 +1309,8 @@
             const confirmar = document.getElementById('custom-confirm-modal');
             const exportar = document.getElementById('export-pdf-modal');
             const aportes = document.getElementById('modal-extrato-aportes');
+            const editarLancamentoEl = document.getElementById('modal-editar-lancamento');
+            if (editarLancamentoEl) { fecharEdicaoLancamento(); return; }
             const editarMetaEl = document.getElementById('modal-editar-meta');
             if (editarMetaEl) { fecharEdicaoMeta(); return; }
             if (aportes) { fecharExtratoAportesMeta(); return; }
@@ -1307,9 +1353,44 @@
         function mesmoId(a, b) { return String(a) === String(b); }
 
         function salvarLocalStorage() {
-            safeSave('fin_configuracoes_v2', configuracoes);
-            safeSave('fin_lancamentos_v2', lancamentos);
-            safeSave('fin_metas_v1', metas);
+            const ok = [
+                safeSave('fin_configuracoes_v2', configuracoes),
+                safeSave('fin_lancamentos_v2', lancamentos),
+                safeSave('fin_metas_v1', metas)
+            ].every(Boolean);
+            atualizarAvisoPersistencia();
+            return ok;
+        }
+
+        // Faixa fixa no topo quando os dados NÃO estão sendo gravados. É o único
+        // caso em que o app precisa interromper o usuário: tudo que ele digitar
+        // se perde ao recarregar, e antes disso não havia nenhum sinal na tela.
+        function atualizarAvisoPersistencia() {
+            const el = document.getElementById('aviso-persistencia');
+            if (!el) return;
+            if (!falhaDePersistencia) { el.classList.add('hidden'); return; }
+            const texto = falhaDePersistencia === 'bloqueado'
+                ? 'Este navegador está bloqueando o armazenamento local (aba anônima ou restrição do sistema). Você pode usar o sistema normalmente, mas os dados somem ao recarregar a página. Exporte um backup antes de sair.'
+                : 'O armazenamento do navegador está cheio e os últimos lançamentos podem não ter sido gravados. Exporte um backup agora e apague registros antigos.';
+            el.querySelector('[data-texto]').textContent = texto;
+            el.classList.remove('hidden');
+        }
+
+        // Lembrete de backup: sem servidor, o backup manual é a única cópia que
+        // existe. Aparece depois de 14 dias sem exportar.
+        const DIAS_ENTRE_LEMBRETES_DE_BACKUP = 14;
+
+        function atualizarLembreteBackup() {
+            const el = document.getElementById('aviso-backup');
+            if (!el) return;
+            if (!lancamentos.length) { el.classList.add('hidden'); return; }
+            const ultimo = safeLoad('fin_ultimo_backup', null);
+            const dias = ultimo ? Math.floor((Date.now() - new Date(ultimo).getTime()) / 86400000) : null;
+            if (dias !== null && dias < DIAS_ENTRE_LEMBRETES_DE_BACKUP) { el.classList.add('hidden'); return; }
+            el.querySelector('[data-texto]').textContent = dias === null
+                ? 'Você ainda não exportou nenhum backup. Os dados existem só neste navegador — limpar o cache apaga tudo.'
+                : `Seu último backup foi há ${dias} dias. Os dados existem só neste navegador.`;
+            el.classList.remove('hidden');
         }
 
         // --- EXPORTAÇÃO DE BACKUPS ---
@@ -1320,16 +1401,53 @@
                 const downloadAnchor = document.createElement('a');
                 const dataAtual = new Date().toISOString().substring(0, 10);
                 
+                // O nome do arquivo carregava o nome da pessoa; agora sai neutro.
                 downloadAnchor.setAttribute("href", dataStr);
-                downloadAnchor.setAttribute("download", `backup_financeiro_erin_${dataAtual}.json`);
+                downloadAnchor.setAttribute("download", `backup-gestao-financeira-${dataAtual}.json`);
                 document.body.appendChild(downloadAnchor);
                 downloadAnchor.click();
                 downloadAnchor.remove();
-                
+
+                safeSave('fin_ultimo_backup', new Date().toISOString());
+                atualizarLembreteBackup();
                 showToast("Cópia de segurança exportada!", "success");
             } catch (e) {
                 showToast("Erro ao tentar gerar arquivo de backup.", "error");
             }
+        }
+
+        // A validação anterior era só "as duas chaves existem e são truthy".
+        // Um arquivo com configuracoes: {} passava, era GRAVADO no localStorage
+        // antes de renderizar, e então a tela quebrava — sem caminho de volta
+        // pela interface, porque o dado corrompido já estava salvo.
+        function validarBackup(dados) {
+            const problemas = [];
+            if (!dados || typeof dados !== 'object') return ['O arquivo não contém um backup válido.'];
+
+            if (!Array.isArray(dados.lancamentos)) {
+                problemas.push('A lista de lançamentos está ausente ou não é uma lista.');
+            } else {
+                const invalidos = dados.lancamentos.filter(i =>
+                    !i || typeof i !== 'object' ||
+                    typeof i.data !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(i.data) ||
+                    !Number.isFinite(Number(i.valor)) ||
+                    (i.tipo !== 'Receita' && i.tipo !== 'Despesa')
+                );
+                if (invalidos.length) problemas.push(`${invalidos.length} de ${dados.lancamentos.length} lançamentos têm data, valor ou tipo inválidos.`);
+            }
+
+            const c = dados.configuracoes;
+            if (!c || typeof c !== 'object') problemas.push('As configurações estão ausentes.');
+            else {
+                if (!Number.isFinite(Number(c.saldoInicial))) problemas.push('O saldo inicial não é um número.');
+                if (!Array.isArray(c.categorias) || !c.categorias.length) problemas.push('A lista de categorias está ausente ou vazia.');
+                ['santander', 'bradesco'].forEach(cartao => {
+                    if (!c[cartao] || typeof c[cartao] !== 'object') problemas.push(`Faltam os parâmetros do cartão ${cartao}.`);
+                });
+            }
+
+            if (dados.metas !== undefined && !Array.isArray(dados.metas)) problemas.push('As metas não estão em formato de lista.');
+            return problemas;
         }
 
         function importarBackupDados(input) {
@@ -1338,37 +1456,82 @@
 
             const reader = new FileReader();
             reader.onload = function(e) {
+                let dadosImportados;
                 try {
-                    const dadosImportados = JSON.parse(e.target.result);
-                    if (dadosImportados.configuracoes && dadosImportados.lancamentos) {
-                        openConfirmModal(
-                            "Substituir Dados Atuais?",
-                            "Deseja realmente importar este backup? Isto irá substituir todos os dados ativos.",
-                            () => {
-                                configuracoes = dadosImportados.configuracoes;
-                                lancamentos = dadosImportados.lancamentos;
-                                metas = Array.isArray(dadosImportados.metas) ? dadosImportados.metas : [];
-                                
-                                salvarLocalStorage();
-                                carregarConfiguracoesEmTela();
-                                atualizarCategoriasSelect();
-                                renderizarTabelas();
-                                atualizarControlesCaixa();
-                                reconstruirGraficos();
-                                renderizarMetas();
-                                
-                                showToast("Backup restaurado!", "success");
-                            }
-                        );
-                    } else {
-                        showToast("Arquivo inválido para o sistema.", "error");
-                    }
+                    dadosImportados = JSON.parse(e.target.result);
                 } catch (err) {
-                    showToast("Falha crítica ao carregar backup.", "error");
+                    showToast("O arquivo não é um JSON válido.", "error");
+                    return;
                 }
+
+                const problemas = validarBackup(dadosImportados);
+                if (problemas.length) {
+                    showToast(`Backup recusado: ${problemas[0]}`, "error");
+                    console.warn('Problemas encontrados no backup:', problemas);
+                    return;
+                }
+
+                const qtd = dadosImportados.lancamentos.length;
+                const emitido = dadosImportados.exportadoEm ? formatarDataBr(String(dadosImportados.exportadoEm).substring(0, 10)) : 'data desconhecida';
+
+                openConfirmModal(
+                    "Substituir todos os dados?",
+                    `Este backup tem ${qtd} lançamento(s) e foi gerado em ${emitido}. Ele substitui os ${lancamentos.length} lançamento(s) atuais. Guardo uma cópia do estado anterior para você poder desfazer.`,
+                    () => {
+                        // Cópia do estado anterior antes de tocar em qualquer coisa:
+                        // um clique errado apagava o histórico inteiro sem volta.
+                        safeSave('fin_backup_antes_da_importacao', { configuracoes, lancamentos, metas, salvoEm: new Date().toISOString() });
+
+                        configuracoes = dadosImportados.configuracoes;
+                        lancamentos = dadosImportados.lancamentos;
+                        metas = Array.isArray(dadosImportados.metas) ? dadosImportados.metas : [];
+
+                        salvarLocalStorage();
+                        carregarConfiguracoesEmTela();
+                        atualizarCategoriasSelect();
+                        renderizarTabelas();
+                        atualizarControlesCaixa();
+                        reconstruirGraficos();
+                        renderizarMetas();
+                        atualizarLembreteBackup();
+                        atualizarBotaoDesfazerImportacao();
+
+                        showToast(`Backup restaurado: ${qtd} lançamento(s).`, "success");
+                    }
+                );
             };
             reader.readAsText(file);
             input.value = "";
+        }
+
+        function atualizarBotaoDesfazerImportacao() {
+            const btn = document.getElementById('btn-desfazer-importacao');
+            if (!btn) return;
+            btn.classList.toggle('hidden', !safeLoad('fin_backup_antes_da_importacao', null));
+        }
+
+        function desfazerImportacao() {
+            const anterior = safeLoad('fin_backup_antes_da_importacao', null);
+            if (!anterior) { showToast('Não há importação para desfazer.', 'error'); return; }
+            openConfirmModal(
+                'Desfazer importação',
+                `Voltar ao estado de antes da importação, com ${(anterior.lancamentos || []).length} lançamento(s)?`,
+                () => {
+                    configuracoes = anterior.configuracoes;
+                    lancamentos = anterior.lancamentos;
+                    metas = Array.isArray(anterior.metas) ? anterior.metas : [];
+                    if (isLocalStorageAvailable) localStorage.removeItem('fin_backup_antes_da_importacao');
+                    salvarLocalStorage();
+                    carregarConfiguracoesEmTela();
+                    atualizarCategoriasSelect();
+                    renderizarTabelas();
+                    atualizarControlesCaixa();
+                    reconstruirGraficos();
+                    renderizarMetas();
+                    atualizarBotaoDesfazerImportacao();
+                    showToast('Estado anterior restaurado.', 'success');
+                }
+            );
         }
 
         // --- PARÂMETROS E CONTROLES ---
@@ -1409,26 +1572,54 @@
             return texto;
         }
 
+        function configDoCartao(cardType) {
+            return cardType === 'Bradesco' ? configuracoes.bradesco : configuracoes.santander;
+        }
+
+        // O ciclo é identificado pelo mês em que ABRE. Um ciclo que abre em
+        // junho fecha no dia "fim" de julho e vence no dia "vencimento" de julho.
+        //
+        // Antes esta função usava apenas "inicio" e o campo "fim" (dia de
+        // fechamento), que o usuário configurava na tela, não entrava em conta
+        // nenhuma — mudar o fechamento de 6 para 28 não alterava nada.
+        // Agora o fechamento é a fonte de verdade e "inicio" é derivado dele
+        // (abre no dia seguinte ao fechamento), que é como cartão funciona.
         function obterMesCicloCartao(dataCompra, parcelaNum = 0, cardType = 'Santander') {
-            let dt = new Date(dataCompra + 'T00:00:00');
-            let dia = dt.getDate();
-            let mes = dt.getMonth(); 
-            let ano = dt.getFullYear();
+            const dt = new Date(dataCompra + 'T00:00:00');
+            const dia = dt.getDate();
+            let mes = dt.getMonth();
+            const ano = dt.getFullYear();
 
-            const configCartao = cardType === 'Bradesco' ? configuracoes.bradesco : configuracoes.santander;
-            const inicio = configCartao.inicio;
+            const fechamento = Number(configDoCartao(cardType).fim) || 1;
 
-            if (dia < inicio) {
-                mes -= 1;
-            }
-            
+            // Comprou até o dia do fechamento: entra no ciclo que abriu no mês
+            // anterior e fecha agora. Comprou depois: entra no ciclo que abre hoje.
+            if (dia <= fechamento) mes -= 1;
+
             mes += parcelaNum;
-            
-            let dataAjustada = new Date(ano, mes, 1);
-            let finalMes = String(dataAjustada.getMonth() + 1).padStart(2, '0');
-            let finalAno = dataAjustada.getFullYear();
-            
-            return `${finalAno}-${finalMes}`;
+
+            const dataAjustada = new Date(ano, mes, 1);
+            return `${dataAjustada.getFullYear()}-${String(dataAjustada.getMonth() + 1).padStart(2, '0')}`;
+        }
+
+        // Data em que a fatura do ciclo "AAAA-MM" efetivamente sai da conta.
+        // O ciclo abre no mês MM e vence no mês seguinte, no dia configurado.
+        // Meses curtos são tratados: vencimento 31 em fevereiro vira o último dia.
+        function dataVencimentoFatura(anoMesCiclo, cardType = 'Santander') {
+            const [ano, mes] = String(anoMesCiclo).split('-').map(Number);
+            if (!ano || !mes) return null;
+            const diaVenc = Number(configDoCartao(cardType).vencimento) || 1;
+            const ultimoDiaDoMes = new Date(ano, mes + 1, 0).getDate();
+            const d = new Date(ano, mes, Math.min(diaVenc, ultimoDiaDoMes));
+            d.setHours(0, 0, 0, 0);
+            return d;
+        }
+
+        // Mês "AAAA-MM" em que a fatura desse ciclo debita o caixa.
+        function mesVencimentoFatura(anoMesCiclo, cardType = 'Santander') {
+            const d = dataVencimentoFatura(anoMesCiclo, cardType);
+            if (!d) return null;
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
         }
 
         // --- PLUGIN DE CONFIGURAÇÃO DE LEGENDAS DE GRÁFICOS (DESKTOP/MOBILE ADAPTÁVEL) ---
@@ -1702,21 +1893,31 @@
                     </header>
                     <div class="resumo-container">
                         <div class="resumo-card">
-                            <div class="label" style="color: #047857;">Receitas</div>
-                            <div class="val" style="color: #047857;">R$ ${totalReceitas.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</div>
+                            <div class="label" style="color: #34765d;">Receitas lançadas</div>
+                            <div class="val" style="color: #34765d;">R$ ${totalReceitas.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</div>
                         </div>
                         <div class="resumo-card">
-                            <div class="label" style="color: #be123c;">Despesas</div>
-                            <div class="val" style="color: #be123c;">R$ ${totalDespesas.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</div>
+                            <div class="label" style="color: #a13030;">Despesas lançadas</div>
+                            <div class="val" style="color: #a13030;">R$ ${totalDespesas.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</div>
                         </div>
-                        <div class="resumo-card" style="background-color: #0f172a; border-color: #0f172a;">
-                            <div class="label" style="color: #94a3b8;">Saldo</div>
-                            <div class="val" style="color: ${saldoPeriodo >= 0 ? '#10b981' : '#f43f5e'};">R$ ${saldoPeriodo.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</div>
+                        <div class="resumo-card" style="background-color: #12343b; border-color: #12343b;">
+                            <div class="label" style="color: #b56a45;">Resultado lançado</div>
+                            <div class="val" style="color: ${saldoPeriodo >= 0 ? '#7cc6a5' : '#e88b8b'};">R$ ${saldoPeriodo.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</div>
                         </div>
                     </div>
+                    <!-- O extrato lista compras pela DATA e pelo VALOR TOTAL, enquanto o
+                         painel distribui por parcela e ciclo de fatura. Sem esta nota, uma
+                         compra de R$ 3.600 em 12x aparecia como R$ 3.600 aqui e R$ 300 lá,
+                         e os dois números pareciam contraditórios. -->
+                    <p style="margin: 0 0 16px; padding: 8px 10px; border-left: 3px solid #b56a45; background: #f7f3ec; font-size: 9.5px; line-height: 1.5; color: #4a5a5e;">
+                        <strong>Como ler:</strong> este extrato lista cada lançamento pela data em que foi feito e pelo valor total.
+                        Compras parceladas aparecem com o valor cheio na data da compra. O painel do sistema mostra o valor
+                        distribuído por parcela e por ciclo de fatura — por isso os dois totais podem não coincidir.
+                        Saldo em caixa em ${formatarDataBr(dataFim)}: <strong>R$ ${calcularSaldoEmCaixa(String(dataFim).substring(0, 7)).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</strong>.
+                    </p>
                     <p class="section-label">Movimentações registradas · ${itensFiltrados.length} lançamento(s)</p>
                     <table>
-                        <th scope="col"ead>
+                        <thead>
                             <tr>
                                 <th scope="col">Data</th>
                                 <th scope="col">Tipo</th>
@@ -1754,6 +1955,9 @@
             atualizarCategoriasSelect();
             renderizarTabelas();
             atualizarControlesCaixa();
+            atualizarAvisoPersistencia();
+            atualizarLembreteBackup();
+            atualizarBotaoDesfazerImportacao();
             switchTab('dashboard');
         }
 
@@ -1899,14 +2103,14 @@
                     <section class="w-full max-w-lg overflow-hidden rounded-2xl bg-[#fbfaf7] border border-[#e6e0d6] shadow-2xl" role="dialog" aria-modal="true" aria-labelledby="titulo-extrato-aportes">
                         <header class="flex items-start justify-between gap-4 border-b border-[#e6e0d6] bg-[#18343b] px-5 py-4 text-white">
                             <div><p class="text-[10px] font-bold uppercase tracking-[.18em] text-[#e8b18c]">Histórico financeiro</p><h2 id="titulo-extrato-aportes" class="mt-1 text-lg font-bold">Extrato de aportes · ${escapeMetaTexto(meta.nome)}</h2></div>
-                            <button type="button" onclick="fecharExtratoAportesMeta()" class="min-h-[44px] min-w-[44px] rounded-full text-white/80 hover:bg-surface/10 hover:text-white" aria-label="Fechar extrato">&times;</button>
+                            <button type="button" onclick="fecharExtratoAportesMeta()" class="min-h-[44px] min-w-[44px] rounded-full text-white/80 hover:bg-white/10 hover:text-white" aria-label="Fechar extrato">&times;</button>
                         </header>
                         <div class="grid grid-cols-2 gap-3 border-b border-[#e6e0d6] bg-[#f4f1eb] px-5 py-4">
                             <div><span class="block text-[10px] font-bold uppercase tracking-wider text-muted">Aportes</span><strong class="mt-1 block text-lg text-[#26363a]">${aportes.length}</strong></div>
                             <div class="text-right"><span class="block text-[10px] font-bold uppercase tracking-wider text-muted">Total acumulado</span><strong class="mt-1 block text-lg text-[#34765d]">${formatarMoedaMeta(total)}</strong></div>
                         </div>
                         <div class="max-h-[55vh] overflow-y-auto">
-                            <table class="w-full text-left"><th scope="col"ead class="bg-[#eeebe4] text-[10px] uppercase tracking-wider text-muted"><tr><th scope="col" class="px-4 py-3 font-bold">Nº</th><th scope="col" class="px-4 py-3 font-bold">Data</th><th scope="col" class="px-4 py-3 text-right font-bold">Valor</th></tr></thead><tbody>${linhas}</tbody></table>
+                            <table class="w-full text-left"><thead class="bg-[#eeebe4] text-[10px] uppercase tracking-wider text-muted"><tr><th scope="col" class="px-4 py-3 font-bold">Nº</th><th scope="col" class="px-4 py-3 font-bold">Data</th><th scope="col" class="px-4 py-3 text-right font-bold">Valor</th></tr></thead><tbody>${linhas}</tbody></table>
                         </div>
                         <footer class="flex justify-end border-t border-[#e6e0d6] px-5 py-4"><button type="button" onclick="fecharExtratoAportesMeta()" class="min-h-[44px] rounded-field bg-[#b56a45] px-4 text-xs font-bold text-white hover:bg-[#9d5737]">Fechar</button></footer>
                     </section>
@@ -1981,6 +2185,24 @@
             );
         }
 
+        // Explica em português o que os dois números fazem, para o usuário não
+        // precisar deduzir o comportamento do ciclo a partir de dois campos soltos.
+        function atualizarResumoCiclo() {
+            const meses = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+            [['santander','resumo-ciclo-santander'],['bradesco','resumo-ciclo-bradesco']].forEach(([chave, elId]) => {
+                const el = document.getElementById(elId);
+                if (!el) return;
+                const campoFim = document.getElementById(`cfg-${chave}-fim`);
+                const campoVenc = document.getElementById(`cfg-${chave}-venc` + 'imento');
+                const fim = parseInt(campoFim?.value) || configuracoes[chave].fim;
+                const venc = parseInt(campoVenc?.value) || configuracoes[chave].vencimento;
+                const hoje = new Date();
+                const mesExemplo = meses[hoje.getMonth()];
+                const mesSeguinte = meses[(hoje.getMonth() + 1) % 12];
+                el.textContent = `Compras até o dia ${fim} de ${mesExemplo} entram na fatura que fecha no dia ${fim} e sai do caixa no dia ${venc} de ${mesSeguinte}.`;
+            });
+        }
+
         // O rodapé tinha o nome cravado no HTML, então configuracoes.proprietario
         // existia mas não aparecia em lugar nenhum.
         function aplicarProprietarioNoRodape() {
@@ -1995,19 +2217,20 @@
             const dataIniInput = document.getElementById('cfg-data-inicial');
             if (dataIniInput) dataIniInput.value = configuracoes.dataInicial;
 
-            const sInicio = document.getElementById('cfg-santander-inicio');
-            if (sInicio) sInicio.value = configuracoes.santander.inicio;
+            // "Dia Início" deixou de ser campo: o ciclo abre no dia seguinte ao
+            // fechamento, então era um segundo valor que podia contradizer o
+            // primeiro sem que nada avisasse.
             const sFim = document.getElementById('cfg-santander-fim');
             if (sFim) sFim.value = configuracoes.santander.fim;
             const sVenc = document.getElementById('cfg-santander-vencimento');
             if (sVenc) sVenc.value = configuracoes.santander.vencimento;
 
-            const bInicio = document.getElementById('cfg-bradesco-inicio');
-            if (bInicio) bInicio.value = configuracoes.bradesco.inicio;
             const bFim = document.getElementById('cfg-bradesco-fim');
             if (bFim) bFim.value = configuracoes.bradesco.fim;
             const bVenc = document.getElementById('cfg-bradesco-vencimento');
             if (bVenc) bVenc.value = configuracoes.bradesco.vencimento;
+
+            atualizarResumoCiclo();
 
             const divLista = document.getElementById('lista-categorias');
             if (divLista) {
@@ -2033,13 +2256,13 @@
             configuracoes.saldoInicial = sIniInput ? (parseFloat(sIniInput.value) || 0) : 2000.00;
             configuracoes.dataInicial = dIniInput ? dIniInput.value : "2026-06-01";
 
-            configuracoes.santander.inicio = parseInt(document.getElementById('cfg-santander-inicio').value) || 7;
             configuracoes.santander.fim = parseInt(document.getElementById('cfg-santander-fim').value) || 6;
             configuracoes.santander.vencimento = parseInt(document.getElementById('cfg-santander-vencimento').value) || 12;
+            configuracoes.santander.inicio = (configuracoes.santander.fim % 31) + 1; // derivado, mantido por compatibilidade
 
-            configuracoes.bradesco.inicio = parseInt(document.getElementById('cfg-bradesco-inicio').value) || 10;
             configuracoes.bradesco.fim = parseInt(document.getElementById('cfg-bradesco-fim').value) || 9;
             configuracoes.bradesco.vencimento = parseInt(document.getElementById('cfg-bradesco-vencimento').value) || 15;
+            configuracoes.bradesco.inicio = (configuracoes.bradesco.fim % 31) + 1;
 
             salvarLocalStorage();
             atualizarControlesCaixa();
@@ -2192,8 +2415,14 @@
                     return;
                 }
 
+                // Os dois registros representam UMA operação. Sem um vínculo, apagar
+                // a entrada deixava a dívida de R$ 1.120 órfã no cartão — o app
+                // passava a mostrar uma fatura sem origem.
+                const operacaoId = novoId();
+
                 let receitaItem = {
                     id: novoId(),
+                    operacaoId,
                     data,
                     tipo: "Receita",
                     categoria: "Outros",
@@ -2207,6 +2436,7 @@
 
                 let despesaItem = {
                     id: novoId(),
+                    operacaoId,
                     data,
                     tipo: "Despesa",
                     categoria,
@@ -2221,8 +2451,7 @@
                     cred_instituicao: `Banco ${cred_cartao}`,
                     cred_valor_recebido,
                     cred_valor_pagar,
-                    cred_parcelas,
-                    cred_status: "Em Aberto"
+                    cred_parcelas
                 };
 
                 lancamentos.push(receitaItem);
@@ -2306,12 +2535,13 @@
             const corpoLancamentos = document.getElementById('tabela-lancamentos-corpo');
             if (!corpoLancamentos) return;
             
-            corpoLancamentos.innerHTML = '';
             let registrosEncontrados = 0;
+            const linhas = []; // acumula e escreve uma vez: innerHTML += no laço
+                               // reprocessava o tbody inteiro a cada linha
 
             lancamentos.forEach(item => {
                 const textoBusca = `${item.descricao || ''} ${item.obs || ''} ${item.forma || ''} ${item.categoria || ''}`.toLocaleLowerCase('pt-BR');
-                const situacao = item.cred_status || item.prazoTipo || 'A Vista';
+                const situacao = situacaoDoLancamento(item);
                 if (filtroTipo !== 'Todos' && item.tipo !== filtroTipo) return;
                 if (filtroCategoria !== 'Todos' && item.categoria !== filtroCategoria) return;
                 if (filtroForma !== 'Todos' && item.forma !== filtroForma) return;
@@ -2323,42 +2553,157 @@
                 if (valorMax !== null && Number(item.valor) > valorMax) return;
                 registrosEncontrados++;
 
-                let badgeColor = "bg-surface-sunken text-ink";
-                if(item.tipo === "Receita") badgeColor = "bg-emerald-100 text-emerald-800";
-                if(item.tipo === "Despesa") badgeColor = "bg-rose-100 text-rose-800";
+                const badgeColor = item.tipo === "Receita"
+                    ? "bg-positive-soft text-positive"
+                    : item.tipo === "Despesa" ? "bg-negative-soft text-negative" : "bg-surface-sunken text-ink";
 
-                let termoVisual = item.prazoTipo;
+                let termoVisual = escapeMetaTexto(item.prazoTipo);
                 if (item.prazoTipo === "A Prazo") {
-                    termoVisual = `<span class="text-copper font-medium">${item.parcelas}x</span>`;
+                    termoVisual = `<span class="font-semibold text-copper">${Number(item.parcelas) || 1}x</span>`;
                 }
-
                 if (item.isPixCreditoDespesa) {
-                    termoVisual = `<span class="text-teal font-bold text-xs">${item.cred_parcelas}x (${item.cred_cartao})</span>`;
+                    termoVisual = `<span class="text-xs font-bold text-teal">${Number(item.cred_parcelas) || 1}x (${escapeMetaTexto(item.cred_cartao)})</span>`;
                 }
 
-                corpoLancamentos.innerHTML += `
-                    <tr class="hover:bg-surface-sunken transition border-b border-line">
+                const corSituacao = situacao === 'Quitada' ? 'bg-positive-soft text-positive' : 'bg-surface-sunken text-muted';
+
+                // Escapado: descrição, categoria e forma vêm do usuário e entravam
+                // cruas no innerHTML. "Reforma <cozinha>" quebrava a célula.
+                linhas.push(`
+                    <tr class="border-b border-line transition-colors hover:bg-surface-sunken">
                         <td class="p-4 font-mono text-xs">${formatarDataBr(item.data)}</td>
                         <td class="p-4">
-                            <span class="px-2 py-1 rounded text-xs font-semibold ${badgeColor}">${item.tipo}</span>
+                            <span class="rounded-full px-2 py-1 text-xs font-semibold ${badgeColor}">${escapeMetaTexto(item.tipo)}</span>
                         </td>
-                        <td class="p-4 font-medium">${item.categoria}</td>
-                        <td class="p-4">${item.descricao}</td>
+                        <td class="p-4 font-medium">${escapeMetaTexto(item.categoria)}</td>
+                        <td class="p-4">${escapeMetaTexto(item.descricao)}</td>
                         <td class="p-4 text-xs">${termoVisual}</td>
+                        <td class="p-4 text-xs"><span class="rounded-full px-2 py-0.5 text-[10px] font-semibold ${corSituacao}">${escapeMetaTexto(situacao)}</span></td>
                         <td class="p-4 text-right font-bold ${item.tipo === 'Despesa' ? 'text-negative' : 'text-positive'}">
-                            R$ ${item.valor.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                            R$ ${(Number(item.valor) || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
                         </td>
-                        <td class="p-4 text-xs">${item.forma}</td>
-                        <td class="p-4 text-center">
-                            <button onclick="deletarLancamento(&quot;${item.id}&quot;)" class="text-negative hover:text-negative transition p-2 min-h-[44px] min-w-[40px]">
-                                <span>&times;</span>
-                            </button>
+                        <td class="p-4 text-xs">${escapeMetaTexto(item.forma)}</td>
+                        <td class="p-4">
+                            <div class="flex items-center justify-center gap-1">
+                                <button onclick="editarLancamento(&quot;${item.id}&quot;)" aria-label="Editar lançamento" class="flex h-11 w-11 items-center justify-center rounded-field text-muted hover:bg-surface-sunken hover:text-ink">
+                                    <i data-lucide="pencil" class="h-4 w-4"></i>
+                                </button>
+                                <button onclick="deletarLancamento(&quot;${item.id}&quot;)" aria-label="Excluir lançamento" class="flex h-11 w-11 items-center justify-center rounded-field text-muted hover:bg-negative-soft hover:text-negative">
+                                    <i data-lucide="trash-2" class="h-4 w-4"></i>
+                                </button>
+                            </div>
                         </td>
                     </tr>
-                `;
+                `);
             });
+            corpoLancamentos.innerHTML = linhas.join('');
+            if (typeof lucide !== 'undefined') lucide.createIcons();
             const contador = document.getElementById('contador-registros-filtro');
             if (contador) contador.textContent = `${registrosEncontrados} ${registrosEncontrados === 1 ? 'registro encontrado' : 'registros encontrados'}`;
+        }
+
+        // O filtro "Situação" oferecia "Quitada", mas cred_status era gravado
+        // sempre como "Em Aberto" e nenhuma função o alterava: filtrar por
+        // "Quitada" devolvia zero resultados, sempre. Agora a situação é
+        // calculada — uma dívida de cartão está quitada quando a fatura da
+        // última parcela já venceu.
+        function situacaoDoLancamento(item) {
+            const ehCartao = String(item.forma || '').startsWith('Cartão de Crédito') || item.isPixCreditoDespesa;
+            if (!ehCartao) return item.prazoTipo || 'A Vista';
+
+            const cartao = item.cred_cartao || (String(item.forma || '').includes('Bradesco') ? 'Bradesco' : 'Santander');
+            const parcelas = Number(item.cred_parcelas) || Number(item.parcelas) || 1;
+            const cicloUltima = obterMesCicloCartao(item.data, parcelas - 1, cartao);
+            const vencUltima = dataVencimentoFatura(cicloUltima, cartao);
+            const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+            return (vencUltima && vencUltima <= hoje) ? 'Quitada' : 'Em Aberto';
+        }
+
+        function fecharEdicaoLancamento() {
+            document.getElementById('modal-editar-lancamento')?.remove();
+        }
+
+        function salvarEdicaoLancamento(id) {
+            const item = lancamentos.find(i => mesmoId(i.id, id));
+            if (!item) return;
+            const data = document.getElementById('edit-lan-data').value;
+            const descricao = document.getElementById('edit-lan-descricao').value.trim();
+            const valor = parseFloat(document.getElementById('edit-lan-valor').value);
+            if (!data || !descricao) { showToast('Preencha a data e a descrição.', 'error'); return; }
+            if (!valor || valor <= 0) { showToast('Informe um valor maior que zero.', 'error'); return; }
+
+            item.data = data;
+            item.descricao = descricao;
+            item.valor = valor;
+            item.categoria = document.getElementById('edit-lan-categoria').value;
+            item.obs = document.getElementById('edit-lan-obs').value.trim();
+
+            // Nos pares de PIX no crédito, forma/parcelas ficam travados para não
+            // desmontar a operação; nos demais, são editáveis.
+            const campoForma = document.getElementById('edit-lan-forma');
+            const campoParcelas = document.getElementById('edit-lan-parcelas');
+            if (campoForma && !item.isPixCreditoDespesa && !item.operacaoId) {
+                item.forma = campoForma.value;
+                const n = parseInt(campoParcelas?.value) || 1;
+                item.parcelas = n > 1 ? n : 1;
+                item.prazoTipo = n > 1 ? 'A Prazo' : 'A Vista';
+            }
+
+            lancamentos.sort((a, b) => new Date(a.data) - new Date(b.data));
+            salvarLocalStorage();
+            fecharEdicaoLancamento();
+            atualizarControlesCaixa();
+            renderizarTabelas();
+            reconstruirGraficos();
+            showToast('Lançamento atualizado.', 'success');
+        }
+
+        // Não existia edição: errar R$ 65 no lugar de R$ 650 obrigava a apagar e
+        // redigitar os nove campos. Era o item mais citado no laudo.
+        function editarLancamento(id) {
+            const item = lancamentos.find(i => mesmoId(i.id, id));
+            if (!item) return;
+            fecharEdicaoLancamento();
+
+            const campo = 'w-full min-h-[44px] rounded-field bg-surface px-3 shadow-border focus:shadow-border-hover';
+            const rotulo = 'mb-1 block text-[10px] font-bold uppercase tracking-wider text-muted';
+            const travado = item.isPixCreditoDespesa || item.operacaoId;
+
+            const opcoesCategoria = [...new Set(configuracoes.categorias)]
+                .map(c => `<option value="${escapeMetaTexto(c)}"${c === item.categoria ? ' selected' : ''}>${escapeMetaTexto(c)}</option>`).join('');
+            const formasDisponiveis = ['PIX','Cartão de Crédito - Santander','Cartão de Crédito - Bradesco','Cartão de Débito','Financiamento','Dinheiro','Transferência','Boleto'];
+            const opcoesForma = formasDisponiveis
+                .map(f => `<option value="${escapeMetaTexto(f)}"${f === item.forma ? ' selected' : ''}>${escapeMetaTexto(f)}</option>`).join('');
+
+            document.body.insertAdjacentHTML('beforeend', `
+                <div id="modal-editar-lancamento" class="fixed inset-0 z-[100] flex items-center justify-center bg-ink/55 p-4 backdrop-blur-sm" onclick="if(event.target===this) fecharEdicaoLancamento()">
+                    <section class="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-section bg-surface shadow-raised" role="dialog" aria-modal="true" aria-labelledby="titulo-editar-lancamento">
+                        <header class="border-b border-line bg-ink px-5 py-4 text-white">
+                            <p class="text-[10px] font-bold uppercase tracking-[.18em] text-copper-mark">Registros financeiros</p>
+                            <h2 id="titulo-editar-lancamento" class="mt-1 font-display text-xl">Editar lançamento</h2>
+                        </header>
+                        <div class="space-y-4 p-5">
+                            ${travado ? `<p class="rounded-card bg-warning-soft p-3 text-[11px] leading-relaxed text-warning">Faz parte de uma operação de PIX no crédito. Data, descrição, categoria, valor e observação são editáveis; forma de pagamento e parcelas ficam travadas para não desmontar o par entrada/dívida.</p>` : ''}
+                            <div class="grid grid-cols-2 gap-3">
+                                <div><label for="edit-lan-data" class="${rotulo}">Data</label><input type="date" id="edit-lan-data" class="${campo}" value="${escapeMetaTexto(item.data || '')}"></div>
+                                <div><label for="edit-lan-valor" class="${rotulo}">Valor total (R$)</label><input type="number" id="edit-lan-valor" min="0.01" step="0.01" class="${campo}" value="${Number(item.valor) || ''}"></div>
+                            </div>
+                            <div><label for="edit-lan-descricao" class="${rotulo}">Descrição</label><input type="text" id="edit-lan-descricao" class="${campo}" value="${escapeMetaTexto(item.descricao || '')}"></div>
+                            <div><label for="edit-lan-categoria" class="${rotulo}">Categoria</label><select id="edit-lan-categoria" class="${campo}">${opcoesCategoria}</select></div>
+                            ${travado ? '' : `
+                            <div class="grid grid-cols-2 gap-3">
+                                <div><label for="edit-lan-forma" class="${rotulo}">Forma de pagamento</label><select id="edit-lan-forma" class="${campo}">${opcoesForma}</select></div>
+                                <div><label for="edit-lan-parcelas" class="${rotulo}">Parcelas</label><input type="number" id="edit-lan-parcelas" min="1" max="60" class="${campo}" value="${Number(item.parcelas) || 1}"></div>
+                            </div>`}
+                            <div><label for="edit-lan-obs" class="${rotulo}">Observações</label><input type="text" id="edit-lan-obs" class="${campo}" value="${escapeMetaTexto(item.obs || '')}"></div>
+                        </div>
+                        <footer class="flex justify-end gap-2 border-t border-line px-5 py-4">
+                            <button type="button" onclick="fecharEdicaoLancamento()" class="min-h-[44px] rounded-field bg-surface-sunken px-4 text-xs font-semibold text-ink-soft hover:bg-line">Cancelar</button>
+                            <button type="button" onclick="salvarEdicaoLancamento(&quot;${item.id}&quot;)" class="min-h-[44px] rounded-field bg-copper px-4 text-xs font-semibold text-white hover:bg-copper-mark">Salvar alterações</button>
+                        </footer>
+                    </section>
+                </div>`);
+            document.getElementById('edit-lan-descricao')?.focus();
         }
 
         function deletarLancamento(id) {
@@ -2368,19 +2713,29 @@
             const item = lancamentos.find(item => mesmoId(item.id, id));
             if (!item) return;
 
+            // Uma operação de PIX no crédito são dois registros ligados por
+            // operacaoId. Apagar só um deixava o outro órfão.
+            const irmaos = item.operacaoId
+                ? lancamentos.filter(i => i.operacaoId && mesmoId(i.operacaoId, item.operacaoId))
+                : [item];
+
             const descricao = item.descricao ? `"${item.descricao}"` : 'este lançamento';
             const valor = `R$ ${Number(item.valor || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
+            const mensagem = irmaos.length > 1
+                ? `Este lançamento faz parte de uma operação de PIX no crédito. Excluir remove os ${irmaos.length} registros da operação — a entrada e a dívida no cartão. Esta ação não pode ser desfeita.`
+                : `Excluir ${descricao} de ${valor}? Esta ação não pode ser desfeita.`;
 
             openConfirmModal(
-                "Excluir lançamento",
-                `Excluir ${descricao} de ${valor}? Esta ação não pode ser desfeita.`,
+                irmaos.length > 1 ? "Excluir operação completa" : "Excluir lançamento",
+                mensagem,
                 () => {
-                    lancamentos = lancamentos.filter(item => !mesmoId(item.id, id));
+                    const idsParaRemover = new Set(irmaos.map(i => String(i.id)));
+                    lancamentos = lancamentos.filter(i => !idsParaRemover.has(String(i.id)));
                     salvarLocalStorage();
                     atualizarControlesCaixa();
                     renderizarTabelas();
                     reconstruirGraficos();
-                    showToast("Lançamento removido.", "success");
+                    showToast(irmaos.length > 1 ? "Operação removida por completo." : "Lançamento removido.", "success");
                 }
             );
         }
@@ -2401,22 +2756,67 @@
         }
 
         // --- ATUALIZAR CARD DE CONTROLES DE CAIXA REATIVO ---
-        function atualizarControlesCaixa() {
-            let saldoAcumuladoFiltro = configuracoes.saldoInicial;
-            const formasSaidaCaixaReal = ['PIX', 'Transferência', 'Boleto', 'Cartão de Débito', 'Dinheiro'];
+        // Saldo em caixa até o fim do mês selecionado.
+        //
+        // O erro anterior: gasto no cartão e financiamento não estavam na lista
+        // de "saídas de caixa" e não saíam em mês nenhum, porque não existia o
+        // conceito de pagar a fatura. O saldo só crescia, e os próprios cards da
+        // tela não fechavam entre si (caixa 6.300 onde receitas menos despesas
+        // davam 5.820 — a diferença eram exatamente as parcelas de cartão).
+        //
+        // Agora: compra no cartão entra na fatura do ciclo e a fatura inteira
+        // debita o caixa no mês do vencimento. Financiamento debita na parcela.
+        function calcularSaldoEmCaixa(ateAnoMes) {
+            let saldo = Number(configuracoes.saldoInicial) || 0;
+            const formasSaidaDireta = ['PIX', 'Transferência', 'Boleto', 'Cartão de Débito', 'Dinheiro'];
+
+            // O saldo inicial vale a partir da data de referência: lançamentos
+            // anteriores a ela já estão embutidos nele e não devem contar de novo.
+            // Antes esse campo era salvo, exibido e nunca usado em cálculo nenhum.
+            const referencia = (configuracoes.dataInicial || '').substring(0, 7);
 
             lancamentos.forEach(item => {
-                const itemAnoMes = item.data.substring(0, 7);
-                if (itemAnoMes <= mesSelecionadoGeral) {
-                    if (item.tipo === 'Receita') {
-                        saldoAcumuladoFiltro += item.valor;
-                    } else if (item.tipo === 'Despesa') {
-                        if (formasSaidaCaixaReal.includes(item.forma)) {
-                            saldoAcumuladoFiltro -= item.valor;
-                        }
-                    }
-                }
+                const itemAnoMes = String(item.data || '').substring(0, 7);
+                if (!itemAnoMes || itemAnoMes > ateAnoMes) return;
+                if (referencia && itemAnoMes < referencia) return;
+                if (item.tipo === 'Receita') saldo += Number(item.valor) || 0;
+                else if (item.tipo === 'Despesa' && formasSaidaDireta.includes(item.forma)) saldo -= Number(item.valor) || 0;
             });
+
+            // Parcelas de cartão: saem no mês em que a fatura do ciclo vence.
+            // Financiamento: sai na própria parcela, não tem fatura.
+            const { projDespesas } = calcularProjecaoMensalTotal({ anoBase: null });
+            projDespesas.forEach(mes => {
+                mes.itens.forEach(it => {
+                    if (it.tipo === 'Fatura Cartão') {
+                        const mesPagamento = mesVencimentoFatura(mes.anoMes, it.card);
+                        if (mesPagamento && mesPagamento <= ateAnoMes) saldo -= Number(it.valor) || 0;
+                    } else if (it.forma === 'Financiamento' && mes.anoMes <= ateAnoMes) {
+                        saldo -= Number(it.valor) || 0;
+                    }
+                });
+            });
+
+            return saldo;
+        }
+
+        // Total já gasto no cartão cuja fatura ainda não venceu no mês de
+        // referência — o compromisso que o saldo sozinho não mostra.
+        function calcularComprometidoEmFaturas(aPartirDeAnoMes) {
+            let total = 0;
+            const { projDespesas } = calcularProjecaoMensalTotal({ anoBase: null });
+            projDespesas.forEach(mes => {
+                mes.itens.forEach(it => {
+                    if (it.tipo !== 'Fatura Cartão') return;
+                    const mesPagamento = mesVencimentoFatura(mes.anoMes, it.card);
+                    if (mesPagamento && mesPagamento > aPartirDeAnoMes) total += Number(it.valor) || 0;
+                });
+            });
+            return total;
+        }
+
+        function atualizarControlesCaixa() {
+            const saldoAcumuladoFiltro = calcularSaldoEmCaixa(mesSelecionadoGeral);
 
             const { projDespesas, projReceitas } = calcularProjecaoMensalTotal();
             const despesasMes = projDespesas.find(m => m.anoMes === mesSelecionadoGeral) || { total: 0, itens: [] };
@@ -2454,6 +2854,16 @@
             const labelMesAbrev = `${mesesNomesAbrev[pts[1]]}/${pts[0].slice(2)}`;
 
             const cCaixa = document.getElementById('dash-card-caixa'); if (cCaixa) cCaixa.innerText = `R$ ${saldoAcumuladoFiltro.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
+
+            const comprometido = calcularComprometidoEmFaturas(mesSelecionadoGeral);
+            const cComp = document.getElementById('dash-card-comprometido');
+            if (cComp) cComp.innerText = `R$ ${comprometido.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
+            const cLivre = document.getElementById('dash-card-livre');
+            if (cLivre) {
+                cLivre.textContent = comprometido > 0
+                    ? `Sobram R$ ${(saldoAcumuladoFiltro - comprometido).toLocaleString('pt-BR', { minimumFractionDigits: 2 })} depois de quitar as faturas em aberto.`
+                    : 'Nenhuma fatura em aberto para os próximos meses.';
+            }
             const cRec = document.getElementById('dash-card-receitas'); if (cRec) cRec.innerText = `R$ ${totalReceitasMes.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
             const cDes = document.getElementById('dash-card-despesas'); if (cDes) cDes.innerText = `R$ ${totalDespesasMes.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
             const cCre = document.getElementById('dash-card-credito'); if (cCre) cCre.innerText = `R$ ${totalCreditoMes.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
@@ -2493,6 +2903,34 @@
             return lista;
         }
 
+        // Todos os meses que os dados alcançam, da primeira data lançada até o
+        // vencimento da última parcela. Usada só pelo saldo acumulado, por isso
+        // NÃO toca em listaProjecaoMesesGlobal (que controla os seletores da tela).
+        function gerarListaProjecaoCompleta() {
+            const mesesAbreviados = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
+            const datas = lancamentos.map(i => String(i.data || '')).filter(Boolean).sort();
+            if (!datas.length) return [];
+
+            const primeiro = new Date(datas[0] + 'T00:00:00');
+            const ultimo = new Date(datas[datas.length - 1] + 'T00:00:00');
+            // Margem para as parcelas mais longas e para o vencimento da fatura.
+            const maxParcelas = lancamentos.reduce((m, i) => Math.max(m, Number(i.parcelas) || 1), 1);
+            const fim = new Date(ultimo.getFullYear(), ultimo.getMonth() + maxParcelas + 2, 1);
+
+            const lista = [];
+            const cursor = new Date(primeiro.getFullYear(), primeiro.getMonth() - 1, 1);
+            while (cursor <= fim) {
+                lista.push({
+                    anoMes: `${cursor.getFullYear()}-${String(cursor.getMonth() + 1).padStart(2, '0')}`,
+                    rotulo: mesesAbreviados[cursor.getMonth()],
+                    mesIdx: cursor.getMonth(),
+                    ano: cursor.getFullYear()
+                });
+                cursor.setMonth(cursor.getMonth() + 1);
+            }
+            return lista;
+        }
+
         function atualizarSeletorAnos() {
             let anosDisponiveis = new Set();
             anosDisponiveis.add(new Date().getFullYear().toString());
@@ -2521,8 +2959,29 @@
             reconstruirGraficos();
         }
 
-        function calcularProjecaoMensalTotal() {
-            const meses = gerarListaProjecaoMeses(anoSelecionadoDashboard);
+        // Divide um total em N parcelas sem perder nem criar centavo: as N-1
+        // primeiras são arredondadas e a última absorve a diferença.
+        //
+        // Antes era parseFloat((valor / parcelas).toFixed(2)) repetido N vezes,
+        // então R$ 100 em 6x virava 6 x 16,67 = R$ 100,02 e R$ 100 em 3x virava
+        // 3 x 33,33 = R$ 99,99. A soma das parcelas nunca batia com o total.
+        function dividirEmParcelas(valorTotal, quantidade) {
+            const total = Math.round((Number(valorTotal) || 0) * 100);
+            const n = Math.max(1, Math.floor(Number(quantidade) || 1));
+            const base = Math.floor(total / n);
+            const resto = total - base * n;
+            // Os centavos que sobram vão de um em um para as primeiras parcelas,
+            // como fazem as operadoras. R$ 100 em 6x = 16,67 x4 + 16,66 x2.
+            return Array.from({ length: n }, (_, i) => (base + (i < resto ? 1 : 0)) / 100);
+        }
+
+        // Quando chamada sem argumento, projeta os 12 meses do ano selecionado no
+        // painel. Com { anoBase: null } cobre todos os meses que existem nos
+        // dados — o saldo acumulado precisa disso para não perder faturas que
+        // vencem na virada do ano.
+        function calcularProjecaoMensalTotal(opcoes) {
+            const cobrirTudo = opcoes && opcoes.anoBase === null;
+            const meses = cobrirTudo ? gerarListaProjecaoCompleta() : gerarListaProjecaoMeses(anoSelecionadoDashboard);
             let projDespesas = meses.map(m => ({ ...m, total: 0, itens: [] }));
             let projReceitas = meses.map(m => ({ ...m, total: 0, itens: [] }));
 
@@ -2538,14 +2997,14 @@
                         }
                     } else if (item.prazoTipo === 'A Prazo') {
                         let dtInicio = new Date(item.data + 'T00:00:00');
-                        let valorParcela = parseFloat((item.valor / item.parcelas).toFixed(2));
+                        const valoresParcelas = dividirEmParcelas(item.valor, item.parcelas);
                         for (let p = 0; p < item.parcelas; p++) {
                             let dParcela = new Date(dtInicio.getFullYear(), dtInicio.getMonth() + p, 1);
                             let anoMesP = `${dParcela.getFullYear()}-${String(dParcela.getMonth() + 1).padStart(2, '0')}`;
                             let mesProj = projReceitas.find(m => m.anoMes === anoMesP);
                             if (mesProj) {
-                                mesProj.total += valorParcela;
-                                mesProj.itens.push({ descricao: `${item.descricao} (${p+1}/${item.parcelas})`, category: item.categoria, tipo: 'Parcela', valor: valorParcela, forma: item.forma });
+                                mesProj.total += valoresParcelas[p];
+                                mesProj.itens.push({ descricao: `${item.descricao} (${p+1}/${item.parcelas})`, category: item.categoria, tipo: 'Parcela', valor: valoresParcelas[p], forma: item.forma });
                             }
                         }
                     }
@@ -2556,16 +3015,16 @@
                     if (isSantander || isBradesco) {
                         const cardType = isBradesco ? 'Bradesco' : 'Santander';
                         let totalParcelas = item.parcelas || 1;
-                        let valorParcela = parseFloat((item.valor / totalParcelas).toFixed(2));
+                        const valoresParcelas = dividirEmParcelas(item.valor, totalParcelas);
 
                         for (let p = 0; p < totalParcelas; p++) {
                             let rMes = obterMesCicloCartao(item.data, p, cardType);
                             let mesProj = projDespesas.find(m => m.anoMes === rMes);
                             if (mesProj) {
-                                mesProj.total += valorParcela;
+                                mesProj.total += valoresParcelas[p];
                                 mesProj.itens.push({ 
                                     descricao: totalParcelas > 1 ? `${item.descricao} (${p+1}/${totalParcelas})` : item.descricao, 
-                                    category: item.categoria, tipo: 'Fatura Cartão', valor: valorParcela, card: cardType,
+                                    category: item.categoria, tipo: 'Fatura Cartão', valor: valoresParcelas[p], card: cardType,
                                     isPixCreditoDespesa: item.isPixCreditoDespesa, forma: item.forma
                                 });
                             }
@@ -2581,14 +3040,14 @@
                             }
                         } else if (item.prazoTipo === 'A Prazo') {
                             let dtInicio = new Date(item.data + 'T00:00:00');
-                            let valorParcela = parseFloat((item.valor / item.parcelas).toFixed(2));
+                            const valoresParcelas = dividirEmParcelas(item.valor, item.parcelas);
                             for (let p = 0; p < item.parcelas; p++) {
                                 let dParcela = new Date(dtInicio.getFullYear(), dtInicio.getMonth() + p, 1);
                                 let d_anoMesP = `${dParcela.getFullYear()}-${String(dParcela.getMonth() + 1).padStart(2, '0')}`;
                                 let mesProj = projDespesas.find(m => m.anoMes === d_anoMesP);
                                 if (mesProj) {
-                                    mesProj.total += valorParcela;
-                                    mesProj.itens.push({ descricao: `${item.descricao} (${p+1}/${item.parcelas})`, category: item.categoria, tipo: 'Parcela', valor: valorParcela, forma: item.forma });
+                                    mesProj.total += valoresParcelas[p];
+                                    mesProj.itens.push({ descricao: `${item.descricao} (${p+1}/${item.parcelas})`, category: item.categoria, tipo: 'Parcela', valor: valoresParcelas[p], forma: item.forma });
                                 }
                             }
                         }
@@ -2900,14 +3359,14 @@
                     if (isSantander || isBradesco) {
                         const cardType = isBradesco ? 'Bradesco' : 'Santander';
                         let totalParcelas = item.parcelas || 1;
-                        let valorParcela = parseFloat((item.valor / totalParcelas).toFixed(2));
+                        const valoresParcelas = dividirEmParcelas(item.valor, totalParcelas);
 
                         for (let p = 0; p < totalParcelas; p++) {
                             let rMes = obterMesCicloCartao(item.data, p, cardType);
                             let idx = meses.findIndex(m => m.anoMes === rMes);
                             if (idx !== -1) {
-                                if (cardType === 'Santander') faturasSantander[idx] += valorParcela;
-                                else faturasBradesco[idx] += valorParcela;
+                                if (cardType === 'Santander') faturasSantander[idx] += valoresParcelas[p];
+                                else faturasBradesco[idx] += valoresParcelas[p];
                             }
                         }
                     }
