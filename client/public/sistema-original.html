@@ -415,6 +415,31 @@
         </header>
 
         <!-- CONTEÚDO PRINCIPAL -->
+        <!-- AVISOS DE INTEGRIDADE DOS DADOS -->
+        <div class="mx-auto w-full max-w-[1320px] space-y-2 px-3 pt-4 empty:hidden sm:px-6">
+            <div id="aviso-persistencia" class="hidden rounded-card bg-negative-soft p-4 shadow-border" role="alert">
+                <div class="flex items-start gap-3">
+                    <i data-lucide="alert-triangle" class="mt-0.5 h-4 w-4 shrink-0 text-negative"></i>
+                    <div class="min-w-0">
+                        <h2 class="font-display text-sm uppercase tracking-[.08em] text-negative">Os dados não estão sendo salvos</h2>
+                        <p data-texto class="mt-1 text-xs leading-relaxed text-negative/85"></p>
+                    </div>
+                </div>
+            </div>
+            <div id="aviso-backup" class="hidden rounded-card bg-warning-soft p-4 shadow-border">
+                <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div class="flex items-start gap-3">
+                        <i data-lucide="hard-drive-download" class="mt-0.5 h-4 w-4 shrink-0 text-warning"></i>
+                        <div class="min-w-0">
+                            <h2 class="font-display text-sm uppercase tracking-[.08em] text-warning">Faça uma cópia de segurança</h2>
+                            <p data-texto class="mt-1 text-xs leading-relaxed text-warning/85"></p>
+                        </div>
+                    </div>
+                    <button onclick="exportarBackupDados()" class="min-h-[44px] shrink-0 rounded-field bg-warning px-4 text-xs font-semibold text-white hover:opacity-90">Exportar agora</button>
+                </div>
+            </div>
+        </div>
+
         <main class="mx-auto w-full max-w-[1320px] flex-1 space-y-4 p-3 pt-6 sm:p-6 sm:pt-8">
             
             <!-- ================= ABA 1: CONFIGURAÇÕES ================= -->
@@ -519,6 +544,9 @@
                                 <input type="file" id="input-importar-backup" onchange="importarBackupDados(this)" accept=".json" class="hidden">
                                 <button onclick="document.getElementById('input-importar-backup').click()" class="w-full bg-surface-sunken hover:bg-surface-sunken text-ink font-medium py-2.5 px-3 rounded-field transition duration-150 flex items-center justify-center gap-2 text-xs min-h-[44px]">
                                     <i data-lucide="upload" class="w-3.5 h-3.5"></i> Importar Arquivo (.json)
+                                </button>
+                                <button id="btn-desfazer-importacao" onclick="desfazerImportacao()" class="hidden min-h-[44px] w-full items-center justify-center gap-2 rounded-field px-3 py-2.5 text-xs font-medium text-copper hover:bg-copper-soft">
+                                    <i data-lucide="undo-2" class="h-3.5 w-3.5"></i> Desfazer última importação
                                 </button>
                             </div>
                         </div>
@@ -1108,13 +1136,25 @@
             console.warn("LocalStorage bloqueado no celular por restrições de sandbox. Ativando o Fail-Safe em memória temporária.");
         }
 
+        // Estado da persistência, para a interface poder avisar em vez de fingir
+        // que salvou. Antes, quota estourada ou navegador restrito produziam a
+        // mesma experiência de sucesso: o toast verde aparecia igual e o erro ia
+        // só para o console, que ninguém abre.
+        let falhaDePersistencia = null;
+
         function safeSave(key, value) {
-            if (isLocalStorageAvailable) {
-                try {
-                    localStorage.setItem(key, JSON.stringify(value));
-                } catch(e) {
-                    console.error("Erro ao salvar no LocalStorage", e);
-                }
+            if (!isLocalStorageAvailable) {
+                falhaDePersistencia = 'bloqueado';
+                return false;
+            }
+            try {
+                localStorage.setItem(key, JSON.stringify(value));
+                if (falhaDePersistencia === 'quota') falhaDePersistencia = null;
+                return true;
+            } catch (e) {
+                console.error("Erro ao salvar no LocalStorage", e);
+                falhaDePersistencia = 'quota';
+                return false;
             }
         }
 
@@ -1313,9 +1353,44 @@
         function mesmoId(a, b) { return String(a) === String(b); }
 
         function salvarLocalStorage() {
-            safeSave('fin_configuracoes_v2', configuracoes);
-            safeSave('fin_lancamentos_v2', lancamentos);
-            safeSave('fin_metas_v1', metas);
+            const ok = [
+                safeSave('fin_configuracoes_v2', configuracoes),
+                safeSave('fin_lancamentos_v2', lancamentos),
+                safeSave('fin_metas_v1', metas)
+            ].every(Boolean);
+            atualizarAvisoPersistencia();
+            return ok;
+        }
+
+        // Faixa fixa no topo quando os dados NÃO estão sendo gravados. É o único
+        // caso em que o app precisa interromper o usuário: tudo que ele digitar
+        // se perde ao recarregar, e antes disso não havia nenhum sinal na tela.
+        function atualizarAvisoPersistencia() {
+            const el = document.getElementById('aviso-persistencia');
+            if (!el) return;
+            if (!falhaDePersistencia) { el.classList.add('hidden'); return; }
+            const texto = falhaDePersistencia === 'bloqueado'
+                ? 'Este navegador está bloqueando o armazenamento local (aba anônima ou restrição do sistema). Você pode usar o sistema normalmente, mas os dados somem ao recarregar a página. Exporte um backup antes de sair.'
+                : 'O armazenamento do navegador está cheio e os últimos lançamentos podem não ter sido gravados. Exporte um backup agora e apague registros antigos.';
+            el.querySelector('[data-texto]').textContent = texto;
+            el.classList.remove('hidden');
+        }
+
+        // Lembrete de backup: sem servidor, o backup manual é a única cópia que
+        // existe. Aparece depois de 14 dias sem exportar.
+        const DIAS_ENTRE_LEMBRETES_DE_BACKUP = 14;
+
+        function atualizarLembreteBackup() {
+            const el = document.getElementById('aviso-backup');
+            if (!el) return;
+            if (!lancamentos.length) { el.classList.add('hidden'); return; }
+            const ultimo = safeLoad('fin_ultimo_backup', null);
+            const dias = ultimo ? Math.floor((Date.now() - new Date(ultimo).getTime()) / 86400000) : null;
+            if (dias !== null && dias < DIAS_ENTRE_LEMBRETES_DE_BACKUP) { el.classList.add('hidden'); return; }
+            el.querySelector('[data-texto]').textContent = dias === null
+                ? 'Você ainda não exportou nenhum backup. Os dados existem só neste navegador — limpar o cache apaga tudo.'
+                : `Seu último backup foi há ${dias} dias. Os dados existem só neste navegador.`;
+            el.classList.remove('hidden');
         }
 
         // --- EXPORTAÇÃO DE BACKUPS ---
@@ -1326,16 +1401,53 @@
                 const downloadAnchor = document.createElement('a');
                 const dataAtual = new Date().toISOString().substring(0, 10);
                 
+                // O nome do arquivo carregava o nome da pessoa; agora sai neutro.
                 downloadAnchor.setAttribute("href", dataStr);
-                downloadAnchor.setAttribute("download", `backup_financeiro_erin_${dataAtual}.json`);
+                downloadAnchor.setAttribute("download", `backup-gestao-financeira-${dataAtual}.json`);
                 document.body.appendChild(downloadAnchor);
                 downloadAnchor.click();
                 downloadAnchor.remove();
-                
+
+                safeSave('fin_ultimo_backup', new Date().toISOString());
+                atualizarLembreteBackup();
                 showToast("Cópia de segurança exportada!", "success");
             } catch (e) {
                 showToast("Erro ao tentar gerar arquivo de backup.", "error");
             }
+        }
+
+        // A validação anterior era só "as duas chaves existem e são truthy".
+        // Um arquivo com configuracoes: {} passava, era GRAVADO no localStorage
+        // antes de renderizar, e então a tela quebrava — sem caminho de volta
+        // pela interface, porque o dado corrompido já estava salvo.
+        function validarBackup(dados) {
+            const problemas = [];
+            if (!dados || typeof dados !== 'object') return ['O arquivo não contém um backup válido.'];
+
+            if (!Array.isArray(dados.lancamentos)) {
+                problemas.push('A lista de lançamentos está ausente ou não é uma lista.');
+            } else {
+                const invalidos = dados.lancamentos.filter(i =>
+                    !i || typeof i !== 'object' ||
+                    typeof i.data !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(i.data) ||
+                    !Number.isFinite(Number(i.valor)) ||
+                    (i.tipo !== 'Receita' && i.tipo !== 'Despesa')
+                );
+                if (invalidos.length) problemas.push(`${invalidos.length} de ${dados.lancamentos.length} lançamentos têm data, valor ou tipo inválidos.`);
+            }
+
+            const c = dados.configuracoes;
+            if (!c || typeof c !== 'object') problemas.push('As configurações estão ausentes.');
+            else {
+                if (!Number.isFinite(Number(c.saldoInicial))) problemas.push('O saldo inicial não é um número.');
+                if (!Array.isArray(c.categorias) || !c.categorias.length) problemas.push('A lista de categorias está ausente ou vazia.');
+                ['santander', 'bradesco'].forEach(cartao => {
+                    if (!c[cartao] || typeof c[cartao] !== 'object') problemas.push(`Faltam os parâmetros do cartão ${cartao}.`);
+                });
+            }
+
+            if (dados.metas !== undefined && !Array.isArray(dados.metas)) problemas.push('As metas não estão em formato de lista.');
+            return problemas;
         }
 
         function importarBackupDados(input) {
@@ -1344,37 +1456,82 @@
 
             const reader = new FileReader();
             reader.onload = function(e) {
+                let dadosImportados;
                 try {
-                    const dadosImportados = JSON.parse(e.target.result);
-                    if (dadosImportados.configuracoes && dadosImportados.lancamentos) {
-                        openConfirmModal(
-                            "Substituir Dados Atuais?",
-                            "Deseja realmente importar este backup? Isto irá substituir todos os dados ativos.",
-                            () => {
-                                configuracoes = dadosImportados.configuracoes;
-                                lancamentos = dadosImportados.lancamentos;
-                                metas = Array.isArray(dadosImportados.metas) ? dadosImportados.metas : [];
-                                
-                                salvarLocalStorage();
-                                carregarConfiguracoesEmTela();
-                                atualizarCategoriasSelect();
-                                renderizarTabelas();
-                                atualizarControlesCaixa();
-                                reconstruirGraficos();
-                                renderizarMetas();
-                                
-                                showToast("Backup restaurado!", "success");
-                            }
-                        );
-                    } else {
-                        showToast("Arquivo inválido para o sistema.", "error");
-                    }
+                    dadosImportados = JSON.parse(e.target.result);
                 } catch (err) {
-                    showToast("Falha crítica ao carregar backup.", "error");
+                    showToast("O arquivo não é um JSON válido.", "error");
+                    return;
                 }
+
+                const problemas = validarBackup(dadosImportados);
+                if (problemas.length) {
+                    showToast(`Backup recusado: ${problemas[0]}`, "error");
+                    console.warn('Problemas encontrados no backup:', problemas);
+                    return;
+                }
+
+                const qtd = dadosImportados.lancamentos.length;
+                const emitido = dadosImportados.exportadoEm ? formatarDataBr(String(dadosImportados.exportadoEm).substring(0, 10)) : 'data desconhecida';
+
+                openConfirmModal(
+                    "Substituir todos os dados?",
+                    `Este backup tem ${qtd} lançamento(s) e foi gerado em ${emitido}. Ele substitui os ${lancamentos.length} lançamento(s) atuais. Guardo uma cópia do estado anterior para você poder desfazer.`,
+                    () => {
+                        // Cópia do estado anterior antes de tocar em qualquer coisa:
+                        // um clique errado apagava o histórico inteiro sem volta.
+                        safeSave('fin_backup_antes_da_importacao', { configuracoes, lancamentos, metas, salvoEm: new Date().toISOString() });
+
+                        configuracoes = dadosImportados.configuracoes;
+                        lancamentos = dadosImportados.lancamentos;
+                        metas = Array.isArray(dadosImportados.metas) ? dadosImportados.metas : [];
+
+                        salvarLocalStorage();
+                        carregarConfiguracoesEmTela();
+                        atualizarCategoriasSelect();
+                        renderizarTabelas();
+                        atualizarControlesCaixa();
+                        reconstruirGraficos();
+                        renderizarMetas();
+                        atualizarLembreteBackup();
+                        atualizarBotaoDesfazerImportacao();
+
+                        showToast(`Backup restaurado: ${qtd} lançamento(s).`, "success");
+                    }
+                );
             };
             reader.readAsText(file);
             input.value = "";
+        }
+
+        function atualizarBotaoDesfazerImportacao() {
+            const btn = document.getElementById('btn-desfazer-importacao');
+            if (!btn) return;
+            btn.classList.toggle('hidden', !safeLoad('fin_backup_antes_da_importacao', null));
+        }
+
+        function desfazerImportacao() {
+            const anterior = safeLoad('fin_backup_antes_da_importacao', null);
+            if (!anterior) { showToast('Não há importação para desfazer.', 'error'); return; }
+            openConfirmModal(
+                'Desfazer importação',
+                `Voltar ao estado de antes da importação, com ${(anterior.lancamentos || []).length} lançamento(s)?`,
+                () => {
+                    configuracoes = anterior.configuracoes;
+                    lancamentos = anterior.lancamentos;
+                    metas = Array.isArray(anterior.metas) ? anterior.metas : [];
+                    if (isLocalStorageAvailable) localStorage.removeItem('fin_backup_antes_da_importacao');
+                    salvarLocalStorage();
+                    carregarConfiguracoesEmTela();
+                    atualizarCategoriasSelect();
+                    renderizarTabelas();
+                    atualizarControlesCaixa();
+                    reconstruirGraficos();
+                    renderizarMetas();
+                    atualizarBotaoDesfazerImportacao();
+                    showToast('Estado anterior restaurado.', 'success');
+                }
+            );
         }
 
         // --- PARÂMETROS E CONTROLES ---
@@ -1788,6 +1945,9 @@
             atualizarCategoriasSelect();
             renderizarTabelas();
             atualizarControlesCaixa();
+            atualizarAvisoPersistencia();
+            atualizarLembreteBackup();
+            atualizarBotaoDesfazerImportacao();
             switchTab('dashboard');
         }
 
