@@ -487,47 +487,21 @@
                         </button>
                     </div>
 
-                    <!-- Configuração do Ciclo dos Cartões -->
-                    <div class="bg-surface-sunken p-4 rounded-field border border-line space-y-4">
-                        <h3 class="font-semibold text-ink flex items-center gap-2 border-b pb-2 mb-2 text-sm">
-                            <i data-lucide="credit-card" class="w-4 h-4 text-negative"></i> Ciclos dos Cartões de Crédito
+                    <!-- Cartões de crédito: lista editável.
+                         Eram dois blocos fixos, Santander e Bradesco, escritos à mão
+                         no HTML e espalhados por 72 linhas do arquivo. -->
+                    <div class="space-y-4 rounded-field bg-surface-sunken p-4 shadow-border">
+                        <h3 class="mb-2 flex items-center gap-2 border-b border-line pb-2 text-sm font-semibold text-ink">
+                            <i data-lucide="credit-card" class="h-4 w-4 text-copper"></i> Cartões de crédito
                         </h3>
-                        
-                        <!-- Santander -->
-                        <div class="mb-4 border-b border-line pb-4">
-                            <span class="mb-2 flex items-center gap-1.5 text-xs font-bold text-negative">
-                                <span class="h-2.5 w-2.5 rounded-full bg-negative"></span> Cartão Santander
-                            </span>
-                            <div class="grid grid-cols-2 gap-2">
-                                <div>
-                                    <label for="cfg-santander-fim" class="mb-1 block text-[9px] font-bold uppercase tracking-wider text-muted">Fechamento</label>
-                                    <input type="number" id="cfg-santander-fim" value="6" min="1" max="31" oninput="atualizarResumoCiclo()" class="min-h-[44px] w-full rounded-field bg-surface px-2 text-center text-ink shadow-border focus:shadow-border-hover">
-                                </div>
-                                <div>
-                                    <label for="cfg-santander-vencimento" class="mb-1 block text-[9px] font-bold uppercase tracking-wider text-muted">Vencimento</label>
-                                    <input type="number" id="cfg-santander-vencimento" value="12" min="1" max="31" oninput="atualizarResumoCiclo()" class="min-h-[44px] w-full rounded-field bg-surface px-2 text-center text-ink shadow-border focus:shadow-border-hover">
-                                </div>
-                            </div>
-                            <p id="resumo-ciclo-santander" class="mt-2 text-[11px] leading-relaxed text-muted"></p>
-                        </div>
 
-                        <!-- Bradesco -->
-                        <div>
-                            <span class="mb-2 flex items-center gap-1.5 text-xs font-bold text-teal">
-                                <span class="h-2.5 w-2.5 rounded-full bg-teal"></span> Cartão Bradesco
-                            </span>
-                            <div class="grid grid-cols-2 gap-2">
-                                <div>
-                                    <label for="cfg-bradesco-fim" class="mb-1 block text-[9px] font-bold uppercase tracking-wider text-muted">Fechamento</label>
-                                    <input type="number" id="cfg-bradesco-fim" value="9" min="1" max="31" oninput="atualizarResumoCiclo()" class="min-h-[44px] w-full rounded-field bg-surface px-2 text-center text-ink shadow-border focus:shadow-border-hover">
-                                </div>
-                                <div>
-                                    <label for="cfg-bradesco-vencimento" class="mb-1 block text-[9px] font-bold uppercase tracking-wider text-muted">Vencimento</label>
-                                    <input type="number" id="cfg-bradesco-vencimento" value="15" min="1" max="31" oninput="atualizarResumoCiclo()" class="min-h-[44px] w-full rounded-field bg-surface px-2 text-center text-ink shadow-border focus:shadow-border-hover">
-                                </div>
-                            </div>
-                            <p id="resumo-ciclo-bradesco" class="mt-2 text-[11px] leading-relaxed text-muted"></p>
-                        </div>
+                        <div id="lista-cartoes" class="space-y-3"></div>
+
+                        <div id="aviso-cartoes-orfaos" class="hidden rounded-field bg-warning-soft p-3 text-[11px] leading-relaxed text-warning"></div>
+
+                        <button onclick="adicionarCartao()" class="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-field bg-surface px-3 text-xs font-semibold text-copper shadow-border hover:bg-copper-soft">
+                            <i data-lucide="plus" class="h-3.5 w-3.5"></i> Adicionar cartão
+                        </button>
                     </div>
 
                     <!-- Categorias -->
@@ -661,8 +635,7 @@
                             <div>
                                 <label for="cre-cartao" class="block text-xs font-semibold text-teal mb-1">Vincular ao Cartão</label>
                                 <select id="cre-cartao" class="w-full bg-surface border border-line rounded-field px-3 py-2.5 text-sm min-h-[44px]">
-                                    <option value="Santander">Santander</option>
-                                    <option value="Bradesco">Bradesco</option>
+                                    
                                 </select>
                             </div>
                             <div>
@@ -1029,7 +1002,7 @@
                 <div class="border border-line rounded-card overflow-hidden shadow-border bg-surface-sunken">
                     <div id="fatura-cartao-header-bg" class="bg-negative-soft border-b border-negative/20 p-3 md:p-4 flex justify-between items-center text-negative">
                         <span id="titulo-fatura-cartao-detalhe" class="font-bold flex items-center gap-2 text-xs md:text-sm">
-                            <i data-lucide="receipt" class="w-4 h-4 text-negative"></i> Detalhe - Santander (Junho/2026)
+                            <i data-lucide="receipt" class="h-4 w-4 text-muted"></i> Detalhe da fatura
                         </span>
                         <span id="fatura-total-cartao-detalhe" class="text-xs md:text-sm font-bold bg-surface text-negative px-3 py-1 rounded-full border border-negative/20">R$ 0,00</span>
                     </div>
@@ -1342,14 +1315,57 @@
         });
 
         // --- SISTEMA E CONFIGURAÇÃO ---
+
+        // Paleta dos cartões. Cada um recebe uma cor distinta ao ser criado, e ela
+        // vale para o gráfico de faturas, o alerta de vencimento e as etiquetas.
+        const CORES_CARTAO = ['#a13030', '#1d4b54', '#a85f3d', '#34765d', '#5b4b8a', '#8f5d1f', '#2f6f7d', '#7a3f5d'];
+
         let configuracoes = safeLoad('fin_configuracoes_v2', {
             saldoInicial: 2000.00,
             dataInicial: "2026-06-01",
             proprietario: "Érin Almeida",
             categorias: ["Alimentação", "Transporte", "Moradia", "Saúde", "Educação", "Lazer", "Outros", "Salário", "Freelancer", "Investimento"],
-            santander: { inicio: 7, fim: 6, vencimento: 12 },
-            bradesco: { inicio: 10, fim: 9, vencimento: 15 }
+            cartoes: [
+                { nome: "Santander", fim: 6, vencimento: 12, cor: CORES_CARTAO[0] },
+                { nome: "Bradesco", fim: 9, vencimento: 15, cor: CORES_CARTAO[1] }
+            ]
         });
+
+        /**
+         * Migra a configuração antiga para a lista de cartões.
+         *
+         * Até aqui os cartões eram dois objetos irmãos fixos, `configuracoes.santander`
+         * e `configuracoes.bradesco`, citados em 72 linhas do arquivo. Abrir um
+         * Nubank não era preencher um campo: era caçar e replicar dezenas de trechos.
+         *
+         * A migração roda uma vez, no boot, sobre os dados já salvos no navegador.
+         * Os lançamentos não mudam: a forma de pagamento continua sendo a string
+         * "Cartão de Crédito - <nome>".
+         */
+        (function migrarCartoesParaLista() {
+            if (Array.isArray(configuracoes.cartoes) && configuracoes.cartoes.length) return;
+
+            const migrados = [];
+            [['Santander', configuracoes.santander], ['Bradesco', configuracoes.bradesco]].forEach(([nome, antigo], i) => {
+                if (!antigo) return;
+                migrados.push({
+                    nome,
+                    fim: Number(antigo.fim) || 1,
+                    vencimento: Number(antigo.vencimento) || 1,
+                    cor: CORES_CARTAO[i % CORES_CARTAO.length]
+                });
+            });
+
+            configuracoes.cartoes = migrados.length ? migrados : [
+                { nome: 'Santander', fim: 6, vencimento: 12, cor: CORES_CARTAO[0] }
+            ];
+            delete configuracoes.santander;
+            delete configuracoes.bradesco;
+
+            // Grava já: sem isto a migração roda de novo a cada abertura e as
+            // chaves antigas ficam para trás no navegador.
+            safeSave('fin_configuracoes_v2', configuracoes);
+        })();
 
         let lancamentos = safeLoad('fin_lancamentos_v2', [
             { id: 1, data: "2026-06-01", tipo: "Receita", categoria: "Salário", descricao: "Recebimento Salário Mensal", valor: 4500.00, forma: "Transferência", obs: "Pagamento integral", prazoTipo: "A Vista", parcelas: 1 },
@@ -1499,9 +1515,15 @@
             else {
                 if (!Number.isFinite(Number(c.saldoInicial))) problemas.push('O saldo inicial não é um número.');
                 if (!Array.isArray(c.categorias) || !c.categorias.length) problemas.push('A lista de categorias está ausente ou vazia.');
-                ['santander', 'bradesco'].forEach(cartao => {
-                    if (!c[cartao] || typeof c[cartao] !== 'object') problemas.push(`Faltam os parâmetros do cartão ${cartao}.`);
-                });
+                // Aceita tanto a lista nova quanto o par antigo: backups gerados
+                // antes da migração continuam válidos.
+                const temLista = Array.isArray(c.cartoes) && c.cartoes.length;
+                const temParAntigo = c.santander && c.bradesco;
+                if (!temLista && !temParAntigo) problemas.push('Faltam os parâmetros dos cartões.');
+                if (temLista) {
+                    const invalidos = c.cartoes.filter(x => !x || typeof x !== 'object' || !x.nome || !Number.isFinite(Number(x.fim)) || !Number.isFinite(Number(x.vencimento)));
+                    if (invalidos.length) problemas.push(`${invalidos.length} cartão(ões) sem nome, fechamento ou vencimento válidos.`);
+                }
             }
 
             if (dados.metas !== undefined && !Array.isArray(dados.metas)) problemas.push('As metas não estão em formato de lista.');
@@ -1600,7 +1622,7 @@
         let anoSelecionadoDashboard = String(_hojeLocal.getFullYear());
         let mesSelecionadoGeral = _mesAtual;
         let mesSelecionadoCartao = _mesAtual;
-        let cartaoSelecionadoFiltro = "Santander"; 
+        let cartaoSelecionadoFiltro = ""; // definido no boot, a partir do primeiro cartão
         let mesFiltroDespesas = "Todos";
         let mesFiltroFormas = "Todos";
 
@@ -1617,8 +1639,8 @@
 
         function abreviarTexto(texto) {
             if (!texto) return "";
-            if (texto.includes("Cartão de Crédito - Santander")) return "C. Santander";
-            if (texto.includes("Cartão de Crédito - Bradesco")) return "C. Bradesco";
+            const nomeCartao = cartaoDaForma(texto);
+            if (nomeCartao) return "C. " + (nomeCartao.length > 10 ? nomeCartao.slice(0, 9) + "." : nomeCartao);
             if (texto.includes("Cartão de Crédito")) return "C. Crédito";
             if (texto.includes("Cartão de Débito")) return "C. Débito";
             if (texto.includes("PIX no Crédito")) return "PIX Créd.";
@@ -1663,10 +1685,10 @@
          *  - false -> entra em fatura de cartão, sai no vencimento
          *  - 'parcela' -> financiamento: sai na própria parcela
          */
-        const FORMAS_DE_PAGAMENTO = [
+        // Formas que não dependem de cartão. As de cartão são geradas a partir
+        // de configuracoes.cartoes, que é uma lista editável pelo usuário.
+        const FORMAS_FIXAS = [
             { valor: 'PIX', rotulo: 'PIX', saiDoCaixaNoAto: true },
-            { valor: 'Cartão de Crédito - Santander', rotulo: 'Cartão de Crédito — Santander', saiDoCaixaNoAto: false, cartao: 'Santander' },
-            { valor: 'Cartão de Crédito - Bradesco', rotulo: 'Cartão de Crédito — Bradesco', saiDoCaixaNoAto: false, cartao: 'Bradesco' },
             { valor: 'Cartão de Débito', rotulo: 'Cartão de Débito', saiDoCaixaNoAto: true },
             { valor: 'Financiamento', rotulo: 'Financiamento', saiDoCaixaNoAto: 'parcela' },
             { valor: 'Dinheiro', rotulo: 'Dinheiro', saiDoCaixaNoAto: true },
@@ -1675,10 +1697,35 @@
             { valor: 'PIX no Crédito', rotulo: 'PIX no Crédito / Antecipação', saiDoCaixaNoAto: true }
         ];
 
-        const formasQueSaemDoCaixaNoAto = () => FORMAS_DE_PAGAMENTO.filter(f => f.saiDoCaixaNoAto === true).map(f => f.valor);
+        // A forma de pagamento grava o nome do cartão dentro da string, e os
+        // lançamentos já salvos usam esse formato. Manter o padrão preserva os
+        // dados existentes sem precisar de migração dos lançamentos.
+        const PREFIXO_CARTAO = 'Cartão de Crédito - ';
+        const formaDoCartao = (nome) => PREFIXO_CARTAO + nome;
+        const cartaoDaForma = (forma) => {
+            const texto = String(forma || '');
+            return texto.startsWith(PREFIXO_CARTAO) ? texto.slice(PREFIXO_CARTAO.length) : null;
+        };
+
+        function listaCartoes() {
+            return Array.isArray(configuracoes.cartoes) ? configuracoes.cartoes : [];
+        }
+
+        function formasDePagamento() {
+            const doCartao = listaCartoes().map(c => ({
+                valor: formaDoCartao(c.nome),
+                rotulo: `Cartão de Crédito — ${c.nome}`,
+                saiDoCaixaNoAto: false,
+                cartao: c.nome
+            }));
+            // Cartões logo depois do PIX, que é a forma mais usada.
+            return [FORMAS_FIXAS[0], ...doCartao, ...FORMAS_FIXAS.slice(1)];
+        }
+
+        const formasQueSaemDoCaixaNoAto = () => formasDePagamento().filter(f => f.saiDoCaixaNoAto === true).map(f => f.valor);
 
         function popularFormasDePagamento() {
-            const opcoes = FORMAS_DE_PAGAMENTO.map(f => `<option value="${escapeMetaTexto(f.valor)}">${escapeMetaTexto(f.rotulo)}</option>`).join('');
+            const opcoes = formasDePagamento().map(f => `<option value="${escapeMetaTexto(f.valor)}">${escapeMetaTexto(f.rotulo)}</option>`).join('');
 
             const doFormulario = document.getElementById('lan-forma');
             if (doFormulario) {
@@ -1696,7 +1743,13 @@
         }
 
         function configDoCartao(cardType) {
-            return cardType === 'Bradesco' ? configuracoes.bradesco : configuracoes.santander;
+            const cartoes = listaCartoes();
+            return cartoes.find(c => c.nome === cardType)
+                // Lançamento de um cartão que foi removido continua precisando de
+                // um ciclo para ser calculado: cai no primeiro cartão, e a tela de
+                // configurações avisa que existem lançamentos órfãos.
+                || cartoes[0]
+                || { nome: cardType || '—', fim: 1, vencimento: 1, cor: '#6f7c7e' };
         }
 
         // O ciclo é identificado pelo mês em que ABRE. Um ciclo que abre em
@@ -1707,18 +1760,18 @@
         // nenhuma — mudar o fechamento de 6 para 28 não alterava nada.
         // Agora o fechamento é a fonte de verdade e "inicio" é derivado dele
         // (abre no dia seguinte ao fechamento), que é como cartão funciona.
-        function obterMesCicloCartao(dataCompra, parcelaNum = 0, cardType = 'Santander') {
+        function obterMesCicloCartao(dataCompra, parcelaNum = 0, cardType) {
             return Regras.mesCicloCartao(dataCompra, parcelaNum, configDoCartao(cardType));
         }
 
         // Data em que a fatura do ciclo "AAAA-MM" efetivamente sai da conta.
         // O ciclo abre no mês MM e vence no mês seguinte, no dia configurado.
         // Meses curtos são tratados: vencimento 31 em fevereiro vira o último dia.
-        function dataVencimentoFatura(anoMesCiclo, cardType = 'Santander') {
+        function dataVencimentoFatura(anoMesCiclo, cardType) {
             return Regras.vencimentoFatura(anoMesCiclo, configDoCartao(cardType));
         }
 
-        function mesVencimentoFatura(anoMesCiclo, cardType = 'Santander') {
+        function mesVencimentoFatura(anoMesCiclo, cardType) {
             return Regras.mesVencimentoFatura(anoMesCiclo, configDoCartao(cardType));
         }
 
@@ -2053,6 +2106,8 @@
             carregarConfiguracoesEmTela();
             aplicarProprietarioNoRodape();
             popularFormasDePagamento();
+            popularSelectCartoes();
+            if (!cartaoSelecionadoFiltro) cartaoSelecionadoFiltro = listaCartoes()[0]?.nome || '';
             atualizarCategoriasSelect();
             renderizarTabelas();
             atualizarControlesCaixa();
@@ -2288,20 +2343,162 @@
 
         // Explica em português o que os dois números fazem, para o usuário não
         // precisar deduzir o comportamento do ciclo a partir de dois campos soltos.
-        function atualizarResumoCiclo() {
-            const meses = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
-            [['santander','resumo-ciclo-santander'],['bradesco','resumo-ciclo-bradesco']].forEach(([chave, elId]) => {
-                const el = document.getElementById(elId);
-                if (!el) return;
-                const campoFim = document.getElementById(`cfg-${chave}-fim`);
-                const campoVenc = document.getElementById(`cfg-${chave}-venc` + 'imento');
-                const fim = parseInt(campoFim?.value) || configuracoes[chave].fim;
-                const venc = parseInt(campoVenc?.value) || configuracoes[chave].vencimento;
-                const hoje = new Date();
-                const mesExemplo = meses[hoje.getMonth()];
-                const mesSeguinte = meses[(hoje.getMonth() + 1) % 12];
-                el.textContent = `Compras até o dia ${fim} de ${mesExemplo} entram na fatura que fecha no dia ${fim} e sai do caixa no dia ${venc} de ${mesSeguinte}.`;
+        const MESES_POR_EXTENSO = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+
+        // Quantos lançamentos existem em cada cartão. Usado para avisar antes de
+        // remover e para detectar lançamentos de cartões que já não existem.
+        function contarLancamentosPorCartao() {
+            const contagem = {};
+            lancamentos.forEach(item => {
+                const nome = item.cred_cartao || cartaoDaForma(item.forma);
+                if (nome) contagem[nome] = (contagem[nome] || 0) + 1;
             });
+            return contagem;
+        }
+
+        function renderizarCartoesConfig() {
+            const lista = document.getElementById('lista-cartoes');
+            if (!lista) return;
+
+            const cartoes = listaCartoes();
+            const contagem = contarLancamentosPorCartao();
+            const hoje = new Date();
+            const mesExemplo = MESES_POR_EXTENSO[hoje.getMonth()];
+            const mesSeguinte = MESES_POR_EXTENSO[(hoje.getMonth() + 1) % 12];
+
+            if (!cartoes.length) {
+                lista.innerHTML = `<p class="rounded-field bg-surface p-4 text-center text-xs text-muted shadow-border">Nenhum cartão cadastrado. Sem cartão, compras no crédito não podem ser lançadas.</p>`;
+            } else {
+                lista.innerHTML = cartoes.map((c, i) => {
+                    const usos = contagem[c.nome] || 0;
+                    return `
+                    <div class="rounded-field bg-surface p-3 shadow-border">
+                        <div class="flex items-center gap-2">
+                            <span class="h-2.5 w-2.5 shrink-0 rounded-full" style="background-color:${escapeMetaTexto(c.cor)}"></span>
+                            <label for="cfg-cartao-nome-${i}" class="sr-only">Nome do cartão ${i + 1}</label>
+                            <input type="text" id="cfg-cartao-nome-${i}" value="${escapeMetaTexto(c.nome)}" data-campo="nome" data-indice="${i}"
+                                class="min-h-[44px] flex-1 rounded-field bg-surface-sunken px-2 text-sm font-semibold text-ink shadow-border focus:shadow-border-hover">
+                            <button onclick="removerCartao(${i})" aria-label="Remover cartão ${escapeMetaTexto(c.nome)}"
+                                class="flex h-11 w-11 shrink-0 items-center justify-center rounded-field text-muted hover:bg-negative-soft hover:text-negative">
+                                <i data-lucide="trash-2" class="h-4 w-4"></i>
+                            </button>
+                        </div>
+                        <div class="mt-2 grid grid-cols-2 gap-2">
+                            <div>
+                                <label for="cfg-cartao-fim-${i}" class="mb-1 block text-[9px] font-bold uppercase tracking-wider text-muted">Fechamento</label>
+                                <input type="number" id="cfg-cartao-fim-${i}" value="${Number(c.fim) || 1}" min="1" max="31" data-campo="fim" data-indice="${i}" oninput="atualizarResumoCiclos()"
+                                    class="min-h-[44px] w-full rounded-field bg-surface-sunken px-2 text-center text-ink shadow-border focus:shadow-border-hover">
+                            </div>
+                            <div>
+                                <label for="cfg-cartao-venc-${i}" class="mb-1 block text-[9px] font-bold uppercase tracking-wider text-muted">Vencimento</label>
+                                <input type="number" id="cfg-cartao-venc-${i}" value="${Number(c.vencimento) || 1}" min="1" max="31" data-campo="vencimento" data-indice="${i}" oninput="atualizarResumoCiclos()"
+                                    class="min-h-[44px] w-full rounded-field bg-surface-sunken px-2 text-center text-ink shadow-border focus:shadow-border-hover">
+                            </div>
+                        </div>
+                        <p data-resumo="${i}" class="mt-2 text-[11px] leading-relaxed text-muted"></p>
+                        <p class="mt-1 text-[10px] text-muted">${usos} lançamento(s) neste cartão.</p>
+                    </div>`;
+                }).join('');
+            }
+
+            atualizarResumoCiclos();
+
+            // Lançamentos apontando para um cartão que não está mais na lista
+            // continuam sendo calculados (caem no primeiro cartão), mas o usuário
+            // precisa saber que isso está acontecendo.
+            const nomes = new Set(cartoes.map(c => c.nome));
+            const orfaos = Object.entries(contagem).filter(([nome]) => !nomes.has(nome));
+            const aviso = document.getElementById('aviso-cartoes-orfaos');
+            if (aviso) {
+                if (orfaos.length) {
+                    aviso.textContent = `Existem lançamentos em cartões que não estão mais cadastrados: ${orfaos.map(([n, q]) => `${n} (${q})`).join(', ')}. Eles continuam sendo calculados pelo ciclo do primeiro cartão da lista. Recadastre o cartão com o mesmo nome para voltar ao ciclo correto.`;
+                    aviso.classList.remove('hidden');
+                } else {
+                    aviso.classList.add('hidden');
+                }
+            }
+
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+
+            function atualizarResumoCiclos() {
+                cartoes.forEach((c, i) => {
+                    const el = lista.querySelector(`[data-resumo="${i}"]`);
+                    if (!el) return;
+                    const fim = parseInt(document.getElementById(`cfg-cartao-fim-${i}`)?.value) || Number(c.fim) || 1;
+                    const venc = parseInt(document.getElementById(`cfg-cartao-venc-${i}`)?.value) || Number(c.vencimento) || 1;
+                    el.textContent = `Compras até o dia ${fim} de ${mesExemplo} entram na fatura que fecha no dia ${fim} e sai do caixa no dia ${venc} de ${mesSeguinte}.`;
+                });
+            }
+            window.atualizarResumoCiclos = atualizarResumoCiclos;
+        }
+
+        // Lê os campos da tela de volta para configuracoes.cartoes.
+        function lerCartoesDaTela() {
+            const lista = document.getElementById('lista-cartoes');
+            if (!lista) return listaCartoes();
+            const atuais = listaCartoes();
+            return atuais.map((c, i) => {
+                const nome = (document.getElementById(`cfg-cartao-nome-${i}`)?.value || '').trim() || c.nome;
+                return {
+                    nome,
+                    fim: parseInt(document.getElementById(`cfg-cartao-fim-${i}`)?.value) || Number(c.fim) || 1,
+                    vencimento: parseInt(document.getElementById(`cfg-cartao-venc-${i}`)?.value) || Number(c.vencimento) || 1,
+                    cor: c.cor || CORES_CARTAO[i % CORES_CARTAO.length]
+                };
+            });
+        }
+
+        function adicionarCartao() {
+            const cartoes = lerCartoesDaTela();
+            const usados = new Set(cartoes.map(c => c.nome.toLocaleLowerCase('pt-BR')));
+            let nome = 'Novo cartão';
+            let n = 2;
+            while (usados.has(nome.toLocaleLowerCase('pt-BR'))) nome = `Novo cartão ${n++}`;
+
+            cartoes.push({ nome, fim: 1, vencimento: 10, cor: CORES_CARTAO[cartoes.length % CORES_CARTAO.length] });
+            configuracoes.cartoes = cartoes;
+            salvarLocalStorage();
+            renderizarCartoesConfig();
+            popularFormasDePagamento();
+            popularSelectCartoes();
+            showToast('Cartão adicionado. Ajuste o nome e as datas.', 'success');
+            document.getElementById(`cfg-cartao-nome-${cartoes.length - 1}`)?.focus();
+        }
+
+        function removerCartao(indice) {
+            const cartoes = lerCartoesDaTela();
+            const alvo = cartoes[indice];
+            if (!alvo) return;
+
+            const usos = contarLancamentosPorCartao()[alvo.nome] || 0;
+            const mensagem = usos
+                ? `O cartão "${alvo.nome}" tem ${usos} lançamento(s). Eles não serão apagados, mas passarão a ser calculados pelo ciclo do primeiro cartão da lista até você recadastrá-lo com o mesmo nome.`
+                : `Remover o cartão "${alvo.nome}"?`;
+
+            openConfirmModal('Remover cartão', mensagem, () => {
+                cartoes.splice(indice, 1);
+                configuracoes.cartoes = cartoes;
+                if (!cartoes.some(c => c.nome === cartaoSelecionadoFiltro)) {
+                    cartaoSelecionadoFiltro = cartoes[0]?.nome || '';
+                }
+                salvarLocalStorage();
+                renderizarCartoesConfig();
+                popularFormasDePagamento();
+                popularSelectCartoes();
+                renderizarTabelas();
+                atualizarControlesCaixa();
+                reconstruirGraficos();
+                showToast('Cartão removido.', 'success');
+            });
+        }
+
+        // Select de cartão do fluxo de PIX no crédito.
+        function popularSelectCartoes() {
+            const sel = document.getElementById('cre-cartao');
+            if (!sel) return;
+            const anterior = sel.value;
+            sel.innerHTML = listaCartoes().map(c => `<option value="${escapeMetaTexto(c.nome)}">${escapeMetaTexto(c.nome)}</option>`).join('');
+            if (anterior && listaCartoes().some(c => c.nome === anterior)) sel.value = anterior;
         }
 
         // O rodapé tinha o nome cravado no HTML, então configuracoes.proprietario
@@ -2318,20 +2515,10 @@
             const dataIniInput = document.getElementById('cfg-data-inicial');
             if (dataIniInput) dataIniInput.value = configuracoes.dataInicial;
 
-            // "Dia Início" deixou de ser campo: o ciclo abre no dia seguinte ao
-            // fechamento, então era um segundo valor que podia contradizer o
-            // primeiro sem que nada avisasse.
-            const sFim = document.getElementById('cfg-santander-fim');
-            if (sFim) sFim.value = configuracoes.santander.fim;
-            const sVenc = document.getElementById('cfg-santander-vencimento');
-            if (sVenc) sVenc.value = configuracoes.santander.vencimento;
-
-            const bFim = document.getElementById('cfg-bradesco-fim');
-            if (bFim) bFim.value = configuracoes.bradesco.fim;
-            const bVenc = document.getElementById('cfg-bradesco-vencimento');
-            if (bVenc) bVenc.value = configuracoes.bradesco.vencimento;
-
-            atualizarResumoCiclo();
+            // Os cartões são uma lista: a tela é montada a partir dela.
+            // "Dia Início" deixou de ser campo — o ciclo abre no dia seguinte ao
+            // fechamento, então era um segundo valor que podia contradizer o primeiro.
+            renderizarCartoesConfig();
 
             const divLista = document.getElementById('lista-categorias');
             if (divLista) {
@@ -2357,15 +2544,28 @@
             configuracoes.saldoInicial = sIniInput ? (parseFloat(sIniInput.value) || 0) : 2000.00;
             configuracoes.dataInicial = dIniInput ? dIniInput.value : "2026-06-01";
 
-            configuracoes.santander.fim = parseInt(document.getElementById('cfg-santander-fim').value) || 6;
-            configuracoes.santander.vencimento = parseInt(document.getElementById('cfg-santander-vencimento').value) || 12;
-            configuracoes.santander.inicio = (configuracoes.santander.fim % 31) + 1; // derivado, mantido por compatibilidade
-
-            configuracoes.bradesco.fim = parseInt(document.getElementById('cfg-bradesco-fim').value) || 9;
-            configuracoes.bradesco.vencimento = parseInt(document.getElementById('cfg-bradesco-vencimento').value) || 15;
-            configuracoes.bradesco.inicio = (configuracoes.bradesco.fim % 31) + 1;
+            // Renomear um cartão precisa acompanhar os lançamentos, senão eles
+            // ficam órfãos: a forma de pagamento guarda o nome dentro da string.
+            const antes = listaCartoes().map(c => c.nome);
+            const depois = lerCartoesDaTela();
+            depois.forEach((c, i) => {
+                const nomeAntigo = antes[i];
+                if (!nomeAntigo || nomeAntigo === c.nome) return;
+                lancamentos.forEach(item => {
+                    if (item.forma === formaDoCartao(nomeAntigo)) item.forma = formaDoCartao(c.nome);
+                    if (item.cred_cartao === nomeAntigo) {
+                        item.cred_cartao = c.nome;
+                        item.cred_instituicao = `Banco ${c.nome}`;
+                    }
+                });
+                if (cartaoSelecionadoFiltro === nomeAntigo) cartaoSelecionadoFiltro = c.nome;
+            });
+            configuracoes.cartoes = depois;
 
             salvarLocalStorage();
+            popularFormasDePagamento();
+            popularSelectCartoes();
+            renderizarCartoesConfig();
             atualizarControlesCaixa();
             renderizarTabelas();
             // Faltava reconstruir os gráficos: mudar o ciclo do cartão recalculava
@@ -2500,7 +2700,7 @@
                 const cPag = document.getElementById('cre-valor-pagar');
                 const cPcl = document.getElementById('cre-parcelas');
 
-                const cred_cartao = cCartao ? cCartao.value : "Santander";
+                const cred_cartao = (cCartao && cCartao.value) || listaCartoes()[0]?.nome || '';
                 const cred_valor_recebido = cRec ? (parseFloat(cRec.value) || 0) : 0;
                 const cred_valor_pagar = cPag ? (parseFloat(cPag.value) || 0) : 0;
                 const cred_parcelas = cPcl ? (parseInt(cPcl.value) || 1) : 1;
@@ -2713,9 +2913,8 @@
         // calculada — uma dívida de cartão está quitada quando a fatura da
         // última parcela já venceu.
         function situacaoDoLancamento(item) {
-            const ehCartao = String(item.forma || '').startsWith('Cartão de Crédito') || item.isPixCreditoDespesa;
-            if (!ehCartao) return item.prazoTipo || 'A Vista';
-            const cartao = item.cred_cartao || (String(item.forma || '').includes('Bradesco') ? 'Bradesco' : 'Santander');
+            const cartao = item.cred_cartao || cartaoDaForma(item.forma);
+            if (!cartao) return item.prazoTipo || 'A Vista';
             return Regras.situacaoDeCartao(item, configDoCartao(cartao));
         }
 
@@ -2771,9 +2970,9 @@
 
             const opcoesCategoria = [...new Set(configuracoes.categorias)]
                 .map(c => `<option value="${escapeMetaTexto(c)}"${c === item.categoria ? ' selected' : ''}>${escapeMetaTexto(c)}</option>`).join('');
-            const formasDisponiveis = ['PIX','Cartão de Crédito - Santander','Cartão de Crédito - Bradesco','Cartão de Débito','Financiamento','Dinheiro','Transferência','Boleto'];
-            const opcoesForma = formasDisponiveis
-                .map(f => `<option value="${escapeMetaTexto(f)}"${f === item.forma ? ' selected' : ''}>${escapeMetaTexto(f)}</option>`).join('');
+            const opcoesForma = formasDePagamento()
+                .filter(f => f.valor !== 'PIX no Crédito')
+                .map(f => `<option value="${escapeMetaTexto(f.valor)}"${f.valor === item.forma ? ' selected' : ''}>${escapeMetaTexto(f.rotulo)}</option>`).join('');
 
             document.body.insertAdjacentHTML('beforeend', `
                 <div id="modal-editar-lancamento" class="fixed inset-0 z-[100] flex items-center justify-center bg-ink/55 p-4 backdrop-blur-sm" onclick="if(event.target===this) fecharEdicaoLancamento()">
@@ -2947,7 +3146,7 @@
             let totalJurosMes = 0;
             lancamentos.forEach(item => {
                 if (item.isPixCreditoDespesa) {
-                    const cardType = item.cred_cartao || 'Santander';
+                    const cardType = item.cred_cartao || listaCartoes()[0]?.nome || '';
                     let rMes = obterMesCicloCartao(item.data, 0, cardType);
                     if (rMes === mesSelecionadoGeral) {
                         totalJurosMes += (item.cred_valor_pagar - item.cred_valor_recebido);
@@ -3157,11 +3356,10 @@
                         }
                     }
                 } else if (item.tipo === 'Despesa') {
-                    const isSantander = item.forma === 'Cartão de Crédito - Santander' || (item.isPixCreditoDespesa && item.cred_cartao === 'Santander');
-                    const isBradesco = item.forma === 'Cartão de Crédito - Bradesco' || (item.isPixCreditoDespesa && item.cred_cartao === 'Bradesco');
+                    // Qualquer cartão da lista, não mais um par fixo.
+                    const cardType = item.isPixCreditoDespesa ? item.cred_cartao : cartaoDaForma(item.forma);
 
-                    if (isSantander || isBradesco) {
-                        const cardType = isBradesco ? 'Bradesco' : 'Santander';
+                    if (cardType) {
                         let totalParcelas = item.parcelas || 1;
                         const valoresParcelas = dividirEmParcelas(item.valor, totalParcelas);
 
@@ -3269,6 +3467,8 @@
         }
 
         function renderizarFaturaCartao(anoMes, cardType) {
+            // A cor do painel vem do cartão cadastrado, não de um if por banco.
+            const corDoCartao = configDoCartao(cardType).cor || '#6f7c7e';
             const { projDespesas } = calcularProjecaoMensalTotal();
             const despesasMes = projDespesas.find(m => m.anoMes === anoMes) || { total: 0, itens: [] };
             const comprasCartao = despesasMes.itens.filter(it => it.tipo === 'Fatura Cartão' && it.card === cardType);
@@ -3283,25 +3483,27 @@
 
             const headerBg = document.getElementById('fatura-cartao-header-bg');
             if (headerBg) {
-                headerBg.className = cardType === 'Bradesco' ? "bg-teal/10 border-b border-teal/20 p-4 flex justify-between items-center text-ink" : "bg-negative-soft border-b border-negative/20 p-4 flex justify-between items-center text-negative";
+                headerBg.className = "flex items-center justify-between border-b border-line p-4 text-ink";
+                headerBg.style.borderLeft = "3px solid " + corDoCartao;
             }
 
             const tCartao = document.getElementById('titulo-fatura-cartao-detalhe');
             if (tCartao) {
-                tCartao.innerHTML = cardType === 'Bradesco' ? `<i data-lucide="receipt" class="w-4 h-4 text-copper"></i> Detalhe - Bradesco (${nomeMesLindo})` : `<i data-lucide="receipt" class="w-4 h-4 text-negative"></i> Detalhe - Santander (${nomeMesLindo})`;
+                tCartao.innerHTML = `<i data-lucide="receipt" class="h-4 w-4" style="color:${corDoCartao}"></i> Detalhe — ${escapeMetaTexto(cardType || '—')} (${nomeMesLindo})`;
             }
 
             const totCartaoText = document.getElementById('fatura-total-cartao-detalhe');
             if (totCartaoText) {
                 totCartaoText.innerText = `R$ ${totalFaturaCartao.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
-                totCartaoText.className = cardType === 'Bradesco' ? "text-xs md:text-sm font-bold bg-surface text-teal px-3 py-1 rounded-full border border-teal/20" : "text-xs md:text-sm font-bold bg-surface text-negative px-3 py-1 rounded-full border border-negative/20";
+                totCartaoText.className = "rounded-full bg-surface px-3 py-1 text-xs font-bold shadow-border md:text-sm";
+                totCartaoText.style.color = corDoCartao;
             }
 
             const corpoCartao = document.getElementById('fatura-cartao-corpo');
             if (corpoCartao) {
                 corpoCartao.innerHTML = comprasCartao.length === 0 ? `<tr><td colspan="4" class="p-4 text-center text-muted italic">Sem lançamentos.</td></tr>` : '';
                 comprasCartao.forEach(it => {
-                    const badgeColor = cardType === 'Bradesco' ? 'bg-teal/15 text-teal' : 'bg-negative-soft text-negative';
+                    const badgeColor = 'bg-surface-sunken';
                     corpoCartao.innerHTML += `
                         <tr class="hover:bg-surface-sunken border-b border-line border-dashed">
                             <td class="p-2.5 font-medium">${it.descricao}</td>
@@ -3324,27 +3526,26 @@
             hoje.setHours(0, 0, 0, 0);
             const limite = new Date(hoje);
             limite.setDate(limite.getDate() + 7);
-            const { projDespesas } = calcularProjecaoMensalTotal();
-            const cartoes = [
-                { nome: 'Santander', config: configuracoes.santander, cor: 'rose', texto: 'text-negative', borda: 'border-negative/20', fundo: 'bg-negative-soft' },
-                { nome: 'Bradesco', config: configuracoes.bradesco, cor: 'blue', texto: 'text-teal', borda: 'border-teal/20', fundo: 'bg-teal/10' }
-            ];
+            // Cobre todos os meses, não só o ano selecionado: uma fatura que vence
+            // em 3 de janeiro precisa alertar em 28 de dezembro.
+            const { projDespesas } = calcularProjecaoMensalTotal({ anoBase: null });
             const alertas = [];
 
-            cartoes.forEach(cartao => {
-                const vencimento = Number(cartao.config.vencimento) || 1;
+            listaCartoes().forEach(cartao => {
                 const faturas = projDespesas.map(mes => {
                     const compras = mes.itens.filter(item => item.tipo === 'Fatura Cartão' && item.card === cartao.nome);
                     return { mes, total: compras.reduce((sum, item) => sum + Number(item.valor || 0), 0) };
                 }).filter(item => item.total > 0);
 
                 faturas.forEach(fatura => {
-                    const [ano, mes] = fatura.mes.anoMes.split('-').map(Number);
-                    const dataVencimento = new Date(ano, mes, vencimento);
-                    dataVencimento.setHours(0, 0, 0, 0);
+                    // Mesma função que o cálculo do caixa usa, em vez de repetir a
+                    // aritmética de data aqui — era o ponto onde um new Date com mês
+                    // 1-indexado acertava por acidente.
+                    const dataVencimento = dataVencimentoFatura(fatura.mes.anoMes, cartao.nome);
+                    if (!dataVencimento) return;
                     if (dataVencimento >= hoje && dataVencimento <= limite) {
                         const dias = Math.round((dataVencimento - hoje) / 86400000);
-                        alertas.push({ ...cartao, dataVencimento, dias, total: fatura.total, mes: fatura.mes.rotulo });
+                        alertas.push({ nome: cartao.nome, cor: cartao.cor, dataVencimento, dias, total: fatura.total, mes: fatura.mes.rotulo });
                     }
                 });
             });
@@ -3362,12 +3563,14 @@
             itens.innerHTML = alertas.map(alerta => {
                 const prazo = alerta.dias === 0 ? 'VENCE HOJE' : alerta.dias === 1 ? 'VENCE AMANHÃ' : `VENCE EM ${alerta.dias} DIAS`;
                 const data = alerta.dataVencimento.toLocaleDateString('pt-BR');
-                return `<div class="${alerta.fundo} border ${alerta.borda} rounded-field p-3 flex items-center justify-between gap-3">
+                // A cor vem do cartão, não de um par de classes fixas por banco.
+                const cor = escapeMetaTexto(alerta.cor || '#6f7c7e');
+                return `<div class="flex items-center justify-between gap-3 rounded-field bg-surface p-3 shadow-border" style="border-left:3px solid ${cor}">
                     <div class="min-w-0">
-                        <div class="flex items-center gap-2 ${alerta.texto} font-bold text-xs uppercase tracking-[0.04em]"><span class="w-2 h-2 rounded-full ${alerta.nome === 'Bradesco' ? 'bg-copper' : 'bg-negative-soft0'}"></span>${alerta.nome}</div>
-                        <p class="text-[10px] ${alerta.texto} mt-1 uppercase tracking-[0.04em]">${prazo} · ${data}</p>
+                        <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.04em]" style="color:${cor}"><span class="h-2 w-2 rounded-full" style="background-color:${cor}"></span>${escapeMetaTexto(alerta.nome)}</div>
+                        <p class="mt-1 text-[10px] uppercase tracking-[0.04em] text-muted">${prazo} · ${data}</p>
                     </div>
-                    <strong class="${alerta.texto} text-sm whitespace-nowrap">R$ ${alerta.total.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</strong>
+                    <strong class="whitespace-nowrap text-sm" style="color:${cor}">R$ ${alerta.total.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</strong>
                 </div>`;
             }).join('');
             if (typeof lucide !== 'undefined') lucide.createIcons();
@@ -3528,30 +3731,41 @@
             }
 
             const meses = listaProjecaoMesesGlobal;
-            let faturasSantander = meses.map(m => 0);
-            let faturasBradesco = meses.map(m => 0);
 
-            lancamentos.forEach(item => {
-                if (item.tipo === 'Despesa') {
-                    const isSantander = item.forma === 'Cartão de Crédito - Santander' || (item.isPixCreditoDespesa && item.cred_cartao === 'Santander');
-                    const isBradesco = item.forma === 'Cartão de Crédito - Bradesco' || (item.isPixCreditoDespesa && item.cred_cartao === 'Bradesco');
+            // Uma série por cartão cadastrado, em vez de duas variáveis fixas.
+            const cartoesDoGrafico = listaCartoes();
+            const faturasPorCartao = new Map(cartoesDoGrafico.map(c => [c.nome, meses.map(() => 0)]));
 
-                    if (isSantander || isBradesco) {
-                        const cardType = isBradesco ? 'Bradesco' : 'Santander';
-                        let totalParcelas = item.parcelas || 1;
-                        const valoresParcelas = dividirEmParcelas(item.valor, totalParcelas);
+            expandirRecorrentes(lancamentos, meses.length ? meses[meses.length - 1].anoMes : '9999-12').forEach(item => {
+                if (item.tipo !== 'Despesa') return;
+                const cardType = item.isPixCreditoDespesa ? item.cred_cartao : cartaoDaForma(item.forma);
+                if (!cardType || !faturasPorCartao.has(cardType)) return;
 
-                        for (let p = 0; p < totalParcelas; p++) {
-                            let rMes = obterMesCicloCartao(item.data, p, cardType);
-                            let idx = meses.findIndex(m => m.anoMes === rMes);
-                            if (idx !== -1) {
-                                if (cardType === 'Santander') faturasSantander[idx] += valoresParcelas[p];
-                                else faturasBradesco[idx] += valoresParcelas[p];
-                            }
-                        }
-                    }
+                const totalParcelas = item.parcelas || 1;
+                const valoresParcelas = dividirEmParcelas(item.valor, totalParcelas);
+                const serie = faturasPorCartao.get(cardType);
+
+                for (let p = 0; p < totalParcelas; p++) {
+                    const rMes = obterMesCicloCartao(item.data, p, cardType);
+                    const idx = meses.findIndex(m => m.anoMes === rMes);
+                    if (idx !== -1) serie[idx] += valoresParcelas[p];
                 }
             });
+
+            const datasetsFaturas = cartoesDoGrafico.map(c => ({
+                label: c.nome.toLocaleUpperCase('pt-BR'),
+                data: (faturasPorCartao.get(c.nome) || []).map(v => parseFloat(v.toFixed(2))),
+                borderColor: c.cor,
+                backgroundColor: c.cor + '1a',
+                pointBackgroundColor: c.cor,
+                pointBorderColor: '#fffdf8',
+                pointBorderWidth: 2,
+                borderWidth: isMobile ? 2 : 2.5,
+                pointRadius: isMobile ? 2.5 : 3.5,
+                pointHoverRadius: isMobile ? 5 : 6,
+                fill: false,
+                tension: 0.32
+            }));
 
             const cFaturas = document.getElementById('chart-faturas-cartao');
             if (cFaturas) {
@@ -3559,36 +3773,7 @@
                     type: 'line',
                     data: {
                         labels: labelsProjecao,
-                        datasets: [
-                            {
-                                label: 'SANTANDER',
-                                data: faturasSantander.map(v => parseFloat(v.toFixed(2))),
-                                borderColor: '#c4514d',
-                                backgroundColor: 'rgba(196, 81, 77, 0.10)',
-                                pointBackgroundColor: '#c4514d',
-                                pointBorderColor: '#fffdf8',
-                                pointBorderWidth: 2,
-                                borderWidth: isMobile ? 2 : 2.5,
-                                pointRadius: isMobile ? 2.5 : 3.5,
-                                pointHoverRadius: isMobile ? 5 : 6,
-                                fill: false,
-                                tension: 0.32
-                            },
-                            {
-                                label: 'BRADESCO',
-                                data: faturasBradesco.map(v => parseFloat(v.toFixed(2))),
-                                borderColor: '#2563eb',
-                                backgroundColor: 'rgba(37, 99, 235, 0.10)',
-                                pointBackgroundColor: '#2563eb',
-                                pointBorderColor: '#fffdf8',
-                                pointBorderWidth: 2,
-                                borderWidth: isMobile ? 2 : 2.5,
-                                pointRadius: isMobile ? 2.5 : 3.5,
-                                pointHoverRadius: isMobile ? 5 : 6,
-                                fill: false,
-                                tension: 0.32
-                            }
-                        ]
+                        datasets: datasetsFaturas
                     },
                     options: {
                         responsive: true,
@@ -3621,7 +3806,7 @@
                                 const mesObj = meses[index];
                                 if (mesObj) {
                                     mesSelecionadoCartao = mesObj.anoMes;
-                                    cartaoSelecionadoFiltro = datasetIndex === 0 ? 'Santander' : 'Bradesco';
+                                    cartaoSelecionadoFiltro = cartoesDoGrafico[datasetIndex]?.nome || cartaoSelecionadoFiltro;
                                     renderizarFaturaCartao(mesSelecionadoCartao, cartaoSelecionadoFiltro);
                                     showToast(`${cartaoSelecionadoFiltro} (${mesObj.rotulo})`, "success");
                                 }
@@ -3761,7 +3946,7 @@
                 if (!item.isPixCreditoDespesa || !item.data) return;
                 const dt = new Date(item.data + 'T00:00:00');
                 if (dt.getFullYear().toString() !== anoSelecionadoDashboard) return;
-                const cardType = item.cred_cartao || 'Santander';
+                const cardType = item.cred_cartao || listaCartoes()[0]?.nome || '';
                 const rMes = obterMesCicloCartao(item.data, 0, cardType);
                 const idx = meses.findIndex(m => m.anoMes === rMes);
                 const jurosOp = Number(item.cred_valor_pagar || 0) - Number(item.cred_valor_recebido || 0);
