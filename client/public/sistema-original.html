@@ -609,16 +609,23 @@
                         <!-- À Vista ou A Prazo -->
                         <div id="wrapper-prazo-tipo">
                             <label for="lan-prazo-tipo" class="block text-xs font-semibold text-muted mb-1">Termo de Pagamento</label>
-                            <select id="lan-prazo-tipo" onchange="handlePrazoTipoChange()" class="w-full border border-line rounded-field px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 bg-surface min-h-[44px]">
+                            <select id="lan-prazo-tipo" onchange="handlePrazoTipoChange()" class="min-h-[44px] w-full rounded-field bg-surface px-3 py-2.5 text-sm shadow-border focus:shadow-border-hover">
                                 <option value="A Vista">À Vista</option>
                                 <option value="A Prazo">A Prazo (Parcelado)</option>
+                                <option value="Recorrente">Fixo (todo mês)</option>
                             </select>
                         </div>
 
                         <!-- Quantidade de Parcelas -->
                         <div id="wrapper-prazo-parcelas" class="hidden">
-                            <label for="lan-parcelas" class="block text-xs font-semibold text-copper mb-1">Quant. Parcelas</label>
-                            <input type="number" id="lan-parcelas" value="2" min="2" max="72" class="w-full border border-blue-300 bg-blue-50/35 rounded-field px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 min-h-[44px]">
+                            <label for="lan-parcelas" class="mb-1 block text-xs font-semibold text-copper">Quant. Parcelas</label>
+                            <input type="number" id="lan-parcelas" value="2" min="2" max="72" class="min-h-[44px] w-full rounded-field bg-copper-soft/50 px-3 py-2.5 text-sm shadow-border focus:shadow-border-hover">
+                        </div>
+
+                        <!-- Fim da recorrência (opcional) -->
+                        <div id="wrapper-recorrencia-fim" class="hidden">
+                            <label for="lan-recorrencia-fim" class="mb-1 block text-xs font-semibold text-copper">Repetir até (opcional)</label>
+                            <input type="date" id="lan-recorrencia-fim" class="min-h-[44px] w-full rounded-field bg-copper-soft/50 px-3 py-2.5 text-sm shadow-border focus:shadow-border-hover">
                         </div>
                         
                         <!-- Campo Geral de Valor Principal -->
@@ -2340,14 +2347,8 @@
             const ptSelect = document.getElementById('lan-prazo-tipo');
             if (!ptSelect) return;
             const prazoTipo = ptSelect.value;
-            const wrapperPrazoParcelas = document.getElementById('wrapper-prazo-parcelas');
-            if (wrapperPrazoParcelas) {
-                if (prazoTipo === 'A Prazo') {
-                    wrapperPrazoParcelas.classList.remove('hidden');
-                } else {
-                    wrapperPrazoParcelas.classList.add('hidden');
-                }
-            }
+            document.getElementById('wrapper-prazo-parcelas')?.classList.toggle('hidden', prazoTipo !== 'A Prazo');
+            document.getElementById('wrapper-recorrencia-fim')?.classList.toggle('hidden', prazoTipo !== 'Recorrente');
         }
 
         function calcularJurosAutomatico() {
@@ -2465,11 +2466,17 @@
                     return;
                 }
 
+                const ehRecorrente = prazoTipo === 'Recorrente';
                 let novoItem = {
                     id: novoId(),
-                    data, tipo, categoria, descricao, forma, obs, prazoTipo,
+                    data, tipo, categoria, descricao, forma, obs,
+                    // "Recorrente" é uma marca, não um termo de pagamento: para
+                    // efeito de parcela a despesa fixa é sempre à vista.
+                    prazoTipo: ehRecorrente ? 'A Vista' : prazoTipo,
                     parcelas: prazoTipo === 'A Prazo' ? parcelas : 1,
-                    valor
+                    valor,
+                    recorrente: ehRecorrente || undefined,
+                    recorrenciaFim: ehRecorrente ? (document.getElementById('lan-recorrencia-fim')?.value || '') : undefined
                 };
 
                 lancamentos.push(novoItem);
@@ -2560,6 +2567,10 @@
                 let termoVisual = escapeMetaTexto(item.prazoTipo);
                 if (item.prazoTipo === "A Prazo") {
                     termoVisual = `<span class="font-semibold text-copper">${Number(item.parcelas) || 1}x</span>`;
+                }
+                if (item.recorrente) {
+                    const ate = item.recorrenciaFim ? ` até ${formatarDataBr(item.recorrenciaFim)}` : '';
+                    termoVisual = `<span class="inline-flex items-center gap-1 rounded-full bg-teal/10 px-2 py-0.5 text-[10px] font-bold text-teal"><i data-lucide="repeat" class="h-3 w-3"></i>Todo mês${ate}</span>`;
                 }
                 if (item.isPixCreditoDespesa) {
                     termoVisual = `<span class="text-xs font-bold text-teal">${Number(item.cred_parcelas) || 1}x (${escapeMetaTexto(item.cred_cartao)})</span>`;
@@ -2770,24 +2781,33 @@
             // Antes esse campo era salvo, exibido e nunca usado em cálculo nenhum.
             const referencia = (configuracoes.dataInicial || '').substring(0, 7);
 
-            lancamentos.forEach(item => {
-                const itemAnoMes = String(item.data || '').substring(0, 7);
-                if (!itemAnoMes || itemAnoMes > ateAnoMes) return;
-                if (referencia && itemAnoMes < referencia) return;
-                if (item.tipo === 'Receita') saldo += Number(item.valor) || 0;
-                else if (item.tipo === 'Despesa' && formasSaidaDireta.includes(item.forma)) saldo -= Number(item.valor) || 0;
+            // Tudo sai da projeção, que já expande parcelas e recorrências.
+            // Antes as saídas diretas eram lidas direto de `lancamentos`, então
+            // despesas fixas não entrariam no saldo.
+            const { projDespesas, projReceitas } = calcularProjecaoMensalTotal({ anoBase: null });
+
+            projReceitas.forEach(mes => {
+                if (mes.anoMes > ateAnoMes) return;
+                if (referencia && mes.anoMes < referencia) return;
+                mes.itens.forEach(it => { saldo += Number(it.valor) || 0; });
             });
 
-            // Parcelas de cartão: saem no mês em que a fatura do ciclo vence.
-            // Financiamento: sai na própria parcela, não tem fatura.
-            const { projDespesas } = calcularProjecaoMensalTotal({ anoBase: null });
             projDespesas.forEach(mes => {
                 mes.itens.forEach(it => {
                     if (it.tipo === 'Fatura Cartão') {
+                        // Compra no cartão sai no mês em que a fatura do ciclo vence.
                         const mesPagamento = mesVencimentoFatura(mes.anoMes, it.card);
-                        if (mesPagamento && mesPagamento <= ateAnoMes) saldo -= Number(it.valor) || 0;
-                    } else if (it.forma === 'Financiamento' && mes.anoMes <= ateAnoMes) {
+                        if (!mesPagamento || mesPagamento > ateAnoMes) return;
+                        if (referencia && mesPagamento < referencia) return;
                         saldo -= Number(it.valor) || 0;
+                    } else {
+                        if (mes.anoMes > ateAnoMes) return;
+                        if (referencia && mes.anoMes < referencia) return;
+                        // Financiamento sai na própria parcela; as demais formas,
+                        // no ato. Só o que é saída de dinheiro de verdade conta.
+                        if (it.forma === 'Financiamento' || formasSaidaDireta.includes(it.forma)) {
+                            saldo -= Number(it.valor) || 0;
+                        }
                     }
                 });
             });
@@ -2910,7 +2930,14 @@
             const ultimo = new Date(datas[datas.length - 1] + 'T00:00:00');
             // Margem para as parcelas mais longas e para o vencimento da fatura.
             const maxParcelas = lancamentos.reduce((m, i) => Math.max(m, Number(i.parcelas) || 1), 1);
-            const fim = new Date(ultimo.getFullYear(), ultimo.getMonth() + maxParcelas + 2, 1);
+            let fim = new Date(ultimo.getFullYear(), ultimo.getMonth() + maxParcelas + 2, 1);
+
+            // Despesa fixa não tem fim: o horizonte precisa alcançar pelo menos o
+            // ano selecionado no painel, senão o saldo pararia de contá-la.
+            if (lancamentos.some(i => i.recorrente)) {
+                const alvo = new Date(Number(anoSelecionadoDashboard) + 1, 11, 1);
+                if (alvo > fim) fim = alvo;
+            }
 
             const lista = [];
             const cursor = new Date(primeiro.getFullYear(), primeiro.getMonth() - 1, 1);
@@ -2968,13 +2995,51 @@
         // painel. Com { anoBase: null } cobre todos os meses que existem nos
         // dados — o saldo acumulado precisa disso para não perder faturas que
         // vencem na virada do ano.
+        // Expande os lançamentos marcados como "todo mês" em uma ocorrência por
+        // mês do horizonte. A tabela continua mostrando UMA linha (o original,
+        // com a etiqueta "todo mês"); só os cálculos veem as repetições.
+        //
+        // Antes não existia recorrência: aluguel e assinaturas precisavam ser
+        // digitados manualmente todo mês, ou virados em "A Prazo", que é o
+        // oposto — parcelar R$ 1.200 em 12x dá R$ 100/mês e termina.
+        function expandirRecorrentes(lista, mesLimite) {
+            const saida = [];
+            lista.forEach(item => {
+                if (!item.recorrente) { saida.push(item); return; }
+
+                const inicio = Regras.dataLocal(item.data);
+                if (!inicio) { saida.push(item); return; }
+
+                const fim = item.recorrenciaFim ? String(item.recorrenciaFim).substring(0, 7) : null;
+                const cursor = new Date(inicio.getFullYear(), inicio.getMonth(), inicio.getDate());
+                let guarda = 0;
+
+                while (guarda++ < 400) {
+                    const anoMes = `${cursor.getFullYear()}-${String(cursor.getMonth() + 1).padStart(2, '0')}`;
+                    if (anoMes > mesLimite) break;
+                    if (fim && anoMes > fim) break;
+
+                    // Dia 31 em mês de 30 cai no último dia, não vaza para o mês seguinte.
+                    const ultimoDia = new Date(cursor.getFullYear(), cursor.getMonth() + 1, 0).getDate();
+                    const dia = Math.min(inicio.getDate(), ultimoDia);
+                    const data = `${anoMes}-${String(dia).padStart(2, '0')}`;
+
+                    saida.push({ ...item, data, ehOcorrenciaRecorrente: true });
+                    cursor.setDate(1);
+                    cursor.setMonth(cursor.getMonth() + 1);
+                }
+            });
+            return saida;
+        }
+
         function calcularProjecaoMensalTotal(opcoes) {
             const cobrirTudo = opcoes && opcoes.anoBase === null;
             const meses = cobrirTudo ? gerarListaProjecaoCompleta() : gerarListaProjecaoMeses(anoSelecionadoDashboard);
             let projDespesas = meses.map(m => ({ ...m, total: 0, itens: [] }));
             let projReceitas = meses.map(m => ({ ...m, total: 0, itens: [] }));
 
-            lancamentos.forEach(item => {
+            const mesLimite = meses.length ? meses[meses.length - 1].anoMes : '9999-12';
+            expandirRecorrentes(lancamentos, mesLimite).forEach(item => {
                 if (item.tipo === 'Receita') {
                     if (item.prazoTipo === 'A Vista') {
                         let dt = new Date(item.data + 'T00:00:00');
