@@ -19,23 +19,19 @@
 
 ## Próxima onda
 
-- [ ] **Orçamento por categoria.** Hoje o sistema responde "quanto gastei em
-      Alimentação?" mas não "posso gastar mais este mês?". É a diferença entre
-      contabilidade e orçamento, e é a maior lacuna de produto que resta.
-      Precisa de: teto mensal por categoria nas Configurações, barra de consumo no
-      painel e aviso ao ultrapassar.
+- [ ] **Terminar de separar o JavaScript do HTML.** As regras financeiras
+      (`regras-financeiras.js`) e o leitor de extrato (`importador-extrato.js`) já
+      saíram para arquivos próprios e são testados fora do navegador. O resto continua
+      no HTML porque os botões chamam as funções pelo nome (`onclick="..."`); mover
+      exige trocar isso por listeners registrados no código, um a um.
 
-- [ ] **Importar extrato do banco (OFX/CSV).** Digitar tudo à mão é a maior causa de
-      abandono neste tipo de sistema. O modelo de dados já está pronto para receber.
-      Precisa de: leitor de OFX, tela de conferência antes de importar e detecção de
-      lançamento duplicado.
+- [ ] **Comparativo ano a ano.** Todos os gráficos mostram um ano por vez; não dá para
+      ver "agosto de 2026 contra agosto de 2025".
 
 ## Eventualmente
 
-- [ ] **Terminar de separar o JavaScript do HTML.** As regras financeiras já saíram
-      para `client/public/regras-financeiras.js`. O resto continua no HTML porque os
-      botões chamam as funções pelo nome (`onclick="..."`); mover exige trocar isso
-      por listeners registrados no código.
+- [ ] **Múltiplas contas.** Hoje existe um saldo só. Se houver conta corrente,
+      poupança e carteira digital, tudo vira um número.
 
 - [ ] **Decidir o que fazer com o projeto React.** São 50+ dependências e ~60
       componentes de interface que não executam nada — o sistema inteiro é o HTML, e o
@@ -45,11 +41,9 @@
 - [ ] **Testes de interface.** Os scripts em `ferramentas/legado/` só rodam em Linux e
       testam a tela antiga. Se valer a pena ter isso de novo, o caminho é Playwright.
 
-- [ ] **Comparativo ano a ano.** Todos os gráficos mostram um ano por vez; não dá para
-      ver "agosto de 2026 contra agosto de 2025".
-
-- [ ] **Múltiplas contas.** Hoje existe um saldo só. Se houver conta corrente,
-      poupança e carteira digital, tudo vira um número.
+- [ ] **Anexar comprovante.** Descartado por ora: imagens no armazenamento do navegador
+      estouram a cota de ~5 MB com poucas dezenas de fotos e colocariam todo o histórico
+      em risco. Só faz sentido junto com um servidor.
 
 ---
 

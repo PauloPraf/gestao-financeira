@@ -498,7 +498,7 @@ O erro central do laudo está corrigido. **O caixa fecha.**
 | Falha ao salvar mostrava toast verde | Faixa de aviso explicando o que fazer |
 | PDF contradizia o painel | Declara a base e traz o saldo em caixa |
 
-## Onda 3 — parcial
+## Onda 3 — concluída
 
 **Feito:**
 
@@ -517,19 +517,27 @@ O erro central do laudo está corrigido. **O caixa fecha.**
 - **Acabamento**: 0 classes legadas, 0 alvo de toque abaixo de 44px, 0 rolagem
   horizontal em 375px.
 
-**Não feito, e por quê:**
+Também concluídos depois da primeira redação deste laudo:
 
-- **Cartões como lista configurável** (item 22). Santander e Bradesco aparecem em
-  72 linhas do arquivo. A fonte única das formas de pagamento já preparou o
-  terreno, mas trocar o par fixo por uma lista com tela de cadastro é uma
-  refatoração grande, que merece uma passagem dedicada.
-- **Orçamento por categoria** (item 25). Feature nova, não correção.
-- **Importação de OFX/CSV do banco** (item 28). Continua valendo o que o laudo
-  dizia: alto valor, mas depende do modelo de dados estar arrumado — e agora está.
-- **Separar o JavaScript em módulos** (item 21). Foi começado pelo lado mais
-  seguro: as regras financeiras saíram para arquivo próprio. O resto ainda
-  depende de nomes globais que os `onclick` do HTML enxergam; mover isso exige
-  reescrever os handlers.
+- **Cartões como lista configurável** (item 22). Santander e Bradesco apareciam em
+  72 linhas do arquivo. Viraram uma lista editável, com migração automática dos
+  dados já salvos e renomeação que acompanha os lançamentos — o nome do cartão vive
+  dentro da string da forma de pagamento, então renomear sem atualizá-los deixaria
+  tudo órfão.
+- **Orçamento por categoria** (item 25). Teto mensal opcional por categoria, com
+  barra de consumo no painel. Calculado na mesma base do card de Despesas: a soma
+  do orçamento bate exatamente com ele.
+- **Importação de OFX/CSV do banco** (item 28). Leitor puro e testado (29 testes),
+  aceitando OFX 1.x e 2.x e CSV com detecção de formato. Tela de conferência
+  obrigatória, detecção de duplicata por FITID e sugestão de categoria aprendida do
+  histórico do próprio usuário.
+
+**Ainda aberto — um item:**
+
+- **Separar o JavaScript em módulos** (item 21). Parcial. As regras financeiras e o
+  leitor de extrato saíram para arquivos próprios e são testados fora do navegador;
+  o resto ainda depende de nomes globais que os `onclick` do HTML enxergam, e mover
+  isso exige reescrever os handlers um a um.
 
 ## Como rodar
 
@@ -537,5 +545,5 @@ O erro central do laudo está corrigido. **O caixa fecha.**
 pnpm test
 ```
 
-As regras financeiras rodam em qualquer sistema operacional, em menos de 100ms.
+Os 57 testes rodam em qualquer sistema operacional, em menos de 100ms.
 Os três `*-smoke-test.mjs` antigos continuam exigindo Linux e um servidor no ar.

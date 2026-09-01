@@ -33,6 +33,8 @@ dinheiro e a dívida parcelada no cartão — calculando o custo da operação.
 | **Metas** | Objetivos com aportes, progresso, prazo e extrato individual |
 | **Painel** | 6 indicadores e 6 gráficos com detalhamento ao clicar |
 | **Alertas** | Aviso de fatura vencendo nos próximos 7 dias |
+| **Orçamento** | Teto mensal por categoria, com barra de consumo e aviso ao estourar |
+| **Importar** | Extrato do banco em OFX ou CSV, com conferência e detecção de duplicata |
 | **Saídas** | Extrato em PDF, planilha `.csv` e backup `.json` |
 | **Celular** | Instalável e funciona sem internet (PWA) |
 
@@ -119,10 +121,11 @@ saldo — não são contados de novo.
 client/public/
   sistema-original.html    ← O SISTEMA: telas, estilos e lógica
   regras-financeiras.js    ← as contas puras (testáveis, sem tela)
+  importador-extrato.js    ← leitura de OFX e CSV (também pura e testável)
   monograma-ea.svg         ← a marca
   sw.js, manifest.webmanifest  ← offline e instalação no celular
 
-testes/                    ← testes das regras financeiras
+testes/                    ← testes das regras e do importador
 ferramentas/               ← utilitários (gerador de PDF a partir de Markdown)
 docs/                      ← documentação gerada
 
@@ -178,16 +181,22 @@ movimento.
 
 ## Testes
 
-As regras que decidem os números ficam isoladas em `regras-financeiras.js`,
-sem tela e sem estado global. Sobre elas rodam 28 testes:
+O que decide os números fica isolado em dois módulos sem tela e sem estado
+global — `regras-financeiras.js` e `importador-extrato.js`. Sobre eles rodam
+**57 testes**:
 
 ```bash
 pnpm test
 ```
 
-Rodam em qualquer sistema operacional, em menos de um décimo de segundo. Cobrem
-divisão em parcelas (incluindo uma varredura de 5.000 valores × 24 parcelas),
-ciclo de fatura, virada de ano, mês curto, ano bissexto e quitação da dívida.
+Rodam em qualquer sistema operacional, em menos de um décimo de segundo.
+
+- **Regras financeiras (28):** divisão em parcelas (varredura de 5.000 valores ×
+  24 parcelas), ciclo de fatura, virada de ano, mês curto, ano bissexto e
+  quitação da dívida.
+- **Importador (29):** OFX 1.x e 2.x, CSV com os formatos que os bancos
+  brasileiros usam, conversão de valores, datas, sugestão de categoria e
+  detecção de duplicata.
 
 **Rode antes de dar qualquer mudança nas contas por pronta.** Estes testes já
 pegaram um erro de fuso horário que passou por uma revisão manual inteira.
@@ -252,14 +261,14 @@ node ferramentas/md-para-pdf.mjs MUDANCAS.md docs/MUDANCAS.pdf "O que mudou no s
 
 ## Roteiro
 
-**Próximos passos naturais**, em ordem de valor:
+Os itens do plano original foram concluídos. O que faria sentido a seguir:
 
-1. **Orçamento por categoria** — hoje o sistema responde *"quanto gastei?"* mas não
-   *"posso gastar mais este mês?"*.
-2. **Importar extrato do banco (OFX/CSV)** — digitar tudo à mão é a maior causa de
-   abandono neste tipo de sistema. O modelo de dados já está pronto para isso.
-3. **Separar o JavaScript em módulos** — começou pelas regras financeiras; o resto
-   ainda depende de o HTML enxergar as funções pelo nome.
+1. **Terminar de separar o JavaScript em módulos** — as regras financeiras e o
+   leitor de extrato já saíram; o resto ainda depende de o HTML chamar as funções
+   pelo nome (`onclick="..."`).
+2. **Comparativo ano a ano** — hoje os gráficos mostram um ano por vez.
+3. **Múltiplas contas** — existe um saldo só; conta corrente, poupança e carteira
+   digital viram um número.
 
 ---
 
