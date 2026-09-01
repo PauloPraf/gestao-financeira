@@ -562,10 +562,10 @@ descrevendo o sistema como ele é.
 
 ```bash
 node ferramentas/servidor-local.mjs   # abre o sistema, só precisa do Node
-pnpm test                             # os 72 testes
+pnpm test                             # os 75 testes
 pnpm verificar                        # lint + testes, o que a CI roda
 ```
 
-Os 72 testes rodam em qualquer sistema operacional, em menos de 100ms.
+Os 75 testes rodam em qualquer sistema operacional, em menos de 100ms.
 Os três `*-smoke-test.mjs` antigos foram para `ferramentas/legado/`: exigiam Linux
 e um servidor no ar, e não testavam se as contas estavam certas.

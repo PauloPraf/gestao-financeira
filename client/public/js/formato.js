@@ -3,11 +3,12 @@
  */
 import { cartaoDaForma } from './estado.js';
 
-export function formatarDataBr(strData) {
-    if(!strData) return "-";
-    const pts = strData.split('-');
-    if(pts.length === 3) return `${pts[2]}/${pts[1]}/${pts[0]}`;
-    return strData;
+// Diferiam só no traço devolvido para valor vazio: um "-", outro "—". Uma
+// função com o traço como parâmetro, em vez de duas cópias que podem divergir.
+export function formatarDataBr(strData, vazio = '-') {
+    if (!strData) return vazio;
+    const pts = String(strData).split('-');
+    return pts.length === 3 ? `${pts[2]}/${pts[1]}/${pts[0]}` : strData;
 }
 
 export function abreviarTexto(texto) {
@@ -54,11 +55,7 @@ export function formatarMoeda(valor) {
     return Number(valor || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 }
 
-export function formatarDataAporteMeta(data) {
-    if (!data) return '—';
-    const partes = String(data).split('-');
-    return partes.length === 3 ? `${partes[2]}/${partes[1]}/${partes[0]}` : data;
-}
+export const formatarDataAporteMeta = (data) => formatarDataBr(data, '—');
 
 // Explica em português o que os dois números fazem, para o usuário não
 // precisar deduzir o comportamento do ciclo a partir de dois campos soltos.

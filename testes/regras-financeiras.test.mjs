@@ -234,3 +234,30 @@ test('período comparável entre dois anos', async (t) => {
     assert.equal(regras.ultimoMesComparavel(2026, '2026-12-31'), 11);
   });
 });
+
+test('dias de cartão fora da faixa 1-31', async (t) => {
+  await t.test('vencimento negativo venceria ANTES do ciclo fechar', () => {
+    // Este é o motivo de existir a poda em tela-config.js. Com vencimento -3, a
+    // fatura do ciclo de junho vencia em 27/06 — antes de o ciclo fechar, ou
+    // seja, o dinheiro saía do caixa antes de as compras entrarem nele.
+    const cru = { fim: 6, vencimento: -3 };
+    const ciclo = regras.mesCicloCartao('2026-06-15', 0, cru);
+    const venc = regras.vencimentoFatura(ciclo, cru);
+    assert.equal(ciclo, '2026-06');
+    assert.equal(venc.getMonth(), 5, 'junho: o mês do próprio ciclo, não o seguinte');
+
+    // Com o dia podado para 1, o vencimento volta para o mês seguinte.
+    const podado = { fim: 6, vencimento: 1 };
+    const vencOk = regras.vencimentoFatura(regras.mesCicloCartao('2026-06-15', 0, podado), podado);
+    assert.equal(vencOk.getMonth(), 6, 'julho');
+    assert.equal(vencOk.getDate(), 1);
+  });
+
+  await t.test('vencimento maior que o mês cai no último dia', () => {
+    const cfg = { fim: 6, vencimento: 31 };
+    // Fevereiro de 2027 tem 28 dias: o dia 31 vira 28, não vaza para março.
+    const venc = regras.vencimentoFatura('2027-01', cfg);
+    assert.equal(venc.getMonth(), 1, 'fevereiro');
+    assert.equal(venc.getDate(), 28);
+  });
+});

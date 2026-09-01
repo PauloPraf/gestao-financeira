@@ -550,7 +550,7 @@ ligado e só rodavam em Linux. E o `package.json` nem tinha um comando de teste.
 As regras que decidem os números (divisão em parcelas, ciclo de fatura, vencimento,
 situação da dívida) foram tiradas de dentro do HTML para um arquivo próprio,
 `regras-financeiras.js`. Sobre ele foram escritos **28 testes**, que rodam em
-qualquer computador em menos de um décimo de segundo (hoje são 72 no total — veja a
+qualquer computador em menos de um décimo de segundo (hoje são 75 no total — veja a
 Parte 6):
 
 ```bash
@@ -752,7 +752,7 @@ eu nem o laudo tínhamos percebido.
 GitHub roda sozinho o verificador e os testes. Se ficar vermelho, a mudança tem
 problema. Leva menos de um minuto e não custa nada.
 
-Os testes automáticos passaram de 57 para **72**.
+Os testes automáticos passaram de 57 para **75**.
 
 ---
 
@@ -797,7 +797,7 @@ estão na Parte 6. O que resta é uma decisão que é sua, e dois pontos honesto
 | `client/public/importador-extrato.js` | A leitura de OFX e CSV (também testável) |
 | `client/public/monograma-ea.svg` | O logo |
 | `client/public/sw.js` e `manifest.webmanifest` | O que faz funcionar offline e instalar no celular |
-| `testes/` | Os 72 testes |
+| `testes/` | Os 75 testes |
 | `ferramentas/servidor-local.mjs` | O servidor para abrir o sistema (veja abaixo) |
 | `README.md` | Instruções de instalação e como o dinheiro é calculado |
 | `ANALISE-TECNICA.md` | O laudo original, com tudo o que foi encontrado |
@@ -826,7 +826,7 @@ Se for mexer no código, instale também as ferramentas de desenvolvimento com
 
 ```bash
 pnpm servir     # o mesmo servidor acima
-pnpm test       # os 72 testes
+pnpm test       # os 75 testes
 pnpm lint       # o verificador de código
 pnpm verificar  # os dois juntos, que é o que o GitHub roda sozinho
 ```
@@ -861,7 +861,7 @@ pnpm verificar  # os dois juntos, que é o que o GitHub roda sozinho
 | Alvos de toque pequenos demais | 14 | 0 |
 | Imagens quebradas | 4 | 0 |
 | Fontes carregando | 0 de 3 | 3 de 3 |
-| Testes automáticos | 0 | 72 |
+| Testes automáticos | 0 | 75 |
 | Verificador de código (linter) | não existia | roda a cada alteração |
 | Caixinhas do navegador (`prompt`/`confirm`) | 3 | 0 |
 | Cartões suportados | 2, fixos no código | quantos você quiser |

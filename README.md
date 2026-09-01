@@ -107,7 +107,7 @@ pnpm install
 
 ```bash
 pnpm servir     # o servidor local acima, sem depender de nada instalado
-pnpm test       # 72 testes das regras financeiras e do importador
+pnpm test       # 75 testes das regras financeiras e do importador
 pnpm lint       # ESLint: import faltando, variável morta, atribuição a import
 pnpm verificar  # lint + testes, o mesmo que a integração contínua roda
 pnpm format     # formata o código com Prettier
@@ -350,7 +350,7 @@ movimento.
 
 O que decide os números fica isolado em dois módulos sem tela e sem estado
 global — `regras-financeiras.js` e `importador-extrato.js`. Sobre eles, mais o
-service worker, rodam **72 testes**:
+service worker, rodam **75 testes**:
 
 ```bash
 pnpm test
@@ -358,7 +358,7 @@ pnpm test
 
 Rodam em qualquer sistema operacional, em menos de um décimo de segundo.
 
-- **Regras financeiras (38):** divisão em parcelas (varredura de 5.000 valores ×
+- **Regras financeiras (41):** divisão em parcelas (varredura de 5.000 valores ×
   24 parcelas), ciclo de fatura, virada de ano, mês curto, ano bissexto,
   quitação da dívida, variação percentual e período comparável entre dois anos.
 - **Importador (29):** OFX 1.x e 2.x, CSV com os formatos que os bancos

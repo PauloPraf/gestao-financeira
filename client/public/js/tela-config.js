@@ -90,10 +90,27 @@ export function atualizarResumoCiclos() {
     listaCartoes().forEach((c, i) => {
         const el = lista.querySelector(`[data-resumo="${i}"]`);
         if (!el) return;
-        const fim = parseInt(document.getElementById(`cfg-cartao-fim-${i}`)?.value) || Number(c.fim) || 1;
-        const venc = parseInt(document.getElementById(`cfg-cartao-venc-${i}`)?.value) || Number(c.vencimento) || 1;
+        // Mesma faixa da leitura definitiva: a frase que explica o ciclo tem de
+        // descrever o que o cálculo vai fazer, não o que foi digitado.
+        const fim = diaDoMesValido(document.getElementById(`cfg-cartao-fim-${i}`)?.value, Number(c.fim) || 1);
+        const venc = diaDoMesValido(document.getElementById(`cfg-cartao-venc-${i}`)?.value, Number(c.vencimento) || 1);
         el.textContent = `Compras até o dia ${fim} de ${mesExemplo} entram na fatura que fecha no dia ${fim} e sai do caixa no dia ${venc} de ${mesSeguinte}.`;
     });
+}
+
+/**
+ * Prende um dia do mês na faixa 1–31.
+ *
+ * O `min="1" max="31"` do campo é dica para o navegador, não garantia: o valor
+ * chega aqui como texto e o `parseInt` aceita o que vier. Um vencimento
+ * negativo produzia uma fatura vencendo no mês ANTERIOR ao ciclo — conferido:
+ * com vencimento -3, a fatura do ciclo de junho vencia em 27/06, antes de o
+ * ciclo fechar. O dinheiro saía do caixa antes das compras entrarem nele.
+ */
+function diaDoMesValido(valor, padrao) {
+    const n = parseInt(valor, 10);
+    if (!Number.isFinite(n)) return padrao;
+    return Math.min(31, Math.max(1, n));
 }
 
 // Lê os campos da tela de volta para configuracoes.cartoes.
@@ -105,8 +122,8 @@ export function lerCartoesDaTela() {
         const nome = (document.getElementById(`cfg-cartao-nome-${i}`)?.value || '').trim() || c.nome;
         return {
             nome,
-            fim: parseInt(document.getElementById(`cfg-cartao-fim-${i}`)?.value) || Number(c.fim) || 1,
-            vencimento: parseInt(document.getElementById(`cfg-cartao-venc-${i}`)?.value) || Number(c.vencimento) || 1,
+            fim: diaDoMesValido(document.getElementById(`cfg-cartao-fim-${i}`)?.value, Number(c.fim) || 1),
+            vencimento: diaDoMesValido(document.getElementById(`cfg-cartao-venc-${i}`)?.value, Number(c.vencimento) || 1),
             cor: c.cor || CORES_CARTAO[i % CORES_CARTAO.length]
         };
     });
