@@ -19,13 +19,6 @@
 
 ## Próxima onda
 
-- [ ] **Trocar os `onclick` do HTML por listeners registrados no código.** O
-      JavaScript já saiu do HTML e virou 13 módulos em `client/public/js/`. O que
-      resta é o arquivo `acoes.js`, que existe só para expor os handlers no escopo
-      global — porque atributo `onclick` não enxerga escopo de módulo. Trocando os
-      atributos por delegação de eventos, esse arquivo some e o sistema fica sem
-      nenhuma variável global.
-
 - [ ] **Comparativo ano a ano.** Todos os gráficos mostram um ano por vez; não dá para
       ver "agosto de 2026 contra agosto de 2025".
 

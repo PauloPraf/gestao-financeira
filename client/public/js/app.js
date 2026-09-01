@@ -22,7 +22,7 @@ import { atualizarControlesCaixa, reconstruirGraficos } from './painel.js';
 import { atualizarBotaoDesfazerImportacao, fecharModalExportarPDF } from './arquivos.js';
 import { fecharRevisaoImportacao } from './importacao.js';
 import { closeConfirmModal } from './ui.js';
-import { registrarAcoesGlobais } from './acoes.js';
+import { ligarEventos, definirTrocaDeAba } from './eventos.js';
 
 /**
  * Troca a aba visível.
@@ -110,7 +110,9 @@ function iniciar() {
   switchTab('dashboard');
 }
 
-registrarAcoesGlobais({ switchTab });
+// O markup declara a intenção em data-acao; eventos.js traduz para as funções.
+definirTrocaDeAba(switchTab);
+ligarEventos();
 
 // Módulo roda depois do HTML pronto, mas as bibliotecas de CDN (Chart.js,
 // Lucide) são scripts clássicos e já executaram. Se a página ainda estiver

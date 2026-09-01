@@ -14,9 +14,6 @@ export function renderizarCartoesConfig() {
 
     const cartoes = listaCartoes();
     const contagem = contarLancamentosPorCartao();
-    const hoje = new Date();
-    const mesExemplo = MESES_POR_EXTENSO[hoje.getMonth()];
-    const mesSeguinte = MESES_POR_EXTENSO[(hoje.getMonth() + 1) % 12];
 
     if (!cartoes.length) {
         lista.innerHTML = `<p class="rounded-field bg-surface p-4 text-center text-xs text-muted shadow-border">Nenhum cartão cadastrado. Sem cartão, compras no crédito não podem ser lançadas.</p>`;
@@ -30,7 +27,7 @@ export function renderizarCartoesConfig() {
                     <label for="cfg-cartao-nome-${i}" class="sr-only">Nome do cartão ${i + 1}</label>
                     <input type="text" id="cfg-cartao-nome-${i}" value="${escapeMetaTexto(c.nome)}" data-campo="nome" data-indice="${i}"
                         class="min-h-[44px] flex-1 rounded-field bg-surface-sunken px-2 text-sm font-semibold text-ink shadow-border focus:shadow-border-hover">
-                    <button onclick="removerCartao(${i})" aria-label="Remover cartão ${escapeMetaTexto(c.nome)}"
+                    <button data-acao="removerCartao" data-arg="${i}" aria-label="Remover cartão ${escapeMetaTexto(c.nome)}"
                         class="flex h-11 w-11 shrink-0 items-center justify-center rounded-field text-muted hover:bg-negative-soft hover:text-negative">
                         <i data-lucide="trash-2" class="h-4 w-4"></i>
                     </button>
@@ -38,12 +35,12 @@ export function renderizarCartoesConfig() {
                 <div class="mt-2 grid grid-cols-2 gap-2">
                     <div>
                         <label for="cfg-cartao-fim-${i}" class="mb-1 block text-[9px] font-bold uppercase tracking-wider text-muted">Fechamento</label>
-                        <input type="number" id="cfg-cartao-fim-${i}" value="${Number(c.fim) || 1}" min="1" max="31" data-campo="fim" data-indice="${i}" oninput="atualizarResumoCiclos()"
+                        <input type="number" id="cfg-cartao-fim-${i}" value="${Number(c.fim) || 1}" min="1" max="31" data-campo="fim" data-indice="${i}" data-acao-input="atualizarResumoCiclos"
                             class="min-h-[44px] w-full rounded-field bg-surface-sunken px-2 text-center text-ink shadow-border focus:shadow-border-hover">
                     </div>
                     <div>
                         <label for="cfg-cartao-venc-${i}" class="mb-1 block text-[9px] font-bold uppercase tracking-wider text-muted">Vencimento</label>
-                        <input type="number" id="cfg-cartao-venc-${i}" value="${Number(c.vencimento) || 1}" min="1" max="31" data-campo="vencimento" data-indice="${i}" oninput="atualizarResumoCiclos()"
+                        <input type="number" id="cfg-cartao-venc-${i}" value="${Number(c.vencimento) || 1}" min="1" max="31" data-campo="vencimento" data-indice="${i}" data-acao-input="atualizarResumoCiclos"
                             class="min-h-[44px] w-full rounded-field bg-surface-sunken px-2 text-center text-ink shadow-border focus:shadow-border-hover">
                     </div>
                 </div>
@@ -71,17 +68,31 @@ export function renderizarCartoesConfig() {
     }
 
     if (typeof lucide !== 'undefined') lucide.createIcons();
+}
 
-    function atualizarResumoCiclos() {
-        cartoes.forEach((c, i) => {
-            const el = lista.querySelector(`[data-resumo="${i}"]`);
-            if (!el) return;
-            const fim = parseInt(document.getElementById(`cfg-cartao-fim-${i}`)?.value) || Number(c.fim) || 1;
-            const venc = parseInt(document.getElementById(`cfg-cartao-venc-${i}`)?.value) || Number(c.vencimento) || 1;
-            el.textContent = `Compras até o dia ${fim} de ${mesExemplo} entram na fatura que fecha no dia ${fim} e sai do caixa no dia ${venc} de ${mesSeguinte}.`;
-        });
-    }
-    window.atualizarResumoCiclos = atualizarResumoCiclos;
+/**
+ * Reescreve a frase que explica o ciclo de cada cartão, lendo os campos como
+ * estão na tela — inclusive antes de salvar.
+ *
+ * Era uma função interna pendurada em `window` para o `oninput` do campo
+ * conseguir chamá-la. Agora é uma função de módulo comum: lê o que precisa do
+ * próprio DOM, sem depender do fechamento sobre a lista de cartões.
+ */
+export function atualizarResumoCiclos() {
+    const lista = document.getElementById('lista-cartoes');
+    if (!lista) return;
+
+    const hoje = new Date();
+    const mesExemplo = MESES_POR_EXTENSO[hoje.getMonth()];
+    const mesSeguinte = MESES_POR_EXTENSO[(hoje.getMonth() + 1) % 12];
+
+    listaCartoes().forEach((c, i) => {
+        const el = lista.querySelector(`[data-resumo="${i}"]`);
+        if (!el) return;
+        const fim = parseInt(document.getElementById(`cfg-cartao-fim-${i}`)?.value) || Number(c.fim) || 1;
+        const venc = parseInt(document.getElementById(`cfg-cartao-venc-${i}`)?.value) || Number(c.vencimento) || 1;
+        el.textContent = `Compras até o dia ${fim} de ${mesExemplo} entram na fatura que fecha no dia ${fim} e sai do caixa no dia ${venc} de ${mesSeguinte}.`;
+    });
 }
 
 // Lê os campos da tela de volta para configuracoes.cartoes.
@@ -201,7 +212,7 @@ export function carregarConfiguracoesEmTela() {
                         data-orcamento-categoria="${escapeMetaTexto(cat)}"
                         class="min-h-[36px] w-24 rounded-field bg-surface px-2 text-right text-xs text-ink shadow-border focus:shadow-border-hover">
                 </div>
-                <button onclick="removerCategoria(${index})" aria-label="Remover categoria ${escapeMetaTexto(cat)}"
+                <button data-acao="removerCategoria" data-arg="${index}" aria-label="Remover categoria ${escapeMetaTexto(cat)}"
                     class="flex h-11 w-11 shrink-0 items-center justify-center rounded-field text-muted hover:bg-negative-soft hover:text-negative">
                     <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>
                 </button>

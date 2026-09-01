@@ -257,18 +257,18 @@
                     <div class="relative">
                         <label for="login-password" class="sr-only">Senha de acesso</label>
                         <input type="password" id="login-password" inputmode="numeric" autocomplete="current-password" placeholder="Senha" class="min-h-[52px] w-full rounded-field bg-black/25 px-4 py-3 text-center tracking-[.35em] text-white shadow-border-dark placeholder:tracking-normal placeholder:text-white/35 focus:shadow-border-dark-hover">
-                        <button type="button" onclick="toggleLoginPasswordVisibility()" aria-label="Mostrar ou ocultar a senha" class="absolute right-1.5 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-field text-white/45 hover:bg-white/[.07] hover:text-white/80">
+                        <button type="button" data-acao="toggleLoginPasswordVisibility" aria-label="Mostrar ou ocultar a senha" class="absolute right-1.5 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-field text-white/45 hover:bg-white/[.07] hover:text-white/80">
                             <i data-lucide="eye" id="login-eye-icon" class="h-[18px] w-[18px]"></i>
                         </button>
                     </div>
 
-                    <button onclick="tentarLogin()" class="flex min-h-[52px] w-full cursor-pointer items-center justify-center gap-2 rounded-field bg-copper pl-4 pr-3.5 font-semibold text-white hover:bg-copper-mark">
+                    <button data-acao="tentarLogin" class="flex min-h-[52px] w-full cursor-pointer items-center justify-center gap-2 rounded-field bg-copper pl-4 pr-3.5 font-semibold text-white hover:bg-copper-mark">
                         <span>Desbloquear painel</span>
                         <i data-lucide="arrow-right" class="h-4 w-4"></i>
                     </button>
                 </div>
 
-                <button onclick="toggleRecoveryForm(true)" class="cursor-pointer text-xs text-white/50 underline decoration-white/25 underline-offset-4 hover:text-white/80">
+                <button data-acao="toggleRecoveryForm" data-arg="true" class="cursor-pointer text-xs text-white/50 underline decoration-white/25 underline-offset-4 hover:text-white/80">
                     Esqueceu a senha?
                 </button>
             </div>
@@ -291,10 +291,10 @@
                     </div>
 
                     <div class="flex gap-3 pt-1">
-                        <button onclick="toggleRecoveryForm(false)" class="min-h-[48px] flex-1 cursor-pointer rounded-field bg-white/[.07] text-xs font-semibold text-white/75 hover:bg-white/[.12] hover:text-white">
+                        <button data-acao="toggleRecoveryForm" data-arg="false" class="min-h-[48px] flex-1 cursor-pointer rounded-field bg-white/[.07] text-xs font-semibold text-white/75 hover:bg-white/[.12] hover:text-white">
                             Voltar
                         </button>
-                        <button onclick="verificarRecuperacao()" class="min-h-[48px] flex-1 cursor-pointer rounded-field bg-copper text-xs font-semibold text-white hover:bg-copper-mark">
+                        <button data-acao="verificarRecuperacao" class="min-h-[48px] flex-1 cursor-pointer rounded-field bg-copper text-xs font-semibold text-white hover:bg-copper-mark">
                             Confirmar
                         </button>
                     </div>
@@ -316,7 +316,7 @@
                     <p class="mx-auto max-w-[22rem] text-sm text-white/55">Você já pode voltar e entrar no painel.</p>
                 </div>
 
-                <button onclick="voltarAoLoginComSenha()" class="flex min-h-[52px] w-full cursor-pointer items-center justify-center gap-2 rounded-field bg-copper pl-4 pr-3.5 font-semibold text-white hover:bg-copper-mark">
+                <button data-acao="voltarAoLoginComSenha" class="flex min-h-[52px] w-full cursor-pointer items-center justify-center gap-2 rounded-field bg-copper pl-4 pr-3.5 font-semibold text-white hover:bg-copper-mark">
                     <span>Ir para o login</span>
                     <i data-lucide="arrow-right" class="h-4 w-4"></i>
                 </button>
@@ -347,8 +347,8 @@
                 <h3 id="confirm-title" class="font-display text-xl text-ink">Confirmar ação</h3>
                 <p id="confirm-message" class="text-sm leading-relaxed text-muted">Deseja realmente prosseguir?</p>
                 <div class="flex gap-3 pt-2">
-                    <button onclick="closeConfirmModal(false)" class="min-h-[44px] flex-1 rounded-field bg-surface-sunken px-4 py-2 text-xs font-semibold text-ink-soft hover:bg-line">Cancelar</button>
-                    <button id="confirm-ok" onclick="closeConfirmModal(true)" class="min-h-[44px] flex-1 rounded-field bg-negative px-4 py-2 text-xs font-semibold text-white hover:bg-negative/90">Confirmar</button>
+                    <button data-acao="closeConfirmModal" data-arg="false" class="min-h-[44px] flex-1 rounded-field bg-surface-sunken px-4 py-2 text-xs font-semibold text-ink-soft hover:bg-line">Cancelar</button>
+                    <button id="confirm-ok" data-acao="closeConfirmModal" data-arg="true" class="min-h-[44px] flex-1 rounded-field bg-negative px-4 py-2 text-xs font-semibold text-white hover:bg-negative/90">Confirmar</button>
                 </div>
             </div>
         </div>
@@ -360,7 +360,7 @@
                     <h3 class="font-bold text-ink flex items-center gap-2 text-sm md:text-base">
                         <i data-lucide="file-text" class="text-copper w-5 h-5"></i> Exportar Extrato PDF
                     </h3>
-                    <button onclick="fecharModalExportarPDF()" class="text-muted hover:text-ink-soft p-1 min-h-[44px] min-w-[44px]">&times;</button>
+                    <button data-acao="fecharModalExportarPDF" class="text-muted hover:text-ink-soft p-1 min-h-[44px] min-w-[44px]">&times;</button>
                 </div>
                 <div class="space-y-4 text-xs md:text-sm">
                     <div class="grid grid-cols-2 gap-3">
@@ -383,8 +383,8 @@
                     </div>
                 </div>
                 <div class="mt-6 flex justify-end gap-3 text-sm font-semibold">
-                    <button onclick="fecharModalExportarPDF()" class="px-4 py-2.5 text-muted hover:text-ink transition min-h-[44px]">Cancelar</button>
-                    <button onclick="gerarPDFRelatorio()" class="px-4 py-2.5 bg-copper hover:bg-copper-mark text-white rounded-field transition flex items-center justify-center gap-1.5 min-h-[44px]">
+                    <button data-acao="fecharModalExportarPDF" class="px-4 py-2.5 text-muted hover:text-ink transition min-h-[44px]">Cancelar</button>
+                    <button data-acao="gerarPDFRelatorio" class="px-4 py-2.5 bg-copper hover:bg-copper-mark text-white rounded-field transition flex items-center justify-center gap-1.5 min-h-[44px]">
                         <i data-lucide="printer" class="w-4 h-4"></i> Imprimir / Salvar PDF
                     </button>
                 </div>
@@ -409,21 +409,21 @@
                 </div>
 
                 <nav aria-label="Seções do sistema" class="no-scrollbar order-3 flex w-full shrink-0 gap-1 overflow-x-auto rounded-card bg-white/[.05] p-1 text-sm shadow-border-dark sm:order-none sm:w-auto sm:flex-1 sm:justify-center" style="-webkit-overflow-scrolling: touch;">
-                    <button onclick="switchTab('config')" id="tab-config" class="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-field px-3.5 py-2 pr-3 text-white/70 hover:bg-white/[.07] hover:text-white">
+                    <button data-acao="switchTab" data-arg="config" id="tab-config" class="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-field px-3.5 py-2 pr-3 text-white/70 hover:bg-white/[.07] hover:text-white">
                         <i data-lucide="sliders" class="h-4 w-4"></i> Configurações
                     </button>
-                    <button onclick="switchTab('lancamentos')" id="tab-lancamentos" class="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-field px-3.5 py-2 pr-3 text-white/70 hover:bg-white/[.07] hover:text-white">
+                    <button data-acao="switchTab" data-arg="lancamentos" id="tab-lancamentos" class="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-field px-3.5 py-2 pr-3 text-white/70 hover:bg-white/[.07] hover:text-white">
                         <i data-lucide="arrow-left-right" class="h-4 w-4"></i> Lançamentos
                     </button>
-                    <button onclick="switchTab('dashboard')" id="tab-dashboard" class="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-field px-3.5 py-2 pr-3 text-white/70 hover:bg-white/[.07] hover:text-white">
+                    <button data-acao="switchTab" data-arg="dashboard" id="tab-dashboard" class="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-field px-3.5 py-2 pr-3 text-white/70 hover:bg-white/[.07] hover:text-white">
                         <i data-lucide="layout-dashboard" class="h-4 w-4"></i> Dashboard
                     </button>
-                    <button onclick="switchTab('metas')" id="tab-metas" class="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-field px-3.5 py-2 pr-3 text-white/70 hover:bg-white/[.07] hover:text-white">
+                    <button data-acao="switchTab" data-arg="metas" id="tab-metas" class="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-field px-3.5 py-2 pr-3 text-white/70 hover:bg-white/[.07] hover:text-white">
                         <i data-lucide="target" class="h-4 w-4"></i> Metas
                     </button>
                 </nav>
 
-                <button onclick="sairDoSistema()" id="btn-sair" class="ml-auto flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-field px-3.5 pr-3 text-sm text-white/70 hover:bg-negative/25 hover:text-white">
+                <button data-acao="sairDoSistema" id="btn-sair" class="ml-auto flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-field px-3.5 pr-3 text-sm text-white/70 hover:bg-negative/25 hover:text-white">
                     <i data-lucide="log-out" class="h-4 w-4"></i> Sair
                 </button>
             </div>
@@ -450,7 +450,7 @@
                             <p data-texto class="mt-1 text-xs leading-relaxed text-warning/85"></p>
                         </div>
                     </div>
-                    <button onclick="exportarBackupDados()" class="min-h-[44px] shrink-0 rounded-field bg-warning px-4 text-xs font-semibold text-white hover:opacity-90">Exportar agora</button>
+                    <button data-acao="exportarBackupDados" class="min-h-[44px] shrink-0 rounded-field bg-warning px-4 text-xs font-semibold text-white hover:opacity-90">Exportar agora</button>
                 </div>
             </div>
         </div>
@@ -483,7 +483,7 @@
                             <label for="cfg-proprietario" class="block text-[10px] font-semibold text-muted uppercase tracking-wider mb-1">Proprietário</label>
                             <input type="text" id="cfg-proprietario" placeholder="Nome que aparece no rodapé e no extrato" class="min-h-[44px] w-full rounded-field bg-surface px-3 py-2 text-sm text-ink shadow-border focus:shadow-border-hover">
                         </div>
-                        <button onclick="salvarConfiguracoes()" class="w-full bg-copper hover:bg-copper-mark text-white font-medium py-2.5 px-4 rounded-field transition duration-150 flex items-center justify-center gap-2 text-sm min-h-[44px]">
+                        <button data-acao="salvarConfiguracoes" class="w-full bg-copper hover:bg-copper-mark text-white font-medium py-2.5 px-4 rounded-field transition duration-150 flex items-center justify-center gap-2 text-sm min-h-[44px]">
                             <i data-lucide="save" class="w-4 h-4"></i> Aplicar Alterações
                         </button>
                     </div>
@@ -500,7 +500,7 @@
 
                         <div id="aviso-cartoes-orfaos" class="hidden rounded-field bg-warning-soft p-3 text-[11px] leading-relaxed text-warning"></div>
 
-                        <button onclick="adicionarCartao()" class="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-field bg-surface px-3 text-xs font-semibold text-copper shadow-border hover:bg-copper-soft">
+                        <button data-acao="adicionarCartao" class="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-field bg-surface px-3 text-xs font-semibold text-copper shadow-border hover:bg-copper-soft">
                             <i data-lucide="plus" class="h-3.5 w-3.5"></i> Adicionar cartão
                         </button>
                     </div>
@@ -513,7 +513,7 @@
                         <div class="space-y-3">
                             <div class="flex gap-2">
                                 <input type="text" id="nova-categoria" aria-label="Nome da nova categoria" placeholder="Nova Categoria..." class="flex-1 bg-surface border border-line rounded-field px-3 py-2 text-ink focus:outline-none text-sm min-h-[44px]">
-                                <button onclick="adicionarCategoria()" class="bg-teal hover:bg-ink text-white font-medium px-4 py-2 rounded-field transition duration-150 flex items-center justify-center min-w-[44px] min-h-[44px]">
+                                <button data-acao="adicionarCategoria" class="bg-teal hover:bg-ink text-white font-medium px-4 py-2 rounded-field transition duration-150 flex items-center justify-center min-w-[44px] min-h-[44px]">
                                     <i data-lucide="plus" class="w-5 h-5"></i>
                                 </button>
                             </div>
@@ -531,22 +531,22 @@
                             Este sistema guarda as informações localmente. Exporte backups periódicos para proteger o seu histórico.
                         </p>
                         <div class="flex flex-col gap-2">
-                            <button onclick="exportarBackupDados()" class="w-full bg-teal hover:bg-ink text-white font-medium py-2.5 px-3 rounded-field transition duration-150 flex items-center justify-center gap-2 text-xs min-h-[44px]">
+                            <button data-acao="exportarBackupDados" class="w-full bg-teal hover:bg-ink text-white font-medium py-2.5 px-3 rounded-field transition duration-150 flex items-center justify-center gap-2 text-xs min-h-[44px]">
                                 <i data-lucide="download" class="w-3.5 h-3.5"></i> Exportar Arquivo (.json)
                             </button>
                             <div class="relative w-full">
-                                <input type="file" id="input-importar-backup" onchange="importarBackupDados(this)" accept=".json" class="hidden">
-                                <button onclick="document.getElementById('input-importar-backup').click()" class="w-full bg-surface-sunken hover:bg-surface-sunken text-ink font-medium py-2.5 px-3 rounded-field transition duration-150 flex items-center justify-center gap-2 text-xs min-h-[44px]">
+                                <input type="file" id="input-importar-backup" data-acao-change="importarBackupDados" accept=".json" class="hidden">
+                                <button data-acao="abrirSeletorArquivo" data-arg="input-importar-backup" class="w-full bg-surface-sunken hover:bg-surface-sunken text-ink font-medium py-2.5 px-3 rounded-field transition duration-150 flex items-center justify-center gap-2 text-xs min-h-[44px]">
                                     <i data-lucide="upload" class="w-3.5 h-3.5"></i> Importar Arquivo (.json)
                                 </button>
-                                <input type="file" id="input-extrato" onchange="importarExtratoBancario(this)" accept=".ofx,.csv,.txt" class="hidden">
-                                <button onclick="document.getElementById('input-extrato').click()" class="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-field bg-teal px-3 py-2.5 text-xs font-medium text-white hover:bg-ink">
+                                <input type="file" id="input-extrato" data-acao-change="importarExtratoBancario" accept=".ofx,.csv,.txt" class="hidden">
+                                <button data-acao="abrirSeletorArquivo" data-arg="input-extrato" class="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-field bg-teal px-3 py-2.5 text-xs font-medium text-white hover:bg-ink">
                                     <i data-lucide="landmark" class="h-3.5 w-3.5"></i> Importar extrato do banco (.ofx / .csv)
                                 </button>
-                                <button onclick="exportarCSV()" class="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-field bg-surface-sunken px-3 py-2.5 text-xs font-medium text-ink hover:bg-line">
+                                <button data-acao="exportarCSV" class="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-field bg-surface-sunken px-3 py-2.5 text-xs font-medium text-ink hover:bg-line">
                                     <i data-lucide="table" class="h-3.5 w-3.5"></i> Exportar para planilha (.csv)
                                 </button>
-                                <button id="btn-desfazer-importacao" onclick="desfazerImportacao()" class="hidden min-h-[44px] w-full items-center justify-center gap-2 rounded-field px-3 py-2.5 text-xs font-medium text-copper hover:bg-copper-soft">
+                                <button id="btn-desfazer-importacao" data-acao="desfazerImportacao" class="hidden min-h-[44px] w-full items-center justify-center gap-2 rounded-field px-3 py-2.5 text-xs font-medium text-copper hover:bg-copper-soft">
                                     <i data-lucide="undo-2" class="h-3.5 w-3.5"></i> Desfazer última importação
                                 </button>
                             </div>
@@ -594,13 +594,13 @@
                                  a partir de FORMAS_DE_PAGAMENTO. Antes esta lista
                                  existia escrita à mão em três lugares que
                                  precisavam concordar entre si. -->
-                            <select id="lan-forma" onchange="handleFormaPagamentoChange()" class="min-h-[44px] w-full rounded-field bg-surface px-3 py-2.5 text-sm shadow-border focus:shadow-border-hover"></select>
+                            <select id="lan-forma" data-acao-change="handleFormaPagamentoChange" class="min-h-[44px] w-full rounded-field bg-surface px-3 py-2.5 text-sm shadow-border focus:shadow-border-hover"></select>
                         </div>
 
                         <!-- À Vista ou A Prazo -->
                         <div id="wrapper-prazo-tipo">
                             <label for="lan-prazo-tipo" class="block text-xs font-semibold text-muted mb-1">Termo de Pagamento</label>
-                            <select id="lan-prazo-tipo" onchange="handlePrazoTipoChange()" class="min-h-[44px] w-full rounded-field bg-surface px-3 py-2.5 text-sm shadow-border focus:shadow-border-hover">
+                            <select id="lan-prazo-tipo" data-acao-change="handlePrazoTipoChange" class="min-h-[44px] w-full rounded-field bg-surface px-3 py-2.5 text-sm shadow-border focus:shadow-border-hover">
                                 <option value="A Vista">À Vista</option>
                                 <option value="A Prazo">A Prazo (Parcelado)</option>
                                 <option value="Recorrente">Fixo (todo mês)</option>
@@ -645,11 +645,11 @@
                             </div>
                             <div>
                                 <label for="cre-valor-recebido" class="block text-xs font-semibold text-teal mb-1">Valor Recebido (Receita)</label>
-                                <input type="number" id="cre-valor-recebido" placeholder="0,00" step="0.01" oninput="calcularJurosAutomatico()" class="w-full bg-surface border border-line rounded-field px-3 py-2.5 text-sm font-semibold text-positive min-h-[44px]">
+                                <input type="number" id="cre-valor-recebido" placeholder="0,00" step="0.01" data-acao-input="calcularJurosAutomatico" class="w-full bg-surface border border-line rounded-field px-3 py-2.5 text-sm font-semibold text-positive min-h-[44px]">
                             </div>
                             <div>
                                 <label for="cre-valor-pagar" class="block text-xs font-semibold text-teal mb-1">Valor Total a Pagar (Cartão)</label>
-                                <input type="number" id="cre-valor-pagar" placeholder="0,00" step="0.01" oninput="calcularJurosAutomatico()" class="w-full bg-surface border border-line rounded-field px-3 py-2.5 text-sm font-semibold text-negative min-h-[44px]">
+                                <input type="number" id="cre-valor-pagar" placeholder="0,00" step="0.01" data-acao-input="calcularJurosAutomatico" class="w-full bg-surface border border-line rounded-field px-3 py-2.5 text-sm font-semibold text-negative min-h-[44px]">
                             </div>
                             <div>
                                 <label for="cre-juros" class="block text-xs font-semibold text-teal mb-1">Juros Calculados (Aut.)</label>
@@ -663,8 +663,8 @@
                     </div>
 
                     <div class="mt-6 flex justify-end gap-3">
-                        <button onclick="limparFormularioLancamento()" class="px-4 py-2.5 text-sm font-medium text-ink-soft hover:text-ink transition min-h-[44px]">Limpar</button>
-                        <button onclick="salvarLancamento()" class="bg-copper hover:bg-copper-mark text-white font-medium px-5 py-2.5 rounded-field transition text-sm flex items-center gap-2 min-h-[44px]">
+                        <button data-acao="limparFormularioLancamento" class="px-4 py-2.5 text-sm font-medium text-ink-soft hover:text-ink transition min-h-[44px]">Limpar</button>
+                        <button data-acao="salvarLancamento" class="bg-copper hover:bg-copper-mark text-white font-medium px-5 py-2.5 rounded-field transition text-sm flex items-center gap-2 min-h-[44px]">
                             <i data-lucide="check-circle" class="w-4 h-4"></i> Confirmar Lançamento
                         </button>
                     </div>
@@ -680,15 +680,15 @@
                         
                         <div class="flex flex-wrap gap-2 items-center text-xs w-full md:w-auto">
                             <span class="text-muted font-medium">Filtro:</span>
-                            <select id="filtro-tipo" aria-label="Filtrar registros por tipo" onchange="renderizarTabelas()" class="border border-line rounded px-2.5 py-1.5 bg-surface min-h-[44px]">
+                            <select id="filtro-tipo" aria-label="Filtrar registros por tipo" data-acao-change="renderizarTabelas" class="border border-line rounded px-2.5 py-1.5 bg-surface min-h-[44px]">
                                 <option value="Todos">Todos</option>
                                 <option value="Receita">Receitas</option>
                                 <option value="Despesa">Despesas</option>
                             </select>
-                            <button onclick="abrirModalExportarPDF()" class="min-h-[44px] bg-copper-soft hover:bg-copper-soft text-copper font-semibold px-2.5 py-1.5 rounded transition flex items-center gap-1 min-h-[44px]">
+                            <button data-acao="abrirModalExportarPDF" class="min-h-[44px] bg-copper-soft hover:bg-copper-soft text-copper font-semibold px-2.5 py-1.5 rounded transition flex items-center gap-1 min-h-[44px]">
                                 <i data-lucide="file-text" class="w-3.5 h-3.5"></i> PDF
                             </button>
-                            <button onclick="confirmarLimparLancamentos()" class="bg-negative-soft hover:bg-negative-soft text-negative font-semibold px-2.5 py-1.5 rounded transition flex items-center gap-1 min-h-[44px]">
+                            <button data-acao="confirmarLimparLancamentos" class="bg-negative-soft hover:bg-negative-soft text-negative font-semibold px-2.5 py-1.5 rounded transition flex items-center gap-1 min-h-[44px]">
                                 <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Apagar
                             </button>
                         </div>
@@ -696,7 +696,7 @@
 
                     <div class="px-4 py-3 border-b border-line bg-surface">
                         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                            <button onclick="alternarFiltrosAvancados()" id="btn-filtros-avancados" class="text-xs font-bold text-ink-soft hover:text-copper flex items-center gap-1.5 min-h-[44px]">
+                            <button data-acao="alternarFiltrosAvancados" id="btn-filtros-avancados" class="text-xs font-bold text-ink-soft hover:text-copper flex items-center gap-1.5 min-h-[44px]">
                                 <i data-lucide="sliders-horizontal" class="w-4 h-4 text-copper"></i> Filtros avançados
                             </button>
                             <span id="contador-registros-filtro" class="text-[10px] font-semibold text-muted">0 registros encontrados</span>
@@ -704,38 +704,38 @@
                         <div id="painel-filtros-avancados" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-3 border-t border-dashed border-line">
                             <div class="lg:col-span-2">
                                 <label for="filtro-busca-livre" class="block text-[10px] font-semibold text-muted uppercase tracking-wider mb-1">Buscar em descrição, observação ou forma</label>
-                                <input type="search" id="filtro-busca-livre" oninput="renderizarTabelas()" placeholder="Ex.: supermercado, cartão, pagamento..." class="w-full border border-line rounded-field px-3 py-2 text-xs min-h-[38px]">
+                                <input type="search" id="filtro-busca-livre" data-acao-input="renderizarTabelas" placeholder="Ex.: supermercado, cartão, pagamento..." class="w-full border border-line rounded-field px-3 py-2 text-xs min-h-[38px]">
                             </div>
                             <div>
                                 <label for="filtro-categoria" class="block text-[10px] font-semibold text-muted uppercase tracking-wider mb-1">Categoria</label>
-                                <select id="filtro-categoria" onchange="renderizarTabelas()" class="w-full border border-line rounded-field px-3 py-2 text-xs min-h-[38px]"><option value="Todos">Todas as categorias</option></select>
+                                <select id="filtro-categoria" data-acao-change="renderizarTabelas" class="w-full border border-line rounded-field px-3 py-2 text-xs min-h-[38px]"><option value="Todos">Todas as categorias</option></select>
                             </div>
                             <div>
                                 <label for="filtro-forma" class="block text-[10px] font-semibold text-muted uppercase tracking-wider mb-1">Forma de pagamento</label>
-                                <select id="filtro-forma" onchange="renderizarTabelas()" class="min-h-[44px] w-full rounded-field bg-surface px-3 py-2 text-xs shadow-border"></select>
+                                <select id="filtro-forma" data-acao-change="renderizarTabelas" class="min-h-[44px] w-full rounded-field bg-surface px-3 py-2 text-xs shadow-border"></select>
                             </div>
                             <div>
                                 <label for="filtro-data-inicio" class="block text-[10px] font-semibold text-muted uppercase tracking-wider mb-1">Data inicial</label>
-                                <input type="date" id="filtro-data-inicio" onchange="renderizarTabelas()" class="w-full border border-line rounded-field px-3 py-2 text-xs min-h-[38px]">
+                                <input type="date" id="filtro-data-inicio" data-acao-change="renderizarTabelas" class="w-full border border-line rounded-field px-3 py-2 text-xs min-h-[38px]">
                             </div>
                             <div>
                                 <label for="filtro-data-fim" class="block text-[10px] font-semibold text-muted uppercase tracking-wider mb-1">Data final</label>
-                                <input type="date" id="filtro-data-fim" onchange="renderizarTabelas()" class="w-full border border-line rounded-field px-3 py-2 text-xs min-h-[38px]">
+                                <input type="date" id="filtro-data-fim" data-acao-change="renderizarTabelas" class="w-full border border-line rounded-field px-3 py-2 text-xs min-h-[38px]">
                             </div>
                             <div>
                                 <label for="filtro-valor-min" class="block text-[10px] font-semibold text-muted uppercase tracking-wider mb-1">Valor mínimo (R$)</label>
-                                <input type="number" id="filtro-valor-min" oninput="renderizarTabelas()" min="0" step="0.01" placeholder="0,00" class="w-full border border-line rounded-field px-3 py-2 text-xs min-h-[38px]">
+                                <input type="number" id="filtro-valor-min" data-acao-input="renderizarTabelas" min="0" step="0.01" placeholder="0,00" class="w-full border border-line rounded-field px-3 py-2 text-xs min-h-[38px]">
                             </div>
                             <div>
                                 <label for="filtro-valor-max" class="block text-[10px] font-semibold text-muted uppercase tracking-wider mb-1">Valor máximo (R$)</label>
-                                <input type="number" id="filtro-valor-max" oninput="renderizarTabelas()" min="0" step="0.01" placeholder="0,00" class="w-full border border-line rounded-field px-3 py-2 text-xs min-h-[38px]">
+                                <input type="number" id="filtro-valor-max" data-acao-input="renderizarTabelas" min="0" step="0.01" placeholder="0,00" class="w-full border border-line rounded-field px-3 py-2 text-xs min-h-[38px]">
                             </div>
                             <div>
                                 <label for="filtro-situacao" class="block text-[10px] font-semibold text-muted uppercase tracking-wider mb-1">Situação do prazo</label>
-                                <select id="filtro-situacao" onchange="renderizarTabelas()" class="w-full border border-line rounded-field px-3 py-2 text-xs min-h-[38px]"><option value="Todos">Todas as situações</option><option value="A Vista">À Vista</option><option value="A Prazo">A Prazo</option><option value="Em Aberto">Em Aberto</option><option value="Quitada">Quitada</option></select>
+                                <select id="filtro-situacao" data-acao-change="renderizarTabelas" class="w-full border border-line rounded-field px-3 py-2 text-xs min-h-[38px]"><option value="Todos">Todas as situações</option><option value="A Vista">À Vista</option><option value="A Prazo">A Prazo</option><option value="Em Aberto">Em Aberto</option><option value="Quitada">Quitada</option></select>
                             </div>
                             <div class="lg:col-span-4 flex justify-end">
-                                <button onclick="limparFiltrosLancamentos()" class="text-xs font-semibold text-muted hover:text-negative underline min-h-[44px]">Limpar filtros avançados</button>
+                                <button data-acao="limparFiltrosLancamentos" class="text-xs font-semibold text-muted hover:text-negative underline min-h-[44px]">Limpar filtros avançados</button>
                             </div>
                         </div>
                     </div>
@@ -801,7 +801,7 @@
                             <input type="text" id="meta-observacao" placeholder="Ex.: viagem em família, objetivo de longo prazo..." class="w-full bg-surface border border-line rounded-field px-3 py-2.5 text-sm min-h-[44px] focus:outline-none focus:ring-2 ">
                         </div>
                         <div class="flex items-end">
-                            <button onclick="adicionarMeta()" class="w-full bg-copper hover:bg-copper-mark text-white font-semibold px-4 py-2.5 rounded-field transition flex items-center justify-center gap-2 min-h-[44px]"><i data-lucide="plus" class="w-4 h-4"></i> Criar meta</button>
+                            <button data-acao="adicionarMeta" class="w-full bg-copper hover:bg-copper-mark text-white font-semibold px-4 py-2.5 rounded-field transition flex items-center justify-center gap-2 min-h-[44px]"><i data-lucide="plus" class="w-4 h-4"></i> Criar meta</button>
                         </div>
                     </div>
                 </div>
@@ -931,7 +931,7 @@
                         </div>
                         <div class="flex items-center gap-2 self-end sm:self-auto">
                             <label for="select-ano-fluxo" class="text-[10px] font-semibold text-muted uppercase tracking-wider">Ano:</label>
-                            <select id="select-ano-fluxo" onchange="alterarAnoDashboard(this.value)" class="bg-surface border border-line text-ink rounded-field px-2.5 py-1 text-xs md:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#b56a45] cursor-pointer min-h-[44px]">
+                            <select id="select-ano-fluxo" data-acao-change="alterarAnoDashboard" class="bg-surface border border-line text-ink rounded-field px-2.5 py-1 text-xs md:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#b56a45] cursor-pointer min-h-[44px]">
                             </select>
                         </div>
                     </div>
@@ -1054,7 +1054,7 @@
                                     <i data-lucide="pie-chart" class="w-4 h-4 text-negative"></i> DISTRIBUIÇÃO POR CATEGORIA
                                 </h3>
                             </div>
-                            <select id="select-mes-despesas" aria-label="Mês do gráfico de distribuição por categoria" onchange="alterarMesFiltroDespesas(this.value)" class="border border-line rounded px-2 py-1 text-xs bg-surface min-h-[32px]">
+                            <select id="select-mes-despesas" aria-label="Mês do gráfico de distribuição por categoria" data-acao-change="alterarMesFiltroDespesas" class="border border-line rounded px-2 py-1 text-xs bg-surface min-h-[32px]">
                                 <option value="Todos">Todos os Meses</option>
                                 <option value="01">Janeiro</option>
                                 <option value="02">Fevereiro</option>
@@ -1083,7 +1083,7 @@
                                     <i data-lucide="credit-card" class="w-4 h-4 text-teal"></i> MEIOS DE PAGAMENTO
                                 </h3>
                             </div>
-                            <select id="select-mes-formas" aria-label="Mês do gráfico de meios de pagamento" onchange="alterarMesFiltroFormas(this.value)" class="border border-line rounded px-2 py-1 text-xs bg-surface min-h-[32px]">
+                            <select id="select-mes-formas" aria-label="Mês do gráfico de meios de pagamento" data-acao-change="alterarMesFiltroFormas" class="border border-line rounded px-2 py-1 text-xs bg-surface min-h-[32px]">
                                 <option value="Todos">Todos os Meses</option>
                                 <option value="01">Janeiro</option>
                                 <option value="02">Fevereiro</option>

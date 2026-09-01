@@ -131,7 +131,7 @@ export function abrirRevisaoImportacao(nomeArquivo) {
         <tr class="border-b border-line ${c.duplicado ? 'opacity-60' : ''}">
             <td class="p-2 text-center">
                 <input type="checkbox" data-candidato="${c.indice}" ${c.selecionado ? 'checked' : ''}
-                    onchange="alternarCandidato(${c.indice}, this.checked)"
+                    data-acao-change="alternarCandidato" data-arg="${c.indice}"
                     aria-label="Importar ${escapeMetaTexto(c.descricao)}" class="h-4 w-4 accent-[#a85f3d]">
             </td>
             <td class="tabular whitespace-nowrap p-2 font-mono text-[11px]">${formatarDataBr(c.data)}</td>
@@ -141,7 +141,7 @@ export function abrirRevisaoImportacao(nomeArquivo) {
             </td>
             <td class="p-2">
                 <label class="sr-only" for="cat-imp-${c.indice}">Categoria</label>
-                <select id="cat-imp-${c.indice}" onchange="definirCategoriaCandidato(${c.indice}, this.value)"
+                <select id="cat-imp-${c.indice}" data-acao-change="definirCategoriaCandidato" data-arg="${c.indice}"
                     class="min-h-[36px] w-full rounded-field bg-surface px-2 text-xs shadow-border">${opcoesCategoria(c.categoria)}</select>
             </td>
             <td class="tabular whitespace-nowrap p-2 text-right text-xs font-bold ${c.tipo === 'Despesa' ? 'text-negative' : 'text-positive'}">
@@ -150,7 +150,7 @@ export function abrirRevisaoImportacao(nomeArquivo) {
         </tr>`).join('');
 
     document.body.insertAdjacentHTML('beforeend', `
-        <div id="modal-importar-extrato" class="fixed inset-0 z-[100] flex items-center justify-center bg-ink/55 p-3 backdrop-blur-sm" onclick="if(event.target===this) fecharRevisaoImportacao()">
+        <div id="modal-importar-extrato" class="fixed inset-0 z-[100] flex items-center justify-center bg-ink/55 p-3 backdrop-blur-sm" data-acao="fecharRevisaoImportacao" data-fundo="1">
             <section class="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-section bg-surface shadow-raised" role="dialog" aria-modal="true" aria-labelledby="titulo-importar-extrato">
                 <header class="shrink-0 border-b border-line bg-ink px-5 py-4 text-white">
                     <p class="text-[10px] font-bold uppercase tracking-[.18em] text-copper-mark">Extrato bancário</p>
@@ -166,8 +166,8 @@ export function abrirRevisaoImportacao(nomeArquivo) {
                             <label for="imp-forma" class="mb-1 block text-[10px] font-bold uppercase tracking-wider text-muted">Forma de pagamento</label>
                             <select id="imp-forma" class="min-h-[44px] w-full rounded-field bg-surface px-2 text-xs shadow-border">${opcoesForma}</select>
                         </div>
-                        <button onclick="marcarTodosCandidatos(true)" class="min-h-[44px] rounded-field bg-surface px-3 text-xs font-semibold text-ink shadow-border hover:bg-line">Marcar todos</button>
-                        <button onclick="marcarTodosCandidatos(false)" class="min-h-[44px] rounded-field bg-surface px-3 text-xs font-semibold text-ink shadow-border hover:bg-line">Desmarcar todos</button>
+                        <button data-acao="marcarTodosCandidatos" data-arg="true" class="min-h-[44px] rounded-field bg-surface px-3 text-xs font-semibold text-ink shadow-border hover:bg-line">Marcar todos</button>
+                        <button data-acao="marcarTodosCandidatos" data-arg="false" class="min-h-[44px] rounded-field bg-surface px-3 text-xs font-semibold text-ink shadow-border hover:bg-line">Desmarcar todos</button>
                     </div>
                     <p class="mt-2 text-[11px] leading-relaxed text-muted">
                         Deixe de fora transferências entre contas suas e o <strong>pagamento da fatura do cartão</strong> —
@@ -191,8 +191,8 @@ export function abrirRevisaoImportacao(nomeArquivo) {
                 </div>
 
                 <footer class="flex shrink-0 justify-end gap-2 border-t border-line px-5 py-4">
-                    <button type="button" onclick="fecharRevisaoImportacao()" class="min-h-[44px] rounded-field bg-surface-sunken px-4 text-xs font-semibold text-ink-soft hover:bg-line">Cancelar</button>
-                    <button type="button" id="btn-confirmar-importacao" onclick="confirmarImportacaoExtrato()" class="min-h-[44px] rounded-field bg-copper px-4 text-xs font-semibold text-white hover:bg-copper-mark disabled:cursor-not-allowed disabled:opacity-45"></button>
+                    <button type="button" data-acao="fecharRevisaoImportacao" class="min-h-[44px] rounded-field bg-surface-sunken px-4 text-xs font-semibold text-ink-soft hover:bg-line">Cancelar</button>
+                    <button type="button" id="btn-confirmar-importacao" data-acao="confirmarImportacaoExtrato" class="min-h-[44px] rounded-field bg-copper px-4 text-xs font-semibold text-white hover:bg-copper-mark disabled:cursor-not-allowed disabled:opacity-45"></button>
                 </footer>
             </section>
         </div>`);

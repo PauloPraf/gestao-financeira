@@ -589,17 +589,20 @@ problema, e nenhum app de mercado brasileiro faz isso.
 
 Prefiro dizer isso a deixar você descobrir sozinho.
 
-- **Trocar os `onclick` por listeners no código.** O JavaScript já saiu do HTML: eram
-  3.325 linhas dentro dele, agora são 13 arquivos em `client/public/js/`, um por
-  assunto. O que resta é um arquivo (`acoes.js`) que existe só para expor os botões
-  no escopo global, porque atributo `onclick` não enxerga escopo de módulo. Trocar
-  os atributos por delegação de eventos faria esse arquivo sumir.
+**Todos os itens do plano original foram concluídos.** O que segue é uma coisa que
+ficou de fora por decisão, e duas ideias novas.
+
 - **O projeto React continua sendo cenário.** O pacote parece um projeto React
   moderno, com 50+ bibliotecas e uns 60 componentes de interface. **Nada disso é
-  usado.** O sistema inteiro é o arquivo `client/public/sistema-original.html`, e o
-  React existe só para abri-lo dentro de uma moldura. Isso não é culpa sua — é o
-  modelo da ferramenta que gerou o projeto. Mas quem for continuar precisa saber:
-  **o React é cenário; o sistema é o HTML.**
+  usado.** O sistema é o `sistema-original.html` mais os arquivos em
+  `client/public/js/`; o React existe só para abri-lo dentro de uma moldura. Isso
+  não é culpa sua — é o modelo da ferramenta que gerou o projeto. Não removi porque
+  só vale a pena se você não for mais usar a Manus para gerar versões novas: essa
+  decisão é sua.
+
+- **Duas ideias que ficaram anotadas no `todo.md`:** comparativo ano a ano (hoje os
+  gráficos mostram um ano por vez) e múltiplas contas (hoje existe um saldo só, então
+  conta corrente, poupança e carteira digital viram um número).
 
 ---
 
@@ -609,7 +612,8 @@ Prefiro dizer isso a deixar você descobrir sozinho.
 
 | Arquivo | O que é |
 |---|---|
-| `client/public/sistema-original.html` | **O sistema.** Tela, estilos e quase toda a lógica |
+| `client/public/sistema-original.html` | A tela e os estilos |
+| `client/public/js/` | O sistema, um arquivo por assunto (14 módulos) |
 | `client/public/regras-financeiras.js` | As contas que decidem os números (testável) |
 | `client/public/monograma-ea.svg` | O logo |
 | `client/public/sw.js` e `manifest.webmanifest` | O que faz funcionar offline e instalar no celular |
