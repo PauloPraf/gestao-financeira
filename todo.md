@@ -19,11 +19,12 @@
 
 ## Próxima onda
 
-- [ ] **Terminar de separar o JavaScript do HTML.** As regras financeiras
-      (`regras-financeiras.js`) e o leitor de extrato (`importador-extrato.js`) já
-      saíram para arquivos próprios e são testados fora do navegador. O resto continua
-      no HTML porque os botões chamam as funções pelo nome (`onclick="..."`); mover
-      exige trocar isso por listeners registrados no código, um a um.
+- [ ] **Trocar os `onclick` do HTML por listeners registrados no código.** O
+      JavaScript já saiu do HTML e virou 13 módulos em `client/public/js/`. O que
+      resta é o arquivo `acoes.js`, que existe só para expor os handlers no escopo
+      global — porque atributo `onclick` não enxerga escopo de módulo. Trocando os
+      atributos por delegação de eventos, esse arquivo some e o sistema fica sem
+      nenhuma variável global.
 
 - [ ] **Comparativo ano a ano.** Todos os gráficos mostram um ano por vez; não dá para
       ver "agosto de 2026 contra agosto de 2025".

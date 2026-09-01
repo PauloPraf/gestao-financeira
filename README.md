@@ -119,11 +119,26 @@ saldo — não são contados de novo.
 
 ```
 client/public/
-  sistema-original.html    ← O SISTEMA: telas, estilos e lógica
+  sistema-original.html    ← só o HTML e os estilos (1.147 linhas)
   regras-financeiras.js    ← as contas puras (testáveis, sem tela)
   importador-extrato.js    ← leitura de OFX e CSV (também pura e testável)
   monograma-ea.svg         ← a marca
   sw.js, manifest.webmanifest  ← offline e instalação no celular
+
+  js/                      ← O SISTEMA, um arquivo por assunto
+    app.js                 ← entrada: inicialização, abas e atalhos
+    estado.js              ← dados, persistência, cartões, formas de pagamento
+    formato.js             ← formatação e escape
+    calculo.js             ← projeção, saldo, orçamento, situação das dívidas
+    ui.js                  ← avisos, modal de confirmação, faixas do topo
+    login.js               ← tela de acesso
+    painel.js              ← dashboard: cards, faturas, orçamento, gráficos
+    tela-lancamentos.js    ← formulário, filtros, tabela
+    tela-metas.js          ← metas e aportes
+    tela-config.js         ← saldo inicial, cartões, categorias
+    arquivos.js            ← backup JSON, planilha CSV, extrato PDF
+    importacao.js          ← fluxo de importação do extrato
+    acoes.js               ← ponte para os onclick do HTML
 
 testes/                    ← testes das regras e do importador
 ferramentas/               ← utilitários (gerador de PDF a partir de Markdown)
@@ -137,15 +152,45 @@ client/src/, server/       ← ver "Aviso importante" abaixo
 O repositório **parece** um projeto React (React 19, Vite, Tailwind, ~60 componentes
 de interface, 50+ dependências). **Nada disso executa lógica do sistema.**
 
-O sistema inteiro é o arquivo `client/public/sistema-original.html`. O projeto React
-existe apenas para exibi-lo dentro de um `<iframe>`:
+O sistema é `client/public/sistema-original.html` mais os módulos em
+`client/public/js/`. O projeto React existe apenas para exibi-lo dentro de um
+`<iframe>`:
 
 ```
 client/src/pages/Home.tsx  →  <iframe src="/sistema-original.html" />
 ```
 
 Isso vem do modelo usado para gerar o projeto originalmente. Quem for mexer precisa
-saber: **o React é cenário; o sistema é o HTML.**
+saber: **o React é cenário; o sistema é o HTML mais o `js/`.**
+
+### Como os módulos se encaixam
+
+Sem ciclos: cada camada só depende das de cima.
+
+```
+regras-financeiras.js · importador-extrato.js   (puros, testados)
+                    ↑
+estado.js · formato.js                          (dados e formatação)
+                    ↑
+calculo.js · ui.js                              (contas e peças de interface)
+                    ↑
+painel.js · login.js · tela-*.js                (telas)
+                    ↑
+arquivos.js · importacao.js                     (entrada e saída de arquivo)
+                    ↑
+app.js · acoes.js                               (entrada e ponte)
+```
+
+Duas coisas que valem saber antes de mexer:
+
+- **O estado mutável mora só em `estado.js`.** Um módulo ES exporta binding de
+  leitura: outro arquivo lê o valor atualizado, mas não consegue atribuir. Para
+  escrever existe um setter (`definirMesSelecionadoGeral`, `definirLancamentos`…),
+  o que também deixa rastreável quem muda o quê.
+- **`acoes.js` é a única superfície global.** O HTML usa `onclick="..."`, que só
+  enxerga o escopo global, e módulo tem escopo próprio. Esse arquivo expõe os
+  handlers em um lugar só. Se um dia os `onclick` virarem listeners registrados no
+  código, ele desaparece inteiro.
 
 ---
 
@@ -263,9 +308,8 @@ node ferramentas/md-para-pdf.mjs MUDANCAS.md docs/MUDANCAS.pdf "O que mudou no s
 
 Os itens do plano original foram concluídos. O que faria sentido a seguir:
 
-1. **Terminar de separar o JavaScript em módulos** — as regras financeiras e o
-   leitor de extrato já saíram; o resto ainda depende de o HTML chamar as funções
-   pelo nome (`onclick="..."`).
+1. **Trocar os `onclick` por listeners registrados no código** — é o que permitiria
+   apagar `acoes.js` e deixar o sistema sem nenhuma variável global.
 2. **Comparativo ano a ano** — hoje os gráficos mostram um ano por vez.
 3. **Múltiplas contas** — existe um saldo só; conta corrente, poupança e carteira
    digital viram um número.
