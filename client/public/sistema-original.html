@@ -23,8 +23,10 @@
             });
         }
     </script>
-    <!-- Tailwind CSS para design ágil e responsivo -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tailwind CSS. Versão fixa: com a URL sem versão, uma atualização da
+         biblioteca podia mudar a aparência do sistema num dia qualquer, sem
+         nenhuma alteração no código. -->
+    <script src="https://cdn.tailwindcss.com/3.4.16"></script>
     <script>
         // Sistema de design "Ledger Editorial" (ideas.md) expresso como tokens do
         // Tailwind. Antes, a identidade era aplicada por ~90 regras !important
@@ -80,10 +82,17 @@
             }
         };
     </script>
-    <!-- Chart.js para os Gráficos -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <!-- Lucide Icons para vetores limpos -->
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Chart.js. Versão fixa + integrity: o navegador recusa o arquivo se o
+         conteúdo não bater com o hash, o que protege contra a CDN ser
+         comprometida ou servir outra coisa. -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"
+            integrity="sha384-jb8JQMbMoBUzgWatfe6COACi2ljcDdZQ2OxczGA3bGNeWe+6DChMTBJemed7ZnvJ"
+            crossorigin="anonymous"></script>
+    <!-- Lucide Icons. Estava em @latest, que hoje entrega a 1.x: uma major nova
+         podia quebrar os ícones sozinha. -->
+    <script src="https://unpkg.com/lucide@1.39.0/dist/umd/lucide.min.js"
+            integrity="sha384-ueMZWsJB99p1SCMICHGDK/IL9ZKGuI1twYOPLoFlYI0sDz25ILSwq6W82/LsYvlt"
+            crossorigin="anonymous"></script>
 
     <!-- Fontes: carregadas por <link> em vez de @import dentro do <style>.
          O @import só é válido no topo da folha de estilo; o da direção Ledger

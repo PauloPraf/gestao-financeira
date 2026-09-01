@@ -11,7 +11,7 @@ import { atualizarControlesCaixa, reconstruirGraficos } from './painel.js';
 import { renderizarTabelas } from './tela-lancamentos.js';
 import { openConfirmModal, showToast } from './ui.js';
 
-export let candidatosImportacao = [];
+let candidatosImportacao = [];
 
 /**
  * Decide a codificação do arquivo em vez de assumir uma.

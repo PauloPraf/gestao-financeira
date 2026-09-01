@@ -40,9 +40,9 @@ export function showToast(mensagem, tipo = 'info') {
 }
 
 // Guarda quem tinha o foco antes do modal abrir, para devolver ao fechar.
-export let focoAnteriorModal = null;
+let focoAnteriorModal = null;
 
-export let confirmCallback = null;
+let confirmCallback = null;
 
 export function openConfirmModal(title, msg, onConfirm) {
     const titleEl = document.getElementById('confirm-title');
@@ -85,7 +85,7 @@ export function atualizarAvisoPersistencia() {
 
 // Lembrete de backup: sem servidor, o backup manual é a única cópia que
 // existe. Aparece depois de 14 dias sem exportar.
-export const DIAS_ENTRE_LEMBRETES_DE_BACKUP = 14;
+const DIAS_ENTRE_LEMBRETES_DE_BACKUP = 14;
 
 export function atualizarLembreteBackup() {
     const el = document.getElementById('aviso-backup');
@@ -114,5 +114,3 @@ export function aplicarProprietarioNoRodape() {
 // atualizado, mas não consegue atribuir. Estas funções são o único caminho de
 // escrita, o que também deixa rastreável quem muda o quê.
 // ---------------------------------------------------------------------------
-export function definirConfirmCallback(valor) { confirmCallback = valor; }
-export function definirFocoAnteriorModal(valor) { focoAnteriorModal = valor; }

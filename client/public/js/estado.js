@@ -175,7 +175,7 @@ if (!Regras) {
  */
 // Formas que não dependem de cartão. As de cartão são geradas a partir
 // de configuracoes.cartoes, que é uma lista editável pelo usuário.
-export const FORMAS_FIXAS = [
+const FORMAS_FIXAS = [
     { valor: 'PIX', rotulo: 'PIX', saiDoCaixaNoAto: true },
     { valor: 'Cartão de Débito', rotulo: 'Cartão de Débito', saiDoCaixaNoAto: true },
     { valor: 'Financiamento', rotulo: 'Financiamento', saiDoCaixaNoAto: 'parcela' },
@@ -188,7 +188,7 @@ export const FORMAS_FIXAS = [
 // A forma de pagamento grava o nome do cartão dentro da string, e os
 // lançamentos já salvos usam esse formato. Manter o padrão preserva os
 // dados existentes sem precisar de migração dos lançamentos.
-export const PREFIXO_CARTAO = 'Cartão de Crédito - ';
+const PREFIXO_CARTAO = 'Cartão de Crédito - ';
 
 export const formaDoCartao = (nome) => PREFIXO_CARTAO + nome;
 
@@ -227,9 +227,9 @@ export function configDoCartao(cardType) {
 // --- PARÂMETROS E CONTROLES ---
 // Mês corrente no fuso local. Antes eram três literais cravados em
 // "2026-06", então o painel sempre abria em junho de 2026.
-export const _hojeLocal = new Date();
+const _hojeLocal = new Date();
 
-export const _mesAtual = `${_hojeLocal.getFullYear()}-${String(_hojeLocal.getMonth() + 1).padStart(2, '0')}`;
+const _mesAtual = `${_hojeLocal.getFullYear()}-${String(_hojeLocal.getMonth() + 1).padStart(2, '0')}`;
 
 export let anoSelecionadoDashboard = String(_hojeLocal.getFullYear());
 
@@ -262,4 +262,3 @@ export function definirCartaoSelecionadoFiltro(valor) { cartaoSelecionadoFiltro 
 export function definirMesFiltroDespesas(valor) { mesFiltroDespesas = valor; }
 export function definirMesFiltroFormas(valor) { mesFiltroFormas = valor; }
 export function definirListaProjecaoMesesGlobal(valor) { listaProjecaoMesesGlobal = valor; }
-export function definirFalhaDePersistencia(valor) { falhaDePersistencia = valor; }

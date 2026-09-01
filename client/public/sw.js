@@ -13,13 +13,40 @@
  * - Bibliotecas de CDN e fontes: cache primeiro. São imutáveis na prática e é
  *   o que permite abrir o app no celular sem sinal.
  */
-const VERSAO = 'gestao-financeira-v1';
+const VERSAO = 'gestao-financeira-v2';
 
+/**
+ * Tudo o que o app precisa para abrir sem rede.
+ *
+ * A lista tem de estar completa: o service worker só passa a controlar a página
+ * a partir da SEGUNDA visita, então o que não for guardado aqui, na instalação,
+ * não estará em cache se o usuário instalar o app e ficar offline em seguida.
+ *
+ * Ao criar um módulo novo em /js/, acrescente-o aqui.
+ */
 const ARQUIVOS_DO_APP = [
   '/sistema-original.html',
-  '/regras-financeiras.js',
+  '/manifest.webmanifest',
   '/monograma-ea.svg',
-  '/manifest.webmanifest'
+
+  // Módulos puros, carregados pelo estado.js e pela importacao.js
+  '/regras-financeiras.js',
+  '/importador-extrato.js',
+
+  // O sistema
+  '/js/app.js',
+  '/js/eventos.js',
+  '/js/estado.js',
+  '/js/formato.js',
+  '/js/calculo.js',
+  '/js/ui.js',
+  '/js/login.js',
+  '/js/painel.js',
+  '/js/tela-lancamentos.js',
+  '/js/tela-metas.js',
+  '/js/tela-config.js',
+  '/js/arquivos.js',
+  '/js/importacao.js'
 ];
 
 self.addEventListener('install', (evento) => {

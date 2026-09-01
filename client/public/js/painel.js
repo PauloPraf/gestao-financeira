@@ -8,7 +8,7 @@ import { abreviarTexto, escapeMetaTexto } from './formato.js';
 import { showToast } from './ui.js';
 
 // --- PLUGIN DE CONFIGURAÇÃO DE LEGENDAS DE GRÁFICOS (DESKTOP/MOBILE ADAPTÁVEL) ---
-export const lineLabelPlugin = {
+const lineLabelPlugin = {
     id: 'lineLabels',
     afterDraw(chart) {
         const { ctx } = chart;
@@ -78,9 +78,9 @@ export const lineLabelPlugin = {
     }
 };
 
-export let chartDespesas, chartReceitas, chartFormas, chartJuros, chartFaturasCartao;
+let chartDespesas, chartReceitas, chartFormas, chartJuros, chartFaturasCartao;
 
-export let chartProjecaoDespesas, chartProjecaoReceitas;
+let chartProjecaoDespesas, chartProjecaoReceitas;
 
 export function atualizarControlesCaixa() {
     const saldoAcumuladoFiltro = calcularSaldoEmCaixa(mesSelecionadoGeral);

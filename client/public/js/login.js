@@ -12,7 +12,7 @@ import { fecharEdicaoMeta, fecharExtratoAportesMeta } from './tela-metas.js';
 import { closeConfirmModal, showToast } from './ui.js';
 
 // --- SISTEMA DE ACESSO SEGURO COM SENHA FIXA E RECUPERAÇÃO ---
-export const SENHA_CORRETA = "131208";
+const SENHA_CORRETA = "131208";
 
 export function configurarTelaLogin() {
     if (sessionStorage.getItem('fin_logged_in') === 'true') {

@@ -133,9 +133,9 @@ export function gerarListaProjecaoCompleta() {
 // cada gráfico e o alerta refaziam a projeção inteira do zero. O cache
 // vale só até o fim do ciclo atual de execução e é descartado em
 // qualquer gravação, então não há como servir número velho.
-export let _cacheProjecao = new Map();
+let _cacheProjecao = new Map();
 
-export let _limpezaAgendada = false;
+let _limpezaAgendada = false;
 
 export function invalidarProjecao() {
     _cacheProjecao.clear();
@@ -378,4 +378,3 @@ export function contarLancamentosPorCartao() {
 // atualizado, mas não consegue atribuir. Estas funções são o único caminho de
 // escrita, o que também deixa rastreável quem muda o quê.
 // ---------------------------------------------------------------------------
-export function definirLimpezaAgendada(valor) { _limpezaAgendada = valor; }
