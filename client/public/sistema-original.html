@@ -70,6 +70,10 @@
     <!-- Lucide Icons para vetores limpos -->
     <script src="https://unpkg.com/lucide@latest"></script>
 
+    <!-- Regras financeiras: funções puras, fora do HTML para poderem ser
+         testadas com `pnpm test`. Mesmo arquivo usado pelo app e pelos testes. -->
+    <script src="/regras-financeiras.js"></script>
+
     <!-- Fontes: carregadas por <link> em vez de @import dentro do <style>.
          O @import só é válido no topo da folha de estilo; o da direção Ledger
          Editorial vinha depois de outras regras e era descartado pelo browser. -->
@@ -1399,7 +1403,7 @@
                 const dados = { configuracoes, lancamentos, metas, versao: "2.1", exportadoEm: new Date().toISOString() };
                 const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(dados));
                 const downloadAnchor = document.createElement('a');
-                const dataAtual = new Date().toISOString().substring(0, 10);
+                const dataAtual = hojeISOLocal();
                 
                 // O nome do arquivo carregava o nome da pessoa; agora sai neutro.
                 downloadAnchor.setAttribute("href", dataStr);
@@ -1572,6 +1576,25 @@
             return texto;
         }
 
+        // Se o arquivo de regras não carregar, o app não deve fingir que as
+        // contas estão certas — melhor falhar visivelmente do que somar errado.
+        const Regras = globalThis.RegrasFinanceiras;
+        if (!Regras) {
+            document.addEventListener('DOMContentLoaded', () => {
+                document.body.innerHTML = '<div style="font-family:system-ui;max-width:32rem;margin:20vh auto;padding:2rem;text-align:center;line-height:1.6"><h1>Não foi possível carregar as regras financeiras</h1><p>O arquivo <code>regras-financeiras.js</code> não foi encontrado. Recarregue a página; se persistir, verifique se ele está na mesma pasta do sistema.</p></div>';
+            });
+            throw new Error('regras-financeiras.js não carregou');
+        }
+
+        // Data de hoje em "AAAA-MM-DD" no fuso LOCAL.
+        // Era new Date().toISOString().substring(0,10), que devolve a data em UTC:
+        // no Brasil, entre 21h e meia-noite, a data padrão do lançamento e a data
+        // do aporte saíam com o dia de amanhã.
+        function hojeISOLocal() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
         function configDoCartao(cardType) {
             return cardType === 'Bradesco' ? configuracoes.bradesco : configuracoes.santander;
         }
@@ -1585,41 +1608,18 @@
         // Agora o fechamento é a fonte de verdade e "inicio" é derivado dele
         // (abre no dia seguinte ao fechamento), que é como cartão funciona.
         function obterMesCicloCartao(dataCompra, parcelaNum = 0, cardType = 'Santander') {
-            const dt = new Date(dataCompra + 'T00:00:00');
-            const dia = dt.getDate();
-            let mes = dt.getMonth();
-            const ano = dt.getFullYear();
-
-            const fechamento = Number(configDoCartao(cardType).fim) || 1;
-
-            // Comprou até o dia do fechamento: entra no ciclo que abriu no mês
-            // anterior e fecha agora. Comprou depois: entra no ciclo que abre hoje.
-            if (dia <= fechamento) mes -= 1;
-
-            mes += parcelaNum;
-
-            const dataAjustada = new Date(ano, mes, 1);
-            return `${dataAjustada.getFullYear()}-${String(dataAjustada.getMonth() + 1).padStart(2, '0')}`;
+            return Regras.mesCicloCartao(dataCompra, parcelaNum, configDoCartao(cardType));
         }
 
         // Data em que a fatura do ciclo "AAAA-MM" efetivamente sai da conta.
         // O ciclo abre no mês MM e vence no mês seguinte, no dia configurado.
         // Meses curtos são tratados: vencimento 31 em fevereiro vira o último dia.
         function dataVencimentoFatura(anoMesCiclo, cardType = 'Santander') {
-            const [ano, mes] = String(anoMesCiclo).split('-').map(Number);
-            if (!ano || !mes) return null;
-            const diaVenc = Number(configDoCartao(cardType).vencimento) || 1;
-            const ultimoDiaDoMes = new Date(ano, mes + 1, 0).getDate();
-            const d = new Date(ano, mes, Math.min(diaVenc, ultimoDiaDoMes));
-            d.setHours(0, 0, 0, 0);
-            return d;
+            return Regras.vencimentoFatura(anoMesCiclo, configDoCartao(cardType));
         }
 
-        // Mês "AAAA-MM" em que a fatura desse ciclo debita o caixa.
         function mesVencimentoFatura(anoMesCiclo, cardType = 'Santander') {
-            const d = dataVencimentoFatura(anoMesCiclo, cardType);
-            if (!d) return null;
-            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+            return Regras.mesVencimentoFatura(anoMesCiclo, configDoCartao(cardType));
         }
 
         // --- PLUGIN DE CONFIGURAÇÃO DE LEGENDAS DE GRÁFICOS (DESKTOP/MOBILE ADAPTÁVEL) ---
@@ -1889,7 +1889,7 @@
                             <h1>Registros do período</h1>
                             <h2>${formatarDataBr(dataInicio)} a ${formatarDataBr(dataFim)}</h2>
                         </div>
-                        <div class="report-meta"><strong>Documento emitido em</strong><br>${formatarDataBr(new Date().toISOString().substring(0, 10))}<br><span>Proprietário: ${escapeMetaTexto(configuracoes.proprietario || "—")}</span></div>
+                        <div class="report-meta"><strong>Documento emitido em</strong><br>${formatarDataBr(hojeISOLocal())}<br><span>Proprietário: ${escapeMetaTexto(configuracoes.proprietario || "—")}</span></div>
                     </header>
                     <div class="resumo-container">
                         <div class="resumo-card">
@@ -1946,7 +1946,7 @@
             configurarTelaLogin();
 
             const lanData = document.getElementById('lan-data');
-            if (lanData) lanData.value = new Date().toISOString().substring(0, 10);
+            if (lanData) lanData.value = hojeISOLocal();
             
             anoSelecionadoDashboard = new Date().getFullYear().toString();
 
@@ -2005,7 +2005,7 @@
 
         function statusMeta(meta, guardado, alvo) {
             if (guardado >= alvo) return { rotulo: 'Concluída', classe: 'meta-concluida', icone: 'check-circle-2' };
-            const hoje = new Date().toISOString().substring(0, 10);
+            const hoje = hojeISOLocal();
             if (meta.prazo && meta.prazo < hoje) return { rotulo: 'Prazo vencido', classe: 'meta-atrasada', icone: 'alert-circle' };
             return { rotulo: 'Em andamento', classe: 'meta-andamento', icone: 'activity' };
         }
@@ -2055,7 +2055,7 @@
             const prazo = document.getElementById('meta-prazo')?.value || '';
             const observacao = document.getElementById('meta-observacao')?.value.trim() || '';
             if (!nome || !alvo || alvo <= 0) { showToast('Informe o nome e um valor-alvo válido.', 'error'); return; }
-            metas.push({ id: novoId(), nome, alvo, prazo, observacao, aportes: guardado > 0 ? [{ id: novoId(), data: new Date().toISOString().substring(0, 10), valor: guardado }] : [] });
+            metas.push({ id: novoId(), nome, alvo, prazo, observacao, aportes: guardado > 0 ? [{ id: novoId(), data: hojeISOLocal(), valor: guardado }] : [] });
             salvarLocalStorage();
             ['meta-nome', 'meta-alvo', 'meta-guardado', 'meta-prazo', 'meta-observacao'].forEach(id => { const el = document.getElementById(id); if (el) el.value = id === 'meta-guardado' ? '0' : ''; });
             renderizarMetas();
@@ -2067,8 +2067,8 @@
             const valor = parseFloat(input?.value);
             const meta = metas.find(item => mesmoId(item.id, id));
             if (!meta || !valor || valor <= 0) { showToast('Informe um valor de aporte válido.', 'error'); return; }
-            if (!Array.isArray(meta.aportes)) meta.aportes = meta.guardado > 0 ? [{ id: novoId(), data: new Date().toISOString().substring(0, 10), valor: Number(meta.guardado) }] : [];
-            meta.aportes.push({ id: novoId(), data: new Date().toISOString().substring(0, 10), valor });
+            if (!Array.isArray(meta.aportes)) meta.aportes = meta.guardado > 0 ? [{ id: novoId(), data: hojeISOLocal(), valor: Number(meta.guardado) }] : [];
+            meta.aportes.push({ id: novoId(), data: hojeISOLocal(), valor });
             meta.guardado = obterValorGuardadoMeta(meta);
             salvarLocalStorage();
             renderizarMetas();
@@ -2610,13 +2610,8 @@
         function situacaoDoLancamento(item) {
             const ehCartao = String(item.forma || '').startsWith('Cartão de Crédito') || item.isPixCreditoDespesa;
             if (!ehCartao) return item.prazoTipo || 'A Vista';
-
             const cartao = item.cred_cartao || (String(item.forma || '').includes('Bradesco') ? 'Bradesco' : 'Santander');
-            const parcelas = Number(item.cred_parcelas) || Number(item.parcelas) || 1;
-            const cicloUltima = obterMesCicloCartao(item.data, parcelas - 1, cartao);
-            const vencUltima = dataVencimentoFatura(cicloUltima, cartao);
-            const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
-            return (vencUltima && vencUltima <= hoje) ? 'Quitada' : 'Em Aberto';
+            return Regras.situacaoDeCartao(item, configDoCartao(cartao));
         }
 
         function fecharEdicaoLancamento() {
@@ -2966,13 +2961,7 @@
         // então R$ 100 em 6x virava 6 x 16,67 = R$ 100,02 e R$ 100 em 3x virava
         // 3 x 33,33 = R$ 99,99. A soma das parcelas nunca batia com o total.
         function dividirEmParcelas(valorTotal, quantidade) {
-            const total = Math.round((Number(valorTotal) || 0) * 100);
-            const n = Math.max(1, Math.floor(Number(quantidade) || 1));
-            const base = Math.floor(total / n);
-            const resto = total - base * n;
-            // Os centavos que sobram vão de um em um para as primeiras parcelas,
-            // como fazem as operadoras. R$ 100 em 6x = 16,67 x4 + 16,66 x2.
-            return Array.from({ length: n }, (_, i) => (base + (i < resto ? 1 : 0)) / 100);
+            return Regras.dividirEmParcelas(valorTotal, quantidade);
         }
 
         // Quando chamada sem argumento, projeta os 12 meses do ano selecionado no
