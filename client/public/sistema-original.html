@@ -8,6 +8,21 @@
     <title>Sistema de Gestão Financeira & Crédito</title>
     <link rel="icon" type="image/svg+xml" href="/monograma-ea.svg">
     <link rel="apple-touch-icon" href="/monograma-ea.svg">
+
+    <!-- PWA: o app já roda inteiro no navegador e guarda os dados localmente.
+         Só não abria sem internet porque CSS, gráficos, ícones e fontes vêm de
+         CDN — o service worker guarda tudo isso em cache. -->
+    <link rel="manifest" href="/manifest.webmanifest">
+    <meta name="theme-color" content="#12343b">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <script>
+        if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js').catch(e => console.warn('Service worker não registrado:', e.message));
+            });
+        }
+    </script>
     <!-- Tailwind CSS para design ágil e responsivo -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -548,6 +563,9 @@
                                 <input type="file" id="input-importar-backup" onchange="importarBackupDados(this)" accept=".json" class="hidden">
                                 <button onclick="document.getElementById('input-importar-backup').click()" class="w-full bg-surface-sunken hover:bg-surface-sunken text-ink font-medium py-2.5 px-3 rounded-field transition duration-150 flex items-center justify-center gap-2 text-xs min-h-[44px]">
                                     <i data-lucide="upload" class="w-3.5 h-3.5"></i> Importar Arquivo (.json)
+                                </button>
+                                <button onclick="exportarCSV()" class="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-field bg-surface-sunken px-3 py-2.5 text-xs font-medium text-ink hover:bg-line">
+                                    <i data-lucide="table" class="h-3.5 w-3.5"></i> Exportar para planilha (.csv)
                                 </button>
                                 <button id="btn-desfazer-importacao" onclick="desfazerImportacao()" class="hidden min-h-[44px] w-full items-center justify-center gap-2 rounded-field px-3 py-2.5 text-xs font-medium text-copper hover:bg-copper-soft">
                                     <i data-lucide="undo-2" class="h-3.5 w-3.5"></i> Desfazer última importação
@@ -1425,6 +1443,41 @@
             } catch (e) {
                 showToast("Erro ao tentar gerar arquivo de backup.", "error");
             }
+        }
+
+        // Exportação para planilha. O JSON de backup é formato de máquina e não
+        // abre no Excel; o PDF não é editável. Faltava a válvula de escape para
+        // quando ele quiser fazer uma conta que o sistema não faz.
+        function exportarCSV() {
+            if (!lancamentos.length) { showToast('Não há lançamentos para exportar.', 'error'); return; }
+
+            const escapar = (v) => {
+                const texto = String(v ?? '');
+                // Ponto e vírgula como separador e vírgula decimal: é o que o
+                // Excel em português espera. Aspas duplas viram duplicadas.
+                return /[";\n]/.test(texto) ? `"${texto.replace(/"/g, '""')}"` : texto;
+            };
+            const moeda = (v) => String((Number(v) || 0).toFixed(2)).replace('.', ',');
+
+            const cabecalho = ['Data', 'Tipo', 'Categoria', 'Descrição', 'Forma de pagamento', 'Termo', 'Parcelas', 'Valor total', 'Situação', 'Observação'];
+            const linhas = [...lancamentos]
+                .sort((a, b) => String(a.data).localeCompare(String(b.data)))
+                .map(i => [
+                    formatarDataBr(i.data), i.tipo, i.categoria, i.descricao, i.forma,
+                    i.recorrente ? 'Todo mês' : i.prazoTipo,
+                    Number(i.parcelas) || 1, moeda(i.valor), situacaoDoLancamento(i), i.obs || ''
+                ].map(escapar).join(';'));
+
+            // BOM explícito por escape: sem ele o Excel abre acentuação quebrada,
+            // e o caractere literal não sobrevive a toda ferramenta de edição.
+            const conteudo = '﻿' + [cabecalho.map(escapar).join(';'), ...linhas].join('\r\n');
+            const url = URL.createObjectURL(new Blob([conteudo], { type: 'text/csv;charset=utf-8;' }));
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `lancamentos-${hojeISOLocal()}.csv`;
+            document.body.appendChild(a); a.click(); a.remove();
+            URL.revokeObjectURL(url);
+            showToast(`${lancamentos.length} lançamento(s) exportado(s) para planilha.`, 'success');
         }
 
         // A validação anterior era só "as duas chaves existem e são truthy".
@@ -3290,6 +3343,38 @@
         }
 
         // --- RECONSTRUÇÃO SEGURA DE GRÁFICOS (FALLBACK SE O CELULAR ESTIVER OFFLINE) ---
+        // Um <canvas> vazio é literalmente invisível para tecnologia assistiva:
+        // o leitor de tela pula a região inteira, e metade do painel some.
+        // Cada gráfico passa a se anunciar como imagem com um resumo dos dados.
+        function descreverGraficosParaLeitorDeTela() {
+            const resumo = (rotulos, valores, unidade) => {
+                if (!valores || !valores.length) return 'sem dados para o período.';
+                const pares = rotulos.map((r, i) => `${r}: ${(Number(valores[i]) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}`);
+                return `${unidade}. ${pares.join('; ')}.`;
+            };
+
+            document.querySelectorAll('#pane-dashboard canvas').forEach(cv => {
+                const grafico = Chart.getChart(cv);
+                if (!grafico) return;
+                // Mapa explícito: subir no DOM procurando um título pegava o
+                // cabeçalho do painel vizinho quando o gráfico não tem um próprio.
+                const titulos = {
+                    'chart-fluxo-mensal': 'Fluxo mensal de receitas e despesas',
+                    'chart-faturas-cartao': 'Faturas por cartão',
+                    'chart-despesas-categoria': 'Distribuição de despesas por categoria',
+                    'chart-formas-pagamento': 'Despesas por meio de pagamento',
+                    'chart-juros-instituicao': 'Custo de juros do PIX no crédito',
+                    'chart-receitas-categoria': 'Receitas por categoria'
+                };
+                const titulo = titulos[cv.id] || 'Gráfico';
+                const rotulos = grafico.data.labels || [];
+                const dados = grafico.data.datasets || [];
+                const partes = dados.map(ds => `${ds.label || 'série'} — ${resumo(rotulos, ds.data, 'valores em reais')}`);
+                cv.setAttribute('role', 'img');
+                cv.setAttribute('aria-label', `${titulo}. ${partes.join(' ')}`);
+            });
+        }
+
         function reconstruirGraficos() {
             if (typeof Chart === 'undefined') {
                 console.warn("Biblioteca Chart.js indisponível. Ignorando a renderização visual.");
@@ -3754,6 +3839,7 @@
                 });
             }
 
+            descreverGraficosParaLeitorDeTela();
         }
     </script>
 </body>
