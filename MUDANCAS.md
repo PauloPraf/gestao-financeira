@@ -589,9 +589,11 @@ problema, e nenhum app de mercado brasileiro faz isso.
 
 Prefiro dizer isso a deixar você descobrir sozinho.
 
-- **Separar o JavaScript em vários arquivos.** Foi começado pelo lado mais seguro
-  (as regras financeiras saíram para arquivo próprio). O resto ainda depende de o
-  HTML enxergar as funções pelo nome; mover isso exige reescrever os botões um a um.
+- **Trocar os `onclick` por listeners no código.** O JavaScript já saiu do HTML: eram
+  3.325 linhas dentro dele, agora são 13 arquivos em `client/public/js/`, um por
+  assunto. O que resta é um arquivo (`acoes.js`) que existe só para expor os botões
+  no escopo global, porque atributo `onclick` não enxerga escopo de módulo. Trocar
+  os atributos por delegação de eventos faria esse arquivo sumir.
 - **O projeto React continua sendo cenário.** O pacote parece um projeto React
   moderno, com 50+ bibliotecas e uns 60 componentes de interface. **Nada disso é
   usado.** O sistema inteiro é o arquivo `client/public/sistema-original.html`, e o
