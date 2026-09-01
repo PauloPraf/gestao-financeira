@@ -611,17 +611,11 @@
                         <!-- Forma de Pagamento -->
                         <div>
                             <label for="lan-forma" class="block text-xs font-semibold text-muted mb-1">Forma de Pagamento</label>
-                            <select id="lan-forma" onchange="handleFormaPagamentoChange()" class="w-full border border-line rounded-field px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 bg-surface min-h-[44px]">
-                                <option value="PIX">PIX</option>
-                                <option value="Cartão de Crédito - Santander">Cartão de Crédito - Santander</option>
-                                <option value="Cartão de Crédito - Bradesco">Cartão de Crédito - Bradesco</option>
-                                <option value="Cartão de Débito">Cartão de Débito</option>
-                                <option value="Financiamento">Financiamento</option>
-                                <option value="Dinheiro">Dinheiro</option>
-                                <option value="Transferência">Transferência</option>
-                                <option value="Boleto">Boleto</option>
-                                <option value="PIX no Crédito">PIX no Crédito / Antecipação</option>
-                            </select>
+                            <!-- Opções preenchidas por popularFormasDePagamento(),
+                                 a partir de FORMAS_DE_PAGAMENTO. Antes esta lista
+                                 existia escrita à mão em três lugares que
+                                 precisavam concordar entre si. -->
+                            <select id="lan-forma" onchange="handleFormaPagamentoChange()" class="min-h-[44px] w-full rounded-field bg-surface px-3 py-2.5 text-sm shadow-border focus:shadow-border-hover"></select>
                         </div>
 
                         <!-- À Vista ou A Prazo -->
@@ -740,7 +734,7 @@
                             </div>
                             <div>
                                 <label for="filtro-forma" class="block text-[10px] font-semibold text-muted uppercase tracking-wider mb-1">Forma de pagamento</label>
-                                <select id="filtro-forma" onchange="renderizarTabelas()" class="w-full border border-line rounded-field px-3 py-2 text-xs min-h-[38px]"><option value="Todos">Todas as formas</option><option>PIX</option><option>Cartão de Crédito - Santander</option><option>Cartão de Crédito - Bradesco</option><option>Cartão de Débito</option><option>Financiamento</option><option>Dinheiro</option><option>Transferência</option><option>Boleto</option><option>PIX no Crédito</option></select>
+                                <select id="filtro-forma" onchange="renderizarTabelas()" class="min-h-[44px] w-full rounded-field bg-surface px-3 py-2 text-xs shadow-border"></select>
                             </div>
                             <div>
                                 <label for="filtro-data-inicio" class="block text-[10px] font-semibold text-muted uppercase tracking-wider mb-1">Data inicial</label>
@@ -1655,6 +1649,52 @@
             return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
         }
 
+        /**
+         * Fonte única das formas de pagamento.
+         *
+         * Antes esta lista estava escrita à mão em três lugares independentes:
+         * o select do formulário, o select do filtro e o array
+         * formasSaidaCaixaReal do cálculo de saldo. Acrescentar "Vale Refeição"
+         * só no primeiro fazia a despesa existir, sumir do filtro e — pior —
+         * nunca sair do caixa. Falha silenciosa, sem erro nenhum.
+         *
+         * `saiDoCaixaNoAto` é a propriedade que o cálculo consulta:
+         *  - true  -> o dinheiro sai na hora
+         *  - false -> entra em fatura de cartão, sai no vencimento
+         *  - 'parcela' -> financiamento: sai na própria parcela
+         */
+        const FORMAS_DE_PAGAMENTO = [
+            { valor: 'PIX', rotulo: 'PIX', saiDoCaixaNoAto: true },
+            { valor: 'Cartão de Crédito - Santander', rotulo: 'Cartão de Crédito — Santander', saiDoCaixaNoAto: false, cartao: 'Santander' },
+            { valor: 'Cartão de Crédito - Bradesco', rotulo: 'Cartão de Crédito — Bradesco', saiDoCaixaNoAto: false, cartao: 'Bradesco' },
+            { valor: 'Cartão de Débito', rotulo: 'Cartão de Débito', saiDoCaixaNoAto: true },
+            { valor: 'Financiamento', rotulo: 'Financiamento', saiDoCaixaNoAto: 'parcela' },
+            { valor: 'Dinheiro', rotulo: 'Dinheiro', saiDoCaixaNoAto: true },
+            { valor: 'Transferência', rotulo: 'Transferência', saiDoCaixaNoAto: true },
+            { valor: 'Boleto', rotulo: 'Boleto', saiDoCaixaNoAto: true },
+            { valor: 'PIX no Crédito', rotulo: 'PIX no Crédito / Antecipação', saiDoCaixaNoAto: true }
+        ];
+
+        const formasQueSaemDoCaixaNoAto = () => FORMAS_DE_PAGAMENTO.filter(f => f.saiDoCaixaNoAto === true).map(f => f.valor);
+
+        function popularFormasDePagamento() {
+            const opcoes = FORMAS_DE_PAGAMENTO.map(f => `<option value="${escapeMetaTexto(f.valor)}">${escapeMetaTexto(f.rotulo)}</option>`).join('');
+
+            const doFormulario = document.getElementById('lan-forma');
+            if (doFormulario) {
+                const anterior = doFormulario.value;
+                doFormulario.innerHTML = opcoes;
+                if (anterior) doFormulario.value = anterior;
+            }
+
+            const doFiltro = document.getElementById('filtro-forma');
+            if (doFiltro) {
+                const anterior = doFiltro.value;
+                doFiltro.innerHTML = '<option value="Todos">Todas as formas</option>' + opcoes;
+                doFiltro.value = anterior || 'Todos';
+            }
+        }
+
         function configDoCartao(cardType) {
             return cardType === 'Bradesco' ? configuracoes.bradesco : configuracoes.santander;
         }
@@ -2012,6 +2052,7 @@
 
             carregarConfiguracoesEmTela();
             aplicarProprietarioNoRodape();
+            popularFormasDePagamento();
             atualizarCategoriasSelect();
             renderizarTabelas();
             atualizarControlesCaixa();
@@ -2827,7 +2868,7 @@
         // debita o caixa no mês do vencimento. Financiamento debita na parcela.
         function calcularSaldoEmCaixa(ateAnoMes) {
             let saldo = Number(configuracoes.saldoInicial) || 0;
-            const formasSaidaDireta = ['PIX', 'Transferência', 'Boleto', 'Cartão de Débito', 'Dinheiro'];
+            const formasSaidaDireta = formasQueSaemDoCaixaNoAto();
 
             // O saldo inicial vale a partir da data de referência: lançamentos
             // anteriores a ela já estão embutidos nele e não devem contar de novo.
