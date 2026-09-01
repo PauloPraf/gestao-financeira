@@ -903,6 +903,22 @@
                     <div id="alerta-fatura-itens" class="mt-3 grid grid-cols-1 gap-2 md:grid-cols-2"></div>
                 </div>
 
+                <!-- ORÇAMENTO POR CATEGORIA
+                     Antes o sistema só respondia "quanto gastei"; era um retrovisor.
+                     Com um teto por categoria ele passa a responder "posso gastar
+                     mais este mês", que é a pergunta que se faz antes de comprar. -->
+                <div id="painel-orcamento" class="hidden rounded-card bg-surface p-4 shadow-border md:p-5">
+                    <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-line pb-3">
+                        <h3 class="font-display text-base uppercase tracking-[.075em] text-ink">Orçamento do mês</h3>
+                        <span id="orcamento-resumo" class="tabular text-xs text-muted"></span>
+                    </div>
+                    <div id="orcamento-itens" class="mt-4 grid grid-cols-1 gap-x-6 gap-y-4 lg:grid-cols-2"></div>
+                    <p id="orcamento-vazio" class="hidden pt-4 text-xs leading-relaxed text-muted">
+                        Nenhuma categoria tem teto definido. Vá em <strong>Configurações &rsaquo; Categorias</strong> e
+                        informe um valor mensal ao lado das categorias que você quer acompanhar.
+                    </p>
+                </div>
+
                 <!-- Seção de Projeções do Fluxo de Caixa (Gráficos de Linha - Com Seletor de Ano) -->
                 <div class="bg-surface p-4 md:p-6 rounded-2xl text-ink space-y-6 border border-line shadow-border">
                     <!-- Header Unificado com Seletor de Ano -->
@@ -1330,6 +1346,7 @@
             dataInicial: "2026-06-01",
             proprietario: "Érin Almeida",
             categorias: ["Alimentação", "Transporte", "Moradia", "Saúde", "Educação", "Lazer", "Outros", "Salário", "Freelancer", "Investimento"],
+            orcamentos: {},
             cartoes: [
                 { nome: "Santander", fim: 6, vencimento: 12, cor: CORES_CARTAO[0] },
                 { nome: "Bradesco", fim: 9, vencimento: 15, cor: CORES_CARTAO[1] }
@@ -2531,17 +2548,25 @@
 
             const divLista = document.getElementById('lista-categorias');
             if (divLista) {
-                divLista.innerHTML = '';
-                configuracoes.categorias.forEach((cat, index) => {
-                    divLista.innerHTML += `
-                        <div class="flex justify-between items-center bg-surface-sunken p-1.5 px-3 rounded mb-1 text-sm text-ink border border-line">
-                            <span>${cat}</span>
-                            <button onclick="removerCategoria(${index})" class="text-negative hover:text-negative p-1 min-h-[44px] min-w-[44px] flex items-center justify-center">
-                                <span>&times;</span>
-                            </button>
+                // Cada categoria carrega, opcionalmente, um teto mensal de gasto.
+                // Em branco = sem limite, que é o comportamento de antes.
+                divLista.innerHTML = configuracoes.categorias.map((cat, index) => `
+                    <div class="mb-1 flex items-center gap-2 rounded-field bg-surface-sunken px-2 py-1.5">
+                        <span class="min-w-0 flex-1 truncate text-sm text-ink">${escapeMetaTexto(cat)}</span>
+                        <div class="flex shrink-0 items-center gap-1">
+                            <span class="text-[10px] font-semibold text-muted">R$</span>
+                            <label for="orc-${index}" class="sr-only">Teto mensal para ${escapeMetaTexto(cat)}</label>
+                            <input type="number" id="orc-${index}" min="0" step="0.01" inputmode="decimal"
+                                value="${Number(configuracoes.orcamentos?.[cat]) || ''}" placeholder="sem teto"
+                                data-orcamento-categoria="${escapeMetaTexto(cat)}"
+                                class="min-h-[36px] w-24 rounded-field bg-surface px-2 text-right text-xs text-ink shadow-border focus:shadow-border-hover">
                         </div>
-                    `;
-                });
+                        <button onclick="removerCategoria(${index})" aria-label="Remover categoria ${escapeMetaTexto(cat)}"
+                            class="flex h-9 w-9 shrink-0 items-center justify-center rounded-field text-muted hover:bg-negative-soft hover:text-negative">
+                            <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>
+                        </button>
+                    </div>
+                `).join('');
             }
             if (typeof lucide !== 'undefined') lucide.createIcons();
         }
@@ -2554,6 +2579,16 @@
             configuracoes.dataInicial = dIniInput ? dIniInput.value : "2026-06-01";
             const propIn = document.getElementById('cfg-proprietario');
             if (propIn) configuracoes.proprietario = propIn.value.trim();
+
+            // Tetos por categoria. Campo vazio remove o teto em vez de gravar zero,
+            // senão "sem limite" viraria "limite de R$ 0,00".
+            const orcamentos = {};
+            document.querySelectorAll('[data-orcamento-categoria]').forEach(campo => {
+                const categoria = campo.getAttribute('data-orcamento-categoria');
+                const valor = parseFloat(campo.value);
+                if (Number.isFinite(valor) && valor > 0) orcamentos[categoria] = valor;
+            });
+            configuracoes.orcamentos = orcamentos;
 
             // Renomear um cartão precisa acompanhar os lançamentos, senão eles
             // ficam órfãos: a forma de pagamento guarda o nome dentro da string.
@@ -3553,6 +3588,90 @@
             }
         }
 
+        /**
+         * Consumo do orçamento no mês selecionado.
+         *
+         * Usa a MESMA base do card "Despesas" do painel — a projeção, que aloca
+         * parcela e fatura no ciclo certo. Se usasse o valor cheio na data da
+         * compra, o orçamento discordaria do card logo ao lado.
+         */
+        function calcularConsumoDoOrcamento(anoMes) {
+            const tetos = configuracoes.orcamentos || {};
+            const nomes = Object.keys(tetos);
+            if (!nomes.length) return [];
+
+            const { projDespesas } = calcularProjecaoMensalTotal();
+            const mes = projDespesas.find(m => m.anoMes === anoMes);
+            const gastoPorCategoria = {};
+            (mes ? mes.itens : []).forEach(it => {
+                const cat = it.category || 'Sem categoria';
+                gastoPorCategoria[cat] = (gastoPorCategoria[cat] || 0) + (Number(it.valor) || 0);
+            });
+
+            return nomes.map(cat => {
+                const teto = Number(tetos[cat]) || 0;
+                const gasto = gastoPorCategoria[cat] || 0;
+                return {
+                    categoria: cat,
+                    teto,
+                    gasto,
+                    restante: teto - gasto,
+                    percentual: teto > 0 ? (gasto / teto) * 100 : 0
+                };
+            }).sort((a, b) => b.percentual - a.percentual);
+        }
+
+        function renderizarOrcamento() {
+            const painel = document.getElementById('painel-orcamento');
+            const itens = document.getElementById('orcamento-itens');
+            const resumo = document.getElementById('orcamento-resumo');
+            const vazio = document.getElementById('orcamento-vazio');
+            if (!painel || !itens) return;
+
+            const temCategorias = Object.keys(configuracoes.orcamentos || {}).length > 0;
+            painel.classList.remove('hidden');
+
+            if (!temCategorias) {
+                itens.innerHTML = '';
+                resumo.textContent = '';
+                vazio.classList.remove('hidden');
+                return;
+            }
+            vazio.classList.add('hidden');
+
+            const linhas = calcularConsumoDoOrcamento(mesSelecionadoGeral);
+            const moeda = v => `R$ ${(Number(v) || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
+
+            const totalTeto = linhas.reduce((s, l) => s + l.teto, 0);
+            const totalGasto = linhas.reduce((s, l) => s + l.gasto, 0);
+            const estouradas = linhas.filter(l => l.gasto > l.teto).length;
+            resumo.textContent = `${moeda(totalGasto)} de ${moeda(totalTeto)}` + (estouradas ? ` · ${estouradas} acima do teto` : '');
+
+            itens.innerHTML = linhas.map(l => {
+                const estourou = l.gasto > l.teto;
+                const perto = !estourou && l.percentual >= 80;
+                // Cor não é o único sinal: o rótulo à direita diz o estado por escrito.
+                const corHex = estourou ? '#a13030' : perto ? '#8f5d1f' : '#34765d';
+                const rotulo = estourou
+                    ? `${moeda(Math.abs(l.restante))} acima`
+                    : `${moeda(l.restante)} disponível`;
+                return `
+                    <div>
+                        <div class="flex items-baseline justify-between gap-3">
+                            <span class="min-w-0 truncate text-sm font-semibold text-ink">${escapeMetaTexto(l.categoria)}</span>
+                            <span class="tabular shrink-0 text-xs font-semibold" style="color:${corHex}">${rotulo}</span>
+                        </div>
+                        <div class="mt-1.5 h-2 overflow-hidden rounded-full bg-surface-sunken">
+                            <div class="h-full rounded-full" style="width:${Math.min(l.percentual, 100)}%;background-color:${corHex};transition:width 300ms ease-out"></div>
+                        </div>
+                        <div class="tabular mt-1 flex justify-between text-[10px] text-muted">
+                            <span>${moeda(l.gasto)} gastos</span>
+                            <span>teto ${moeda(l.teto)} · ${l.percentual.toFixed(0)}%</span>
+                        </div>
+                    </div>`;
+            }).join('');
+        }
+
         function atualizarAlertaFatura() {
             const painel = document.getElementById('alerta-fatura-dashboard');
             const resumo = document.getElementById('alerta-fatura-resumo');
@@ -3681,6 +3800,7 @@
             atualizarDropdownFatura();
             atualizarControlesCaixa();
             atualizarAlertaFatura();
+            renderizarOrcamento();
 
             const labelsProjecao = projDespesas.map(m => m.rotulo);
             const valoresDespProj = projDespesas.map(m => parseFloat(m.total.toFixed(2)));
