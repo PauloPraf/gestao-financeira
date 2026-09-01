@@ -132,7 +132,10 @@ client/public/
     calculo.js             ← projeção, saldo, orçamento, situação das dívidas
     ui.js                  ← avisos, modal de confirmação, faixas do topo
     login.js               ← tela de acesso
-    painel.js              ← dashboard: cards, faturas, orçamento, gráficos
+    painel.js              ← orquestra a sequência de redesenho do dashboard
+    painel-cards.js        ← os seis cards, orçamento e alerta de fatura
+    painel-faturas.js      ← seletor de ano e tabelas de detalhe do mês
+    painel-graficos.js     ← os seis gráficos (tudo que depende do Chart.js)
     tela-lancamentos.js    ← formulário, filtros, tabela
     tela-metas.js          ← metas e aportes
     tela-config.js         ← saldo inicial, cartões, categorias
@@ -174,12 +177,20 @@ estado.js · formato.js                          (dados e formatação)
                     ↑
 calculo.js · ui.js                              (contas e peças de interface)
                     ↑
-painel.js · login.js · tela-*.js                (telas)
+painel-cards.js · painel-faturas.js             (partes do painel)
+painel-graficos.js · login.js · tela-*.js
+                    ↑
+painel.js                                       (orquestra o painel)
                     ↑
 arquivos.js · importacao.js                     (entrada e saída de arquivo)
                     ↑
-app.js · acoes.js                               (entrada e ponte)
+app.js · eventos.js                             (entrada e delegação)
 ```
+
+Dentro do painel a ordem também é fixa: `painel.js` recalcula a projeção **uma vez**
+e passa o resultado adiante — cards, faturas e gráficos consomem o mesmo dado em vez
+de refazer a conta cada um. Os gráficos vêm por último e são opcionais: se o Chart.js
+não carregar, os números continuam corretos, só sem os desenhos.
 
 Duas coisas que valem saber antes de mexer:
 
