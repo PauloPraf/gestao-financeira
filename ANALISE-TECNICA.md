@@ -459,3 +459,83 @@ Os problemas se concentram em três lugares, e nenhum deles é falta de capricho
 Se ele só puder fazer uma coisa: **a Onda 1 inteira em um fim de semana**. São correções pequenas, de baixo
 risco, e o app melhora visivelmente. Se puder fazer duas: o item 11 (pagamento de fatura), porque enquanto o
 "Caixa Disponível" mentir, o resto do sistema não serve para decidir nada.
+
+---
+
+# Estado da execução
+
+Este laudo foi escrito antes das correções. O que segue registra o que foi feito
+depois dele, para o documento não ficar descrevendo um sistema que não existe mais.
+Cada item tem um commit próprio, com o porquê e a verificação.
+
+## Onda 1 — concluída
+
+Todos os 10 itens. Destaques verificados no navegador:
+
+- **Fontes**: `document.fonts` foi de 0 para 57 faces. A tipografia do `ideas.md`
+  passou a existir na tela pela primeira vez.
+- **Monograma**: 4 requisições 404 viraram 0. SVG novo, 700 bytes.
+- **Login**: errar a senha voltou a dar feedback (o toast era criado e nunca exibido).
+- **Moeda**: `R$ 6 300,00` virou `R$ 6.300,00` (locale pt-PT em 19 chamadas).
+- **IDs**: `Date.now()` virou UUID; 500 gerados, 500 únicos, dados antigos preservados.
+- **Painel**: abria cravado em junho de 2026; agora abre no mês atual.
+
+## Onda 2 — concluída
+
+O erro central do laudo está corrigido. **O caixa fecha.**
+
+| Antes | Depois |
+|---|---|
+| Caixa R$ 6.300 e receitas−despesas R$ 5.820 na mesma tela | R$ 5.450, conferido à mão mês a mês |
+| Cartão nunca saía do caixa | Sai no vencimento da fatura do ciclo |
+| Campo "fechamento" não fazia nada | É a fonte de verdade do ciclo |
+| "Data de referência" salva e ignorada | Delimita o saldo inicial |
+| R$ 100 em 6x = R$ 100,02 | Fecha exato, resto nas primeiras parcelas |
+| Não dava para editar lançamento | Modal completo |
+| Par do PIX no crédito solto | Vinculado; excluir avisa e remove os dois |
+| Filtro "Quitada" sempre vazio | Situação calculada, com coluna própria |
+| Importação aceitava lixo e gravava antes de renderizar | Validada; com desfazer |
+| Falha ao salvar mostrava toast verde | Faixa de aviso explicando o que fazer |
+| PDF contradizia o painel | Declara a base e traz o saldo em caixa |
+
+## Onda 3 — parcial
+
+**Feito:**
+
+- **Testes**: `client/public/regras-financeiras.js` isola as funções puras e
+  `testes/regras-financeiras.test.mjs` cobre 28 casos. `pnpm test` funciona em
+  qualquer sistema. Os testes encontraram um bug de fuso que a revisão manual
+  não pegou: `new Date("2026-06-12")` é meia-noite UTC, e a dívida aparecia
+  "Em Aberto" no próprio dia do vencimento. O mesmo erro estava em 7 pontos do app.
+- **Despesas fixas**: termo "Fixo (todo mês)", com data-limite opcional.
+- **Planilha**: exportação CSV com separador e decimal do Excel brasileiro.
+- **PWA**: instala no celular e funciona sem sinal.
+- **Gráficos acessíveis**: os 6 `<canvas>` ganharam `role="img"` e descrição com
+  os valores.
+- **Fonte única das formas de pagamento**: eram três listas independentes; incluir
+  uma forma em uma delas fazia a despesa nunca sair do caixa, em silêncio.
+- **Acabamento**: 0 classes legadas, 0 alvo de toque abaixo de 44px, 0 rolagem
+  horizontal em 375px.
+
+**Não feito, e por quê:**
+
+- **Cartões como lista configurável** (item 22). Santander e Bradesco aparecem em
+  72 linhas do arquivo. A fonte única das formas de pagamento já preparou o
+  terreno, mas trocar o par fixo por uma lista com tela de cadastro é uma
+  refatoração grande, que merece uma passagem dedicada.
+- **Orçamento por categoria** (item 25). Feature nova, não correção.
+- **Importação de OFX/CSV do banco** (item 28). Continua valendo o que o laudo
+  dizia: alto valor, mas depende do modelo de dados estar arrumado — e agora está.
+- **Separar o JavaScript em módulos** (item 21). Foi começado pelo lado mais
+  seguro: as regras financeiras saíram para arquivo próprio. O resto ainda
+  depende de nomes globais que os `onclick` do HTML enxergam; mover isso exige
+  reescrever os handlers.
+
+## Como rodar
+
+```bash
+pnpm test
+```
+
+As regras financeiras rodam em qualquer sistema operacional, em menos de 100ms.
+Os três `*-smoke-test.mjs` antigos continuam exigindo Linux e um servidor no ar.
