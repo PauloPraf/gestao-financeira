@@ -6,9 +6,14 @@ sem exigir que você saiba programar.
 
 A ordem é a da importância: primeiro o que estava fazendo o sistema mostrar números
 errados, depois o que passou a existir, depois a aparência, e por último as coisas
-de bastidor.
+de bastidor. A **Parte 6** conta o trabalho mais recente — várias contas,
+transferências, comparativo ano a ano — e a revisão final em que passei o projeto
+inteiro procurando defeito.
 
-Se você só puder ler uma seção, leia a **Parte 1**.
+Se você só puder ler uma seção, leia a **Parte 1**. Se puder ler duas, a **Parte 6**.
+
+Para instalar e rodar, o passo a passo está no `README.md` e também no fim deste
+documento, na Parte 8.
 
 ---
 
@@ -20,8 +25,9 @@ Se você só puder ler uma seção, leia a **Parte 1**.
 - [Parte 3 — A aparência](#parte-3--a-aparencia)
 - [Parte 4 — Acessibilidade](#parte-4--acessibilidade)
 - [Parte 5 — Bastidor: segurança, testes e organização](#parte-5--bastidor-seguranca-testes-e-organizacao)
-- [Parte 6 — O que NÃO foi feito, e por quê](#parte-6--o-que-nao-foi-feito-e-por-que)
-- [Parte 7 — Como mexer daqui em diante](#parte-7--como-mexer-daqui-em-diante)
+- [Parte 6 — O que veio depois: contas, comparativo e a revisão final](#parte-6--o-que-veio-depois-contas-comparativo-e-a-revisao-final)
+- [Parte 7 — O que NÃO foi feito, e por quê](#parte-7--o-que-nao-foi-feito-e-por-que)
+- [Parte 8 — Como mexer daqui em diante](#parte-8--como-mexer-daqui-em-diante)
 
 ---
 
@@ -544,7 +550,8 @@ ligado e só rodavam em Linux. E o `package.json` nem tinha um comando de teste.
 As regras que decidem os números (divisão em parcelas, ciclo de fatura, vencimento,
 situação da dívida) foram tiradas de dentro do HTML para um arquivo próprio,
 `regras-financeiras.js`. Sobre ele foram escritos **28 testes**, que rodam em
-qualquer computador em menos de um décimo de segundo:
+qualquer computador em menos de um décimo de segundo (hoje são 72 no total — veja a
+Parte 6):
 
 ```bash
 pnpm test
@@ -585,53 +592,243 @@ problema, e nenhum app de mercado brasileiro faz isso.
 
 ---
 
-## Parte 6 — O que NÃO foi feito, e por quê
+## Parte 6 — O que veio depois: contas, comparativo e a revisão final
 
-Prefiro dizer isso a deixar você descobrir sozinho.
+As duas ideias que tinham ficado anotadas no `todo.md` foram feitas, e no fim passei
+o repositório inteiro em revisão, arquivo por arquivo, procurando defeito. Esta parte
+conta as três coisas.
 
-**Todos os itens do plano original foram concluídos.** O que segue é uma coisa que
-ficou de fora por decisão, e duas ideias novas.
+### 6.1 Várias contas, não um saldo só
 
-- **O projeto React continua sendo cenário.** O pacote parece um projeto React
-  moderno, com 50+ bibliotecas e uns 60 componentes de interface. **Nada disso é
-  usado.** O sistema é o `sistema-original.html` mais os arquivos em
-  `client/public/js/`; o React existe só para abri-lo dentro de uma moldura. Isso
-  não é culpa sua — é o modelo da ferramenta que gerou o projeto. Não removi porque
-  só vale a pena se você não for mais usar a Manus para gerar versões novas: essa
-  decisão é sua.
+**Como era.** O sistema tinha um número solto chamado "saldo inicial" e assumia que
+todo o seu dinheiro morava no mesmo lugar. Se você tem conta corrente, poupança e
+dinheiro na carteira, os três apareciam somados num total único — e não dava para
+saber se a conta do aluguel ia virar antes do dia 5.
 
-- **Duas ideias que ficaram anotadas no `todo.md`:** comparativo ano a ano (hoje os
-  gráficos mostram um ano por vez) e múltiplas contas (hoje existe um saldo só, então
-  conta corrente, poupança e carteira digital viram um número).
+**Como ficou.** Em *Configurações → Contas* você cadastra quantas quiser. Cada uma
+tem nome, tipo (corrente, poupança, dinheiro em espécie, investimento) e **o seu
+próprio saldo inicial**. Todo lançamento passa a pertencer a uma conta, e o
+formulário tem um campo para escolher qual.
+
+No painel, o card grande continua mostrando o total. Embaixo dele aparece a quebra
+por conta — e uma conta no vermelho fica em vermelho, porque o total pode estar
+positivo enquanto uma conta específica está estourada. Esse bloco só aparece se você
+tiver mais de uma conta; com uma só ele repetiria o número de cima.
+
+**Nada mudou de valor nos seus dados.** Na primeira vez que o sistema abrir, ele cria
+uma conta chamada "Conta principal" com exatamente o saldo que já estava lá, e marca
+todos os seus lançamentos como sendo dela. Se você nunca cadastrar uma segunda conta,
+não vai notar diferença nenhuma.
+
+Na tabela de lançamentos há uma coluna **Conta** e um filtro por conta. Ao importar um
+extrato, o sistema pergunta de qual conta ele é — sem isso, quem importa de dois
+bancos jogaria tudo na primeira.
+
+### 6.2 Transferência entre contas
+
+Esta parte é a que mais importa entender, porque sem ela a funcionalidade acima
+**mentiria**.
+
+Imagine passar R$ 500 da conta corrente para a poupança. Você não gastou nada e não
+ganhou nada — o dinheiro só mudou de lugar. Mas se isso fosse lançado como uma
+despesa (saindo da corrente) e uma receita (entrando na poupança), o ano fecharia com
+R$ 500 a mais gastos **e** R$ 500 a mais ganhos. Seus gráficos por categoria
+mostrariam um gasto que não existiu, e o orçamento acusaria consumo de um teto por
+dinheiro que continua seu.
+
+Por isso existe a caixa **"Transferência entre contas"** no formulário. Marcando ela,
+o sistema esconde os campos que não fazem sentido (tipo, categoria, forma de
+pagamento, parcelamento — nenhum se aplica) e pede só de onde sai e para onde vai.
+
+A transferência então:
+
+- **muda o saldo das duas contas**, porque isso aconteceu de verdade;
+- **fica de fora** dos cards de receitas e despesas, dos gráficos por categoria e por
+  forma de pagamento, do orçamento, do comparativo anual e do relatório em PDF;
+- **aparece na tabela** com uma etiqueta "Transferência", para você não achar que ela
+  sumiu;
+- é gravada como **duas linhas ligadas entre si** — apagar uma apaga a outra, senão
+  sobraria dinheiro entrando sem sair de lugar nenhum.
+
+Na planilha `.csv` exportada há uma coluna `Transferência` com Sim/Não, porque no
+Excel você vai somar a coluna Valor e o total sairia inflado sem esse aviso.
+
+> **Conferido na mão:** transferi R$ 300 da corrente para a poupança. Corrente foi de
+> R$ 20.900 para R$ 20.600, poupança de R$ 500 para R$ 800, o total ficou nos mesmos
+> R$ 21.400, e as despesas e receitas do mês não se moveram um centavo.
+
+### 6.3 Comparativo ano a ano
+
+**Como era.** Os gráficos mostravam um ano por vez. Trocar o seletor de ano
+redesenhava tudo e o ano anterior sumia. Dava para saber quanto você gastou em março,
+mas não se março foi melhor ou pior que o março passado — que costuma ser a pergunta
+de verdade.
+
+**Como ficou.** Um card novo no painel põe os dois anos lado a lado, mês a mês, com
+três botões: **Despesas**, **Receitas** ou **Saldo**. Acima do gráfico ficam os
+totais dos dois anos e a variação percentual entre eles.
+
+Duas decisões nesse card mudam o número que você vê, e vale saber quais:
+
+**Primeira: o ano em curso só é comparado até hoje.** Quando você está em setembro de
+2026, somar os 12 meses de 2025 contra os 9 meses que 2026 tem e anunciar uma "queda"
+é falso — os três meses que faltam não são economia, são futuro. Com os dados de
+teste, essa era exatamente a diferença entre **−39,5%** (mentira) e **−16,7%**
+(verdade). Os totais agora fecham no mês de hoje **dos dois lados**, e o card escreve
+o período usado (`Jan–Set`) para não restar dúvida. O gráfico continua desenhando os
+12 meses, porque ver o ano passado inteiro ao lado é informação boa.
+
+**Segunda: variação sobre zero mostra um traço, não "100%".** Sair de R$ 0 para
+R$ 500 não é um aumento de 100% — é um aumento a partir do nada, e qualquer
+percentual ali seria invenção.
+
+O verde e o vermelho seguem a métrica: em despesas, gastar mais é ruim; em receitas e
+saldo, mais é melhor. Sem isso a cor diria o oposto em dois dos três modos.
+
+Se o ano anterior não tiver lançamento nenhum, o card mostra um aviso em vez de um
+gráfico zerado — uma série toda em zero afirmaria que o ano passado foi de gasto
+zero, o que é bem diferente de "não sei".
+
+### 6.4 A revisão final do repositório
+
+Com tudo pronto, passei arquivo por arquivo procurando defeito, como numa revisão de
+código feita por outra pessoa. Achei sete coisas.
+
+**A mais séria: o sistema podia executar código escondido dentro de um texto.**
+
+Três telas escreviam a descrição e a categoria dos lançamentos direto no HTML da
+página, sem tratamento. Uma descrição contendo `Reforma <cozinha>` já quebrava a
+célula da tabela. Uma descrição contendo comandos disfarçados de imagem executava
+esses comandos ao ser exibida.
+
+O detalhe que torna isso um problema de verdade, e não uma curiosidade: **a descrição
+nem sempre é você quem escreve.** Quando você importa um extrato OFX, quem escreveu
+aquela descrição foi o banco. Quando você restaura um backup, ele pode ter vindo de
+qualquer lugar. Uma pessoa mal-intencionada poderia mandar um "backup" preparado.
+
+Corrigido nas três telas, mais nas mensagens de aviso (que carregam nomes de conta e
+de cartão que você digita) e na lista de categorias. Testei plantando comandos reais
+em categoria, nome de conta e descrição: antes executavam, agora aparecem como texto
+comum, em todas as telas.
+
+**As outras seis:**
+
+- **Uma tabela que não fechava com o próprio total** — falha minha, introduzida
+  quando fiz as transferências. O cabeçalho mostrava um número e as linhas somavam
+  outro.
+- **O mesmo erro no PDF e no CSV**, onde a transferência inflava receitas e despesas
+  ao mesmo tempo. Agora ela fica fora do relatório, com a contagem no rodapé para
+  ninguém achar que sumiu.
+- **Um erro de fuso horário voltou** na tela de exportar PDF: o intervalo de datas
+  padrão podia começar no mês errado. Já tínhamos corrigido esse mesmo tipo de erro
+  antes, em outro lugar; agora a correção virou uma função só, usada nos dois.
+- **A tabela de lançamentos não tinha estado vazio.** Quem instalasse o sistema pela
+  primeira vez veria um cabeçalho de tabela e nada embaixo. Agora ela diz "Nenhum
+  lançamento ainda" e sugere o que fazer — e distingue isso de "nenhum lançamento com
+  esses filtros", que se resolve de outro jeito.
+- **Datas invertidas na exportação** ("de dezembro até janeiro") diziam "nenhum
+  lançamento encontrado", mandando você procurar problema nos dados em vez de nas
+  duas datas.
+- **Um cache que podia guardar número velho** por mais tempo que o previsto. Na
+  prática nada quebrava, mas era frágil por acidente.
+
+**Uma coisa que encontrei e decidi não corrigir**, para você saber que existe: a
+detecção de repetidos na importação não olha a conta. Duas transações do mesmo dia,
+mesmo valor e mesma descrição, em contas diferentes, seriam marcadas como repetidas.
+O identificador que o banco manda (quando manda) não tem esse problema. Deixei como
+está porque a tela de conferência põe você no meio do caminho — a marca vem
+desmarcada e visível — e consertar direito brigaria com a troca do seletor de conta.
+
+### 6.5 O código agora se verifica sozinho
+
+Duas coisas de bastidor que valem a menção porque protegem você:
+
+**Um verificador automático de código (ESLint).** Ele lê o código procurando erro, não
+estilo. Na primeira vez que rodou, achou 70 linhas de código morto que estavam ali
+**desde o zip original** — um pedaço de gráfico que era declarado e nunca usado. Nem
+eu nem o laudo tínhamos percebido.
+
+**Verificação a cada alteração enviada ao GitHub.** Toda vez que uma mudança sobe, o
+GitHub roda sozinho o verificador e os testes. Se ficar vermelho, a mudança tem
+problema. Leva menos de um minuto e não custa nada.
+
+Os testes automáticos passaram de 57 para **72**.
 
 ---
 
-## Parte 7 — Como mexer daqui em diante
+## Parte 7 — O que NÃO foi feito, e por quê
+
+Prefiro dizer isso a deixar você descobrir sozinho.
+
+**Todos os itens do plano original foram concluídos**, e também as duas ideias que
+tinham ficado anotadas no `todo.md` — comparativo ano a ano e múltiplas contas, que
+estão na Parte 6. O que resta é uma decisão que é sua, e dois pontos honestos.
+
+- **O projeto React continua sendo cenário, e a decisão de removê-lo é sua.** O
+  pacote parece um projeto React moderno, com 50+ bibliotecas e uns 60 componentes de
+  interface. **Nada disso é usado.** O sistema é o `sistema-original.html` mais os
+  arquivos em `client/public/js/`; o React existe só para abri-lo dentro de uma
+  moldura. Isso não é culpa sua — é o modelo da ferramenta que gerou o projeto.
+  Tirar tudo encolheria o repositório sem mudar uma linha do que funciona, mas só
+  vale a pena se você não for mais usar a Manus para gerar versões novas.
+
+- **A senha continua sendo uma tranca de armário.** Ela é conferida no próprio
+  navegador e está escrita no código. Quem tiver acesso à sua máquina lê os dados sem
+  passar pela tela de login, porque eles ficam guardados em texto comum. Para uso
+  pessoal isso é aceitável; para qualquer coisa além, a senha precisaria ir para um
+  servidor. Isso é uma mudança de natureza do projeto, não um ajuste.
+
+- **A detecção de lançamentos repetidos na importação não olha a conta.** Duas
+  transações do mesmo dia, mesmo valor e mesma descrição, em contas diferentes,
+  seriam marcadas como repetidas. Está explicado no fim da Parte 6, com o motivo de
+  eu ter deixado assim.
+
+---
+
+## Parte 8 — Como mexer daqui em diante
 
 ### Onde estão as coisas
 
 | Arquivo | O que é |
 |---|---|
 | `client/public/sistema-original.html` | A tela e os estilos |
-| `client/public/js/` | O sistema, um arquivo por assunto (14 módulos) |
+| `client/public/js/` | O sistema, um arquivo por assunto (18 módulos) |
 | `client/public/regras-financeiras.js` | As contas que decidem os números (testável) |
+| `client/public/importador-extrato.js` | A leitura de OFX e CSV (também testável) |
 | `client/public/monograma-ea.svg` | O logo |
 | `client/public/sw.js` e `manifest.webmanifest` | O que faz funcionar offline e instalar no celular |
-| `testes/regras-financeiras.test.mjs` | Os 28 testes |
+| `testes/` | Os 72 testes |
+| `ferramentas/servidor-local.mjs` | O servidor para abrir o sistema (veja abaixo) |
+| `README.md` | Instruções de instalação e como o dinheiro é calculado |
 | `ANALISE-TECNICA.md` | O laudo original, com tudo o que foi encontrado |
 | `MUDANCAS.md` | Este documento |
 
 ### Rodando
 
+**Para usar o sistema, você precisa de uma coisa só: o [Node.js](https://nodejs.org).**
+Baixe a versão LTS, instale clicando em avançar. Depois, no terminal, dentro da pasta
+do projeto:
+
 ```bash
-pnpm install
-pnpm dev
+node ferramentas/servidor-local.mjs
 ```
 
-E, sempre que mexer nas contas:
+Ele mostra um endereço (`http://localhost:4173`). Abra no navegador. Para parar,
+Ctrl+C. Não precisa instalar mais nada.
+
+> **Por que preciso de um servidor se é só um arquivo HTML?** Porque o JavaScript foi
+> dividido em vários arquivos, e o navegador se recusa a carregá-los quando você abre
+> o HTML com dois cliques — é uma regra de segurança dele, não um defeito do projeto.
+> A tela ficaria em branco. O servidor roda na sua máquina; nada sai dela.
+
+Se for mexer no código, instale também as ferramentas de desenvolvimento com
+`pnpm install`. Aí você tem:
 
 ```bash
-pnpm test
+pnpm servir     # o mesmo servidor acima
+pnpm test       # os 72 testes
+pnpm lint       # o verificador de código
+pnpm verificar  # os dois juntos, que é o que o GitHub roda sozinho
 ```
 
 ### Três conselhos práticos
@@ -664,9 +861,15 @@ pnpm test
 | Alvos de toque pequenos demais | 14 | 0 |
 | Imagens quebradas | 4 | 0 |
 | Fontes carregando | 0 de 3 | 3 de 3 |
-| Testes automáticos | 0 | 57 |
+| Testes automáticos | 0 | 72 |
+| Verificador de código (linter) | não existia | roda a cada alteração |
 | Caixinhas do navegador (`prompt`/`confirm`) | 3 | 0 |
 | Cartões suportados | 2, fixos no código | quantos você quiser |
+| Contas | 1 saldo único para tudo | quantas você quiser, com transferência entre elas |
+| Comparar com o ano anterior | impossível | mês a mês, em despesas, receitas ou saldo |
 | Orçamento por categoria | não existia | teto mensal com barra de consumo |
 | Entrada de lançamentos | só digitando | digitando ou importando o extrato |
-| Histórico de versões | nenhum | 28 commits |
+| Estado vazio na tabela principal | tabela em branco | explica o que fazer |
+| Texto do banco executado como código | sim, em 3 telas | não |
+| O maior arquivo | 4.478 linhas de tudo junto | 1.259 linhas só de tela |
+| Histórico de versões | nenhum | 48 commits |

@@ -532,18 +532,40 @@ Também concluídos depois da primeira redação deste laudo:
   obrigatória, detecção de duplicata por FITID e sugestão de categoria aprendida do
   histórico do próprio usuário.
 
-**Ainda aberto — um item:**
+- **Separar o JavaScript em módulos** (item 21) — concluído. O `sistema-original.html`
+  saiu de 4.478 para 1.259 linhas e passou a conter só HTML e estilos. O código virou
+  18 módulos em `client/public/js/`, um por assunto. Os `onclick` foram substituídos
+  por delegação de eventos (`data-acao`), o que eliminou a última variável global.
 
-- **Separar o JavaScript em módulos** (item 21). Parcial. As regras financeiras e o
-  leitor de extrato saíram para arquivos próprios e são testados fora do navegador;
-  o resto ainda depende de nomes globais que os `onclick` do HTML enxergam, e mover
-  isso exige reescrever os handlers um a um.
+## Depois do laudo: o que veio a mais
+
+Nenhum destes estava no plano original. Estão aqui para o documento continuar
+descrevendo o sistema como ele é.
+
+- **Múltiplas contas e transferência entre elas.** O saldo era um número único.
+  Agora cada conta tem o seu, e transferir entre contas próprias muda os dois saldos
+  sem contar como despesa nem receita — a linha entra em `itens` (que o saldo
+  percorre) e fica fora de `total` (que os cards e gráficos mostram).
+- **Comparativo ano a ano.** Com uma regra que muda o número exibido: no ano em
+  curso, os totais fecham no mês de hoje dos dois lados. Somar 12 meses contra 9 e
+  chamar de "queda" é falso.
+- **ESLint e integração contínua.** `lint` + `test` a cada push. Na primeira
+  execução o linter achou `lineLabelPlugin`, 70 linhas de código morto que vinham
+  **do zip original** — declarado e nunca registrado em gráfico nenhum. Nem este
+  laudo nem a revisão manual tinham pego.
+- **Revisão do repositório inteiro**, no estilo de uma análise de PR. Sete
+  correções, a mais séria sendo interpolação sem escape em três telas: descrição e
+  categoria iam cruas no `innerHTML`, e descrição de extrato OFX é escrita pelo
+  banco, não pelo usuário.
 
 ## Como rodar
 
 ```bash
-pnpm test
+node ferramentas/servidor-local.mjs   # abre o sistema, só precisa do Node
+pnpm test                             # os 72 testes
+pnpm verificar                        # lint + testes, o que a CI roda
 ```
 
-Os 57 testes rodam em qualquer sistema operacional, em menos de 100ms.
-Os três `*-smoke-test.mjs` antigos continuam exigindo Linux e um servidor no ar.
+Os 72 testes rodam em qualquer sistema operacional, em menos de 100ms.
+Os três `*-smoke-test.mjs` antigos foram para `ferramentas/legado/`: exigiam Linux
+e um servidor no ar, e não testavam se as contas estavam certas.
