@@ -2,7 +2,7 @@
  * Aba de lançamentos: formulário, filtros, tabela e edição.
  */
 import { situacaoDoLancamento } from './calculo.js';
-import { configuracoes, formasDePagamento, lancamentos, listaCartoes, mesmoId, novoId, salvarLocalStorage, definirLancamentos } from './estado.js';
+import { configuracoes, contaDoLancamento, contaPadrao, formasDePagamento, lancamentos, listaCartoes, listaContas, mesmoId, nomeDaConta, novoId, salvarLocalStorage, definirLancamentos } from './estado.js';
 import { escapeMetaTexto, formatarDataBr } from './formato.js';
 import { atualizarControlesCaixa, reconstruirGraficos } from './painel.js';
 import { openConfirmModal, showToast } from './ui.js';
@@ -66,7 +66,100 @@ export function limparFormularioLancamento() {
     const cJur = document.getElementById('cre-juros'); if (cJur) cJur.value = 'R$ 0,00';
     const lPtz = document.getElementById('lan-prazo-tipo'); if (lPtz) lPtz.value = 'A Vista';
     const lPcl = document.getElementById('lan-parcelas'); if (lPcl) lPcl.value = '2';
+    const lTrf = document.getElementById('lan-eh-transferencia');
+    if (lTrf && lTrf.checked) { lTrf.checked = false; alternarModoTransferencia(); }
     handlePrazoTipoChange();
+}
+
+/**
+ * Liga e desliga o modo transferência.
+ *
+ * No modo transferência quase nada do formulário comum se aplica: não há tipo
+ * (não é receita nem despesa), não há categoria (não é gasto com nada), não há
+ * forma de pagamento nem parcelamento. Esconder esses campos é mais honesto que
+ * deixá-los preenchíveis e depois ignorar o que a pessoa digitou.
+ */
+export function alternarModoTransferencia() {
+    const marcado = !!document.getElementById('lan-eh-transferencia')?.checked;
+
+    document.getElementById('campos-transferencia')?.classList.toggle('hidden', !marcado);
+    document.getElementById('campos-transferencia')?.classList.toggle('grid', marcado);
+
+    ['wrapper-conta', 'wrapper-prazo-tipo', 'wrapper-prazo-parcelas', 'wrapper-recorrencia-fim', 'campos-credito']
+        .forEach(id => { if (marcado) document.getElementById(id)?.classList.add('hidden'); });
+
+    ['lan-tipo', 'lan-categoria', 'lan-forma'].forEach(id => {
+        const campo = document.getElementById(id);
+        if (campo) campo.closest('div')?.classList.toggle('hidden', marcado);
+    });
+
+    if (!marcado) {
+        document.getElementById('wrapper-conta')?.classList.remove('hidden');
+        handleFormaPagamentoChange();
+    }
+
+    const rotulo = document.querySelector('label[for="lan-descricao"]');
+    if (rotulo) rotulo.textContent = marcado ? 'Descrição da transferência' : 'Descrição';
+    const desc = document.getElementById('lan-descricao');
+    if (desc) desc.placeholder = marcado ? 'Ex: Reserva do mês, Guardar para viagem...' : 'Ex: Salário, Supermercado...';
+}
+
+/**
+ * Grava uma transferência como DOIS lançamentos ligados.
+ *
+ * Poderia ser um registro só com origem e destino, mas isso obrigaria todo
+ * lugar que soma dinheiro — saldo, tabela, filtro, importação — a conhecer um
+ * terceiro tipo de lançamento. Como par despesa+receita, tudo que já existe
+ * continua valendo: cada metade pertence a uma conta e mexe no saldo dela.
+ *
+ * As duas metades carregam `ehTransferencia`, que é o que as mantém fora dos
+ * totais de despesa e receita (ver projetarSobreMeses em calculo.js), e
+ * `operacaoId`, o mesmo vínculo já usado pelo par do PIX no crédito — apagar
+ * uma metade apaga a outra, senão sobraria dinheiro entrando sem sair.
+ */
+function salvarTransferencia({ data, descricao, obs, valor }) {
+    const origem = document.getElementById('transf-origem')?.value;
+    const destino = document.getElementById('transf-destino')?.value;
+
+    if (!origem || !destino) {
+        showToast('Cadastre pelo menos duas contas para transferir.', 'error');
+        return false;
+    }
+    if (origem === destino) {
+        showToast('Origem e destino precisam ser contas diferentes.', 'error');
+        return false;
+    }
+
+    const operacaoId = novoId();
+    const comum = {
+        operacaoId,
+        data,
+        categoria: 'Transferência',
+        obs,
+        prazoTipo: 'A Vista',
+        parcelas: 1,
+        valor,
+        forma: 'Transferência',
+        ehTransferencia: true
+    };
+
+    lancamentos.push({
+        ...comum,
+        id: novoId(),
+        tipo: 'Despesa',
+        conta: origem,
+        descricao: `[Saiu] ${descricao}`
+    });
+    lancamentos.push({
+        ...comum,
+        id: novoId(),
+        tipo: 'Receita',
+        conta: destino,
+        descricao: `[Entrou] ${descricao}`
+    });
+
+    showToast(`Transferência de ${nomeDaConta(origem)} para ${nomeDaConta(destino)} registrada.`, 'success');
+    return true;
 }
 
 export function salvarLancamento() {
@@ -93,7 +186,15 @@ export function salvarLancamento() {
         return;
     }
 
-    if (forma === 'PIX no Crédito') {
+    if (document.getElementById('lan-eh-transferencia')?.checked) {
+        const vIn = document.getElementById('lan-valor');
+        const valor = vIn ? (parseFloat(vIn.value) || 0) : 0;
+        if (valor <= 0) {
+            showToast("Insira um valor maior que zero.", "error");
+            return;
+        }
+        if (!salvarTransferencia({ data, descricao, obs, valor })) return;
+    } else if (forma === 'PIX no Crédito') {
         const cCartao = document.getElementById('cre-cartao');
         const cRec = document.getElementById('cre-valor-recebido');
         const cPag = document.getElementById('cre-valor-pagar');
@@ -114,9 +215,14 @@ export function salvarLancamento() {
         // passava a mostrar uma fatura sem origem.
         const operacaoId = novoId();
 
+        // O dinheiro do PIX no crédito cai numa conta de verdade; a fatura,
+        // não — ela sai pelo cartão e só debita a conta no vencimento.
+        const contaDaEntrada = document.getElementById('lan-conta')?.value || contaPadrao()?.id;
+
         let receitaItem = {
             id: novoId(),
             operacaoId,
+            conta: contaDaEntrada,
             data,
             tipo: "Receita",
             categoria: "Outros",
@@ -131,6 +237,7 @@ export function salvarLancamento() {
         let despesaItem = {
             id: novoId(),
             operacaoId,
+            conta: contaDaEntrada,
             data,
             tipo: "Despesa",
             categoria,
@@ -162,6 +269,7 @@ export function salvarLancamento() {
         const ehRecorrente = prazoTipo === 'Recorrente';
         let novoItem = {
             id: novoId(),
+            conta: document.getElementById('lan-conta')?.value || contaPadrao()?.id,
             data, tipo, categoria, descricao, forma, obs,
             // "Recorrente" é uma marca, não um termo de pagamento: para
             // efeito de parcela a despesa fixa é sempre à vista.
@@ -217,6 +325,8 @@ export function limparFiltrosLancamentos() {
         const campo = document.getElementById(id);
         if (campo) campo.value = 'Todos';
     });
+    const fConta = document.getElementById('filtro-conta');
+    if (fConta) fConta.value = 'Todas';
     renderizarTabelas();
 }
 
@@ -226,6 +336,7 @@ export function renderizarTabelas() {
     const filtroTipo = filtroSelect ? filtroSelect.value : 'Todos';
     const filtroCategoria = document.getElementById('filtro-categoria')?.value || 'Todos';
     const filtroForma = document.getElementById('filtro-forma')?.value || 'Todos';
+    const filtroConta = document.getElementById('filtro-conta')?.value || 'Todas';
     const filtroSituacao = document.getElementById('filtro-situacao')?.value || 'Todos';
     const buscaLivre = (document.getElementById('filtro-busca-livre')?.value || '').trim().toLocaleLowerCase('pt-BR');
     const dataInicio = document.getElementById('filtro-data-inicio')?.value || '';
@@ -245,6 +356,10 @@ export function renderizarTabelas() {
         if (filtroTipo !== 'Todos' && item.tipo !== filtroTipo) return;
         if (filtroCategoria !== 'Todos' && item.categoria !== filtroCategoria) return;
         if (filtroForma !== 'Todos' && item.forma !== filtroForma) return;
+        // Pela conta RESOLVIDA: quem aponta para uma conta apagada aparece na
+        // primeira, que é onde o saldo dele está sendo somado. Filtrar pelo id
+        // cru esconderia da tela um lançamento que continua contando.
+        if (filtroConta !== 'Todas' && (contaDoLancamento(item) || {}).id !== filtroConta) return;
         if (filtroSituacao !== 'Todos' && situacao !== filtroSituacao) return;
         if (buscaLivre && !textoBusca.includes(buscaLivre)) return;
         if (dataInicio && item.data < dataInicio) return;
@@ -271,6 +386,15 @@ export function renderizarTabelas() {
 
         const corSituacao = situacao === 'Quitada' ? 'bg-positive-soft text-positive' : 'bg-surface-sunken text-muted';
 
+        const contaDoItem = contaDoLancamento(item) || {};
+
+        // A etiqueta é o que impede a leitura errada da tabela: sem ela, uma
+        // transferência de R$ 500 parece uma despesa de R$ 500 que some dos
+        // totais sem explicação.
+        const etiquetaTransferencia = item.ehTransferencia
+            ? '<span class="mr-1.5 inline-flex items-center gap-1 rounded-full bg-teal/10 px-2 py-0.5 align-middle text-[10px] font-bold text-teal"><i data-lucide="arrow-left-right" class="h-3 w-3"></i>Transferência</span>'
+            : '';
+
         // Escapado: descrição, categoria e forma vêm do usuário e entravam
         // cruas no innerHTML. "Reforma <cozinha>" quebrava a célula.
         linhas.push(`
@@ -279,8 +403,13 @@ export function renderizarTabelas() {
                 <td class="p-4">
                     <span class="rounded-full px-2 py-1 text-xs font-semibold ${badgeColor}">${escapeMetaTexto(item.tipo)}</span>
                 </td>
-                <td class="p-4 font-medium">${escapeMetaTexto(item.categoria)}</td>
-                <td class="p-4">${escapeMetaTexto(item.descricao)}</td>
+                <td class="p-4 font-medium">${item.ehTransferencia ? '<span class="text-muted">—</span>' : escapeMetaTexto(item.categoria)}</td>
+                <td class="p-4 text-xs">
+                    <span class="inline-flex items-center gap-1.5 whitespace-nowrap">
+                        <span class="h-2 w-2 shrink-0 rounded-full" style="background-color:${escapeMetaTexto(contaDoItem.cor || '#76817d')}"></span>${escapeMetaTexto(contaDoItem.nome || '—')}
+                    </span>
+                </td>
+                <td class="p-4">${etiquetaTransferencia}${escapeMetaTexto(item.descricao)}</td>
                 <td class="p-4 text-xs">${termoVisual}</td>
                 <td class="p-4 text-xs"><span class="rounded-full px-2 py-0.5 text-[10px] font-semibold ${corSituacao}">${escapeMetaTexto(situacao)}</span></td>
                 <td class="p-4 text-right font-bold ${item.tipo === 'Despesa' ? 'text-negative' : 'text-positive'}">
@@ -325,6 +454,11 @@ export function salvarEdicaoLancamento(id) {
     item.categoria = document.getElementById('edit-lan-categoria').value;
     item.obs = document.getElementById('edit-lan-obs').value.trim();
 
+    // Trocar a conta é permitido até nos pares travados: mudar de qual conta o
+    // dinheiro saiu não desmonta o vínculo, que é pelo operacaoId.
+    const campoConta = document.getElementById('edit-lan-conta');
+    if (campoConta && campoConta.value) item.conta = campoConta.value;
+
     // Nos pares de PIX no crédito, forma/parcelas ficam travados para não
     // desmontar a operação; nos demais, são editáveis.
     const campoForma = document.getElementById('edit-lan-forma');
@@ -358,6 +492,8 @@ export function editarLancamento(id) {
 
     const opcoesCategoria = [...new Set(configuracoes.categorias)]
         .map(c => `<option value="${escapeMetaTexto(c)}"${c === item.categoria ? ' selected' : ''}>${escapeMetaTexto(c)}</option>`).join('');
+    const opcoesConta = listaContas()
+        .map(c => `<option value="${escapeMetaTexto(c.id)}"${c.id === (contaDoLancamento(item) || {}).id ? ' selected' : ''}>${escapeMetaTexto(c.nome)}</option>`).join('');
     const opcoesForma = formasDePagamento()
         .filter(f => f.valor !== 'PIX no Crédito')
         .map(f => `<option value="${escapeMetaTexto(f.valor)}"${f.valor === item.forma ? ' selected' : ''}>${escapeMetaTexto(f.rotulo)}</option>`).join('');
@@ -376,7 +512,10 @@ export function editarLancamento(id) {
                         <div><label for="edit-lan-valor" class="${rotulo}">Valor total (R$)</label><input type="number" id="edit-lan-valor" min="0.01" step="0.01" class="${campo}" value="${Number(item.valor) || ''}"></div>
                     </div>
                     <div><label for="edit-lan-descricao" class="${rotulo}">Descrição</label><input type="text" id="edit-lan-descricao" class="${campo}" value="${escapeMetaTexto(item.descricao || '')}"></div>
-                    <div><label for="edit-lan-categoria" class="${rotulo}">Categoria</label><select id="edit-lan-categoria" class="${campo}">${opcoesCategoria}</select></div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div><label for="edit-lan-categoria" class="${rotulo}">Categoria</label><select id="edit-lan-categoria" class="${campo}">${opcoesCategoria}</select></div>
+                        <div><label for="edit-lan-conta" class="${rotulo}">Conta</label><select id="edit-lan-conta" class="${campo}">${opcoesConta}</select></div>
+                    </div>
                     ${travado ? '' : `
                     <div class="grid grid-cols-2 gap-3">
                         <div><label for="edit-lan-forma" class="${rotulo}">Forma de pagamento</label><select id="edit-lan-forma" class="${campo}">${opcoesForma}</select></div>
@@ -400,8 +539,11 @@ export function deletarLancamento(id) {
     const item = lancamentos.find(item => mesmoId(item.id, id));
     if (!item) return;
 
-    // Uma operação de PIX no crédito são dois registros ligados por
-    // operacaoId. Apagar só um deixava o outro órfão.
+    // Duas operações geram registros em par, ligados por operacaoId: o PIX no
+    // crédito (entrada + dívida no cartão) e a transferência entre contas
+    // (saída de uma + entrada na outra). Apagar só uma metade deixava a outra
+    // órfã — no caso da transferência, dinheiro entrando sem sair de lugar
+    // nenhum, e o saldo total do sistema mudava sozinho.
     const irmaos = item.operacaoId
         ? lancamentos.filter(i => i.operacaoId && mesmoId(i.operacaoId, item.operacaoId))
         : [item];
@@ -409,11 +551,13 @@ export function deletarLancamento(id) {
     const descricao = item.descricao ? `"${item.descricao}"` : 'este lançamento';
     const valor = `R$ ${Number(item.valor || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
     const mensagem = irmaos.length > 1
-        ? `Este lançamento faz parte de uma operação de PIX no crédito. Excluir remove os ${irmaos.length} registros da operação — a entrada e a dívida no cartão. Esta ação não pode ser desfeita.`
+        ? (item.ehTransferencia
+            ? `Esta é uma transferência entre contas. Excluir remove as duas pontas — a saída e a entrada —, senão o dinheiro apareceria entrando sem sair de lugar nenhum. Esta ação não pode ser desfeita.`
+            : `Este lançamento faz parte de uma operação de PIX no crédito. Excluir remove os ${irmaos.length} registros da operação — a entrada e a dívida no cartão. Esta ação não pode ser desfeita.`)
         : `Excluir ${descricao} de ${valor}? Esta ação não pode ser desfeita.`;
 
     openConfirmModal(
-        irmaos.length > 1 ? "Excluir operação completa" : "Excluir lançamento",
+        irmaos.length > 1 ? (item.ehTransferencia ? "Excluir transferência" : "Excluir operação completa") : "Excluir lançamento",
         mensagem,
         () => {
             const idsParaRemover = new Set(irmaos.map(i => String(i.id)));

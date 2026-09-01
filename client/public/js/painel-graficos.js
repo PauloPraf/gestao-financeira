@@ -250,6 +250,9 @@ export function desenharGraficos(projDespesas, projReceitas) {
     const processarItensCategoria = (itens) => {
         itens.forEach(it => {
             if (it.tipo === 'Receita') return;
+            // Transferência não é despesa: incluí-la criaria uma fatia de
+            // gasto que não corresponde a dinheiro saindo do bolso.
+            if (it.ehTransferencia) return;
             const categoria = String(it.category || 'Sem categoria').toUpperCase();
             dataDesp[categoria] = (dataDesp[categoria] || 0) + it.valor;
         });
@@ -431,6 +434,7 @@ export function desenharGraficos(projDespesas, projReceitas) {
                 const processarItensForma = (itens) => {
         itens.forEach(it => {
             if (it.tipo === 'Receita') return;
+            if (it.ehTransferencia) return;
             const forma = String(it.forma || 'Outros').toUpperCase();
             dataFormas[forma] = (dataFormas[forma] || 0) + it.valor;
         });

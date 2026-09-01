@@ -101,7 +101,23 @@ export function validarBackup(dados) {
     const c = dados.configuracoes;
     if (!c || typeof c !== 'object') problemas.push('As configurações estão ausentes.');
     else {
-        if (!Number.isFinite(Number(c.saldoInicial))) problemas.push('O saldo inicial não é um número.');
+        // Contas: a lista nova, ou o campo único antigo. Backup gerado antes
+        // desta versão traz só `saldoInicial`, e a migração no boot o converte
+        // em uma conta — recusar o arquivo aqui seria recusar dado bom.
+        const temContas = Array.isArray(c.contas) && c.contas.length;
+        if (!temContas && !Number.isFinite(Number(c.saldoInicial))) {
+            problemas.push('Faltam as contas e também o saldo inicial antigo.');
+        }
+        if (temContas) {
+            const invalidas = c.contas.filter(x => !x || typeof x !== 'object' || !x.id || !x.nome || !Number.isFinite(Number(x.saldoInicial)));
+            if (invalidas.length) problemas.push(`${invalidas.length} conta(s) sem identificador, nome ou saldo inicial válidos.`);
+
+            // Id repetido é pior que id ausente: dois "principal" fariam o
+            // mesmo lançamento contar em duas contas ao mesmo tempo.
+            const ids = c.contas.map(x => x && x.id).filter(Boolean);
+            if (new Set(ids).size !== ids.length) problemas.push('Há contas com o mesmo identificador.');
+        }
+
         if (!Array.isArray(c.categorias) || !c.categorias.length) problemas.push('A lista de categorias está ausente ou vazia.');
         // Aceita tanto a lista nova quanto o par antigo: backups gerados
         // antes da migração continuam válidos.

@@ -5,7 +5,7 @@
  * Aqui fica só o fluxo de tela.
  */
 import '../importador-extrato.js';
-import { configuracoes, formasDePagamento, lancamentos, novoId, salvarLocalStorage } from './estado.js';
+import { configuracoes, contaPadrao, formasDePagamento, lancamentos, listaContas, novoId, salvarLocalStorage } from './estado.js';
 import { escapeMetaTexto, formatarDataBr } from './formato.js';
 import { atualizarControlesCaixa, reconstruirGraficos } from './painel.js';
 import { renderizarTabelas } from './tela-lancamentos.js';
@@ -122,6 +122,11 @@ export function abrirRevisaoImportacao(nomeArquivo) {
     const opcoesCategoria = (selecionada) => '<option value="">— escolher —</option>' +
         [...new Set(configuracoes.categorias)].map(c =>
             `<option value="${escapeMetaTexto(c)}"${c === selecionada ? ' selected' : ''}>${escapeMetaTexto(c)}</option>`).join('');
+    // Um extrato vem de uma conta só: importar sem escolher qual jogaria tudo
+    // na primeira, que é errado para quem tem conta em dois bancos.
+    const opcoesConta = listaContas()
+        .map(c => `<option value="${escapeMetaTexto(c.id)}">${escapeMetaTexto(c.nome)}</option>`).join('');
+
 
     const opcoesForma = formasDePagamento()
         .filter(f => f.saiDoCaixaNoAto === true)
@@ -162,6 +167,10 @@ export function abrirRevisaoImportacao(nomeArquivo) {
 
                 <div class="shrink-0 border-b border-line bg-surface-sunken px-5 py-3">
                     <div class="flex flex-wrap items-end gap-3">
+                        <div class="min-w-[12rem] flex-1">
+                            <label for="imp-conta" class="mb-1 block text-[10px] font-bold uppercase tracking-wider text-muted">Conta deste extrato</label>
+                            <select id="imp-conta" class="min-h-[44px] w-full rounded-field bg-surface px-2 text-xs shadow-border">${opcoesConta}</select>
+                        </div>
                         <div class="min-w-[12rem] flex-1">
                             <label for="imp-forma" class="mb-1 block text-[10px] font-bold uppercase tracking-wider text-muted">Forma de pagamento</label>
                             <select id="imp-forma" class="min-h-[44px] w-full rounded-field bg-surface px-2 text-xs shadow-border">${opcoesForma}</select>
@@ -206,11 +215,13 @@ export function confirmarImportacaoExtrato() {
 
     const semCategoria = escolhidos.filter(c => !c.categoria).length;
     const forma = document.getElementById('imp-forma')?.value || 'PIX';
+    const conta = document.getElementById('imp-conta')?.value || contaPadrao()?.id;
 
     const gravar = () => {
         escolhidos.forEach(c => {
             lancamentos.push({
                 id: novoId(),
+                conta,
                 // Guarda o identificador do banco: é o que permite reconhecer
                 // esta mesma transação numa importação futura.
                 fitid: c.fitid || undefined,

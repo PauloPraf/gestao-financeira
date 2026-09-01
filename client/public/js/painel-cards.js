@@ -5,8 +5,8 @@
  * Só lê e escreve na tela — as contas vêm de calculo.js.
  */
 import { calcularComprometidoEmFaturas, calcularConsumoDoOrcamento, calcularProjecaoMensalTotal, calcularSaldoEmCaixa, dataVencimentoFatura, obterMesCicloCartao } from './calculo.js';
-import { configuracoes, lancamentos, listaCartoes, mesSelecionadoGeral } from './estado.js';
-import { escapeMetaTexto } from './formato.js';
+import { configuracoes, lancamentos, listaCartoes, listaContas, mesSelecionadoGeral } from './estado.js';
+import { escapeMetaTexto, formatarMoeda } from './formato.js';
 
 export function atualizarControlesCaixa() {
     const saldoAcumuladoFiltro = calcularSaldoEmCaixa(mesSelecionadoGeral);
@@ -20,11 +20,13 @@ export function atualizarControlesCaixa() {
 
     let totalCreditoMes = 0;
     receitasMes.itens.forEach(it => {
+        if (it.ehTransferencia) return;
         if (it.forma === 'PIX no Crédito') totalCreditoMes += it.valor;
     });
 
     let totalDividasCreditoMes = 0;
     despesasMes.itens.forEach(it => {
+        if (it.ehTransferencia) return;
         if (it.isPixCreditoDespesa === true) totalDividasCreditoMes += it.valor;
     });
 
@@ -47,6 +49,30 @@ export function atualizarControlesCaixa() {
     const labelMesAbrev = `${mesesNomesAbrev[pts[1]]}/${pts[0].slice(2)}`;
 
     const cCaixa = document.getElementById('dash-card-caixa'); if (cCaixa) cCaixa.innerText = `R$ ${saldoAcumuladoFiltro.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
+
+    // Quebra por conta. Com uma conta só, o bloco fica oculto — repetir o
+    // número grande logo abaixo dele não informa nada.
+    const blocoContas = document.getElementById('dash-saldo-por-conta');
+    if (blocoContas) {
+        const contas = listaContas();
+        blocoContas.classList.toggle('hidden', contas.length < 2);
+        if (contas.length >= 2) {
+            blocoContas.innerHTML = contas.map(c => {
+                const saldo = calcularSaldoEmCaixa(mesSelecionadoGeral, c.id);
+                // Conta no vermelho é informação urgente: o saldo total pode
+                // estar positivo enquanto uma conta específica está estourada.
+                const cor = saldo < 0 ? 'text-negative' : 'text-white/80';
+                return `
+                <div class="flex items-center justify-between gap-3">
+                    <span class="flex min-w-0 items-center gap-2 text-[11px] text-white/50">
+                        <span class="h-2 w-2 shrink-0 rounded-full" style="background-color:${escapeMetaTexto(c.cor)}"></span>
+                        <span class="truncate">${escapeMetaTexto(c.nome)}</span>
+                    </span>
+                    <span class="tabular shrink-0 text-xs font-semibold ${cor}">${formatarMoeda(saldo)}</span>
+                </div>`;
+            }).join('');
+        }
+    }
 
     const comprometido = calcularComprometidoEmFaturas(mesSelecionadoGeral);
     const cComp = document.getElementById('dash-card-comprometido');

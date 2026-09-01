@@ -20,7 +20,8 @@
 import { tentarLogin, toggleLoginPasswordVisibility, toggleRecoveryForm, verificarRecuperacao, voltarAoLoginComSenha, sairDoSistema } from './login.js';
 import { closeConfirmModal } from './ui.js';
 import { alterarAnoDashboard, alterarMesFiltroDespesas, alterarMesFiltroFormas, alterarMetricaComparativo } from './painel.js';
-import { handleFormaPagamentoChange, handlePrazoTipoChange, calcularJurosAutomatico, limparFormularioLancamento, salvarLancamento, alternarFiltrosAvancados, limparFiltrosLancamentos, renderizarTabelas, fecharEdicaoLancamento, salvarEdicaoLancamento, editarLancamento, deletarLancamento, confirmarLimparLancamentos } from './tela-lancamentos.js';
+import { adicionarConta, removerConta } from './tela-config-contas.js';
+import { handleFormaPagamentoChange, handlePrazoTipoChange, calcularJurosAutomatico, limparFormularioLancamento, salvarLancamento, alternarFiltrosAvancados, limparFiltrosLancamentos, renderizarTabelas, fecharEdicaoLancamento, salvarEdicaoLancamento, editarLancamento, deletarLancamento, confirmarLimparLancamentos, alternarModoTransferencia } from './tela-lancamentos.js';
 import { adicionarMeta, adicionarAporteMeta, abrirExtratoAportesMeta, fecharExtratoAportesMeta, fecharEdicaoMeta, salvarEdicaoMeta, editarMeta, excluirMeta } from './tela-metas.js';
 import { adicionarCartao, removerCartao, salvarConfiguracoes, adicionarCategoria, removerCategoria, atualizarResumoCiclos } from './tela-config.js';
 import { exportarBackupDados, exportarCSV, importarBackupDados, desfazerImportacao, abrirModalExportarPDF, fecharModalExportarPDF, gerarPDFRelatorio } from './arquivos.js';
@@ -42,11 +43,11 @@ const ACOES = {
   // --- sem argumento -------------------------------------------------------
   tentarLogin, toggleLoginPasswordVisibility, verificarRecuperacao, voltarAoLoginComSenha,
   sairDoSistema, abrirModalExportarPDF, fecharModalExportarPDF, gerarPDFRelatorio,
-  exportarBackupDados, exportarCSV, desfazerImportacao, adicionarCartao, adicionarCategoria,
+  exportarBackupDados, exportarCSV, desfazerImportacao, adicionarCartao, adicionarConta, adicionarCategoria,
   salvarConfiguracoes, atualizarResumoCiclos, adicionarMeta, alternarFiltrosAvancados,
   limparFiltrosLancamentos, limparFormularioLancamento, salvarLancamento,
   confirmarLimparLancamentos, renderizarTabelas, handleFormaPagamentoChange,
-  handlePrazoTipoChange, calcularJurosAutomatico, confirmarImportacaoExtrato,
+  handlePrazoTipoChange, calcularJurosAutomatico, confirmarImportacaoExtrato, alternarModoTransferencia,
   fecharRevisaoImportacao, fecharEdicaoLancamento, fecharEdicaoMeta, fecharExtratoAportesMeta,
   abrirSeletorArquivo,
 
@@ -62,6 +63,7 @@ const ACOES = {
 
   // --- índice numérico -----------------------------------------------------
   removerCartao: (el) => removerCartao(Number(el.dataset.arg)),
+  removerConta: (el) => removerConta(Number(el.dataset.arg)),
   removerCategoria: (el) => removerCategoria(Number(el.dataset.arg)),
 
   // --- texto fixo em data-arg ----------------------------------------------

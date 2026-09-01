@@ -10,6 +10,7 @@ import { definirAnoSelecionadoDashboard, definirCartaoSelecionadoFiltro, cartaoS
 import { hojeISOLocal } from './formato.js';
 import { aplicarProprietarioNoRodape, atualizarAvisoPersistencia, atualizarLembreteBackup } from './ui.js';
 import { carregarConfiguracoesEmTela, popularFormasDePagamento, popularSelectCartoes, atualizarCategoriasSelect } from './tela-config.js';
+import { popularSelectsDeConta } from './tela-config-contas.js';
 import { renderizarTabelas, fecharEdicaoLancamento } from './tela-lancamentos.js';
 import { renderizarMetas, fecharEdicaoMeta, fecharExtratoAportesMeta } from './tela-metas.js';
 import { atualizarControlesCaixa, reconstruirGraficos } from './painel.js';
@@ -94,6 +95,7 @@ function iniciar() {
   aplicarProprietarioNoRodape();
   popularFormasDePagamento();
   popularSelectCartoes();
+  popularSelectsDeConta();
   if (!cartaoSelecionadoFiltro) definirCartaoSelecionadoFiltro(listaCartoes()[0]?.nome || '');
   atualizarCategoriasSelect();
   renderizarTabelas();

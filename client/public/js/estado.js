@@ -62,6 +62,15 @@ export function safeLoad(key, defaultValue) {
 // vale para o gráfico de faturas, o alerta de vencimento e as etiquetas.
 export const CORES_CARTAO = ['#a13030', '#1d4b54', '#a85f3d', '#34765d', '#5b4b8a', '#8f5d1f', '#2f6f7d', '#7a3f5d'];
 
+export const CORES_CONTA = ['#1d4b54', '#34765d', '#8f5d1f', '#5b4b8a', '#a85f3d', '#2f6f7d'];
+
+export const TIPOS_DE_CONTA = [
+    { id: 'corrente', rotulo: 'Conta corrente' },
+    { id: 'poupanca', rotulo: 'Poupança' },
+    { id: 'carteira', rotulo: 'Dinheiro em espécie' },
+    { id: 'investimento', rotulo: 'Investimento' }
+];
+
 export let configuracoes = safeLoad('fin_configuracoes_v2', {
     saldoInicial: 2000.00,
     dataInicial: "2026-06-01",
@@ -110,6 +119,60 @@ export let configuracoes = safeLoad('fin_configuracoes_v2', {
     safeSave('fin_configuracoes_v2', configuracoes);
 })();
 
+/**
+ * Migra o saldo único para uma lista de contas.
+ *
+ * Antes existia um número solto, `configuracoes.saldoInicial`, e o sistema
+ * assumia que todo o dinheiro morava no mesmo lugar. Quem tem conta corrente,
+ * poupança e dinheiro na carteira via os três somados num total só — e não
+ * tinha como saber se a conta do aluguel ia virar antes do dia 5.
+ *
+ * A migração é conservadora de propósito: cria UMA conta com exatamente o saldo
+ * que já estava lá. Nada muda de valor, ninguém perde dado, e quem não quiser
+ * usar várias contas nem percebe a diferença. `saldoInicial` continua no objeto
+ * como espelho da primeira conta, porque backups antigos o esperam.
+ */
+(function migrarSaldoParaContas() {
+    if (Array.isArray(configuracoes.contas) && configuracoes.contas.length) return;
+
+    configuracoes.contas = [{
+        id: 'principal',
+        nome: 'Conta principal',
+        tipo: 'corrente',
+        saldoInicial: Number(configuracoes.saldoInicial) || 0,
+        cor: CORES_CONTA[0]
+    }];
+
+    safeSave('fin_configuracoes_v2', configuracoes);
+})();
+
+export function listaContas() {
+    return Array.isArray(configuracoes.contas) ? configuracoes.contas : [];
+}
+
+export function contaPadrao() {
+    return listaContas()[0] || null;
+}
+
+/**
+ * A conta de um lançamento, sempre resolvida para uma que existe.
+ *
+ * Lançamento sem conta é o caso normal de todo dado anterior a esta versão, e
+ * de tudo que vem de backup antigo. Lançamento apontando para uma conta que foi
+ * excluída também acontece. Nos dois casos o dinheiro é real e precisa entrar em
+ * algum saldo: cair na primeira conta é melhor que sumir da soma.
+ */
+export function contaDoLancamento(item) {
+    const contas = listaContas();
+    const achada = contas.find(c => c.id === (item && item.conta));
+    return achada || contas[0] || null;
+}
+
+export function nomeDaConta(idConta) {
+    const c = listaContas().find(x => x.id === idConta);
+    return c ? c.nome : '';
+}
+
 export let lancamentos = safeLoad('fin_lancamentos_v2', [
     { id: 1, data: "2026-06-01", tipo: "Receita", categoria: "Salário", descricao: "Recebimento Salário Mensal", valor: 4500.00, forma: "Transferência", obs: "Pagamento integral", prazoTipo: "A Vista", parcelas: 1 },
     { id: 2, data: "2026-06-03", tipo: "Despesa", categoria: "Moradia", descricao: "Aluguel Apartamento", valor: 1200.00, forma: "PIX", obs: "Mês corrente", prazoTipo: "A Vista", parcelas: 1 },
@@ -118,6 +181,29 @@ export let lancamentos = safeLoad('fin_lancamentos_v2', [
     { id: 5, data: "2026-06-10", tipo: "Despesa", categoria: "Outros", descricao: "[Fatura PIX Crédito] Antecipação Capital de Giro", valor: 1120.00, forma: "Cartão de Crédito - Santander", obs: "Operação pelo App", prazoTipo: "A Prazo", parcelas: 4, isPixCreditoDespesa: true, cred_cartao: "Santander", cred_instituicao: "Banco Santander", cred_valor_recebido: 1000.00, cred_valor_pagar: 1120.00, cred_parcelas: 4, cred_status: "Em Aberto" },
     { id: 6, data: "2026-06-15", tipo: "Despesa", categoria: "Educação", descricao: "Compra de Livros Acadêmicos", valor: 600.00, forma: "Financiamento", obs: "Comprado parcelado", prazoTipo: "A Prazo", parcelas: 3 }
 ]);
+
+/**
+ * Carimba a conta padrão em quem não tem.
+ *
+ * Todo lançamento anterior a esta versão — e tudo que vier de backup antigo —
+ * chega sem o campo `conta`. Sem carimbo eles apareceriam como "conta que não
+ * existe mais" na tela de configuração, o que seria um susto por nada: a
+ * verdade é que eles são de antes de existirem contas.
+ *
+ * O carimbo é gravado, não só assumido em memória, para o backup exportado
+ * daqui em diante já sair completo.
+ */
+(function adotarLancamentosSemConta() {
+    const padrao = configuracoes.contas && configuracoes.contas[0];
+    if (!padrao) return;
+
+    let mudou = false;
+    lancamentos.forEach(item => {
+        if (!item.conta) { item.conta = padrao.id; mudou = true; }
+    });
+
+    if (mudou) safeSave('fin_lancamentos_v2', lancamentos);
+})();
 
 export let metas = safeLoad('fin_metas_v1', []);
 

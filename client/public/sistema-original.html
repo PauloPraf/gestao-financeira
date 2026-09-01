@@ -480,13 +480,9 @@
                         <i data-lucide="coins" class="w-4 h-4 text-positive"></i> Ponto de Partida Financeiro
                     </h3>
                         <div>
-                            <label for="cfg-saldo-inicial" class="block text-[10px] font-semibold text-muted uppercase tracking-wider mb-1">Saldo Inicial da Conta (R$)</label>
-                            <input type="number" id="cfg-saldo-inicial" value="2000.00" class="w-full bg-surface border border-line rounded-field px-3 py-2 text-ink focus:outline-none text-sm min-h-[44px]" step="0.01">
-                        </div>
-                        <div>
                             <label for="cfg-data-inicial" class="block text-[10px] font-semibold text-muted uppercase tracking-wider mb-1">Data de Referência</label>
                             <input type="date" id="cfg-data-inicial" value="2026-06-01" class="min-h-[44px] w-full rounded-field bg-surface px-3 py-2 text-sm text-ink shadow-border focus:shadow-border-hover">
-                            <p class="mt-1 text-[10px] leading-relaxed text-muted">O saldo inicial vale a partir desta data. Lançamentos anteriores não são somados de novo.</p>
+                            <p class="mt-1 text-[10px] leading-relaxed text-muted">O saldo inicial de cada conta vale a partir desta data. Lançamentos anteriores não são somados de novo.</p>
                         </div>
                         <div>
                             <label for="cfg-proprietario" class="block text-[10px] font-semibold text-muted uppercase tracking-wider mb-1">Proprietário</label>
@@ -495,6 +491,27 @@
                         <button data-acao="salvarConfiguracoes" class="w-full bg-copper hover:bg-copper-mark text-white font-medium py-2.5 px-4 rounded-field transition duration-150 flex items-center justify-center gap-2 text-sm min-h-[44px]">
                             <i data-lucide="save" class="w-4 h-4"></i> Aplicar Alterações
                         </button>
+                    </div>
+
+                    <!-- Contas: lista editável.
+                         Antes era um número solto, "saldo inicial", e o sistema
+                         assumia que todo o dinheiro morava no mesmo lugar. -->
+                    <div class="space-y-4 rounded-field bg-surface-sunken p-4 shadow-border">
+                        <h3 class="mb-2 flex items-center gap-2 border-b border-line pb-2 text-sm font-semibold text-ink">
+                            <i data-lucide="wallet" class="h-4 w-4 text-positive"></i> Contas
+                        </h3>
+
+                        <div id="lista-contas" class="space-y-3"></div>
+
+                        <div id="aviso-contas-orfas" class="hidden rounded-field bg-warning-soft p-3 text-[11px] leading-relaxed text-warning"></div>
+
+                        <button data-acao="adicionarConta" class="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-field bg-surface px-3 text-xs font-semibold text-positive shadow-border hover:bg-positive-soft">
+                            <i data-lucide="plus" class="h-3.5 w-3.5"></i> Adicionar conta
+                        </button>
+
+                        <p class="text-[10px] leading-relaxed text-muted">
+                            Para mover dinheiro entre contas suas, use "Transferência entre contas" no formulário de lançamento — assim o saldo das duas muda sem virar despesa nem receita.
+                        </p>
                     </div>
 
                     <!-- Cartões de crédito: lista editável.
@@ -575,10 +592,37 @@
                         </div>
                     </div>
 
+                    <!-- Transferência entre contas próprias: um movimento, não um
+                         gasto. Fica antes dos demais campos porque muda o que o
+                         resto do formulário significa. -->
+                    <label class="mb-4 flex cursor-pointer items-center gap-3 rounded-field bg-surface-sunken p-3 shadow-border">
+                        <input type="checkbox" id="lan-eh-transferencia" data-acao-change="alternarModoTransferencia" class="h-4 w-4 shrink-0 accent-[#b56a45]">
+                        <span class="min-w-0">
+                            <span class="block text-sm font-semibold text-ink">Transferência entre contas</span>
+                            <span class="block text-[11px] leading-relaxed text-muted">Mover dinheiro de uma conta sua para outra. Muda o saldo das duas, sem contar como despesa nem como receita.</span>
+                        </span>
+                    </label>
+
+                    <!-- Origem e destino, só no modo transferência -->
+                    <div id="campos-transferencia" class="mb-4 hidden grid-cols-1 gap-4 sm:grid-cols-2">
+                        <div>
+                            <label for="transf-origem" class="mb-1 block text-xs font-semibold text-muted">Sai da conta</label>
+                            <select id="transf-origem" class="min-h-[44px] w-full rounded-field bg-surface px-3 py-2.5 text-sm shadow-border focus:shadow-border-hover"></select>
+                        </div>
+                        <div>
+                            <label for="transf-destino" class="mb-1 block text-xs font-semibold text-muted">Entra na conta</label>
+                            <select id="transf-destino" class="min-h-[44px] w-full rounded-field bg-surface px-3 py-2.5 text-sm shadow-border focus:shadow-border-hover"></select>
+                        </div>
+                    </div>
+
                     <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
                         <div>
                             <label for="lan-data" class="block text-xs font-semibold text-muted mb-1">Data</label>
                             <input type="date" id="lan-data" class="w-full border border-line rounded-field px-3 py-2.5 text-sm min-h-[44px]">
+                        </div>
+                        <div id="wrapper-conta">
+                            <label for="lan-conta" class="block text-xs font-semibold text-muted mb-1">Conta</label>
+                            <select id="lan-conta" class="w-full border border-line rounded-field px-3 py-2.5 text-sm bg-surface min-h-[44px]"></select>
                         </div>
                         <div>
                             <label for="lan-tipo" class="block text-xs font-semibold text-muted mb-1">Tipo de Lançamento</label>
@@ -724,6 +768,10 @@
                                 <select id="filtro-forma" data-acao-change="renderizarTabelas" class="min-h-[44px] w-full rounded-field bg-surface px-3 py-2 text-xs shadow-border"></select>
                             </div>
                             <div>
+                                <label for="filtro-conta" class="block text-[10px] font-semibold text-muted uppercase tracking-wider mb-1">Conta</label>
+                                <select id="filtro-conta" data-acao-change="renderizarTabelas" class="min-h-[44px] w-full rounded-field bg-surface px-3 py-2 text-xs shadow-border"><option value="Todas">Todas as contas</option></select>
+                            </div>
+                            <div>
                                 <label for="filtro-data-inicio" class="block text-[10px] font-semibold text-muted uppercase tracking-wider mb-1">Data inicial</label>
                                 <input type="date" id="filtro-data-inicio" data-acao-change="renderizarTabelas" class="w-full border border-line rounded-field px-3 py-2 text-xs min-h-[38px]">
                             </div>
@@ -755,12 +803,13 @@
                     </div>
 
                     <div class="overflow-x-auto custom-scrollbar" style="-webkit-overflow-scrolling: touch;">
-                        <table class="w-full text-left text-xs md:text-sm border-collapse min-w-[700px]">
+                        <table class="w-full text-left text-xs md:text-sm border-collapse min-w-[800px]">
                             <thead class="bg-surface-sunken text-ink-soft font-semibold uppercase text-[10px] sticky top-0 border-b border-line">
                                 <tr>
                                     <th scope="col" class="p-3.5">Data</th>
                                     <th scope="col" class="p-3.5">Tipo</th>
                                     <th scope="col" class="p-3.5">Categoria</th>
+                                    <th scope="col" class="p-3.5">Conta</th>
                                     <th scope="col" class="p-3.5">Descrição</th>
                                     <th scope="col" class="p-3.5">Parcelamento</th>
                                     <th scope="col" class="p-3.5">Situação</th>
@@ -848,6 +897,10 @@
                                 <span id="dash-card-comprometido" class="tabular text-sm font-semibold text-copper-mark">R$ 0,00</span>
                             </div>
                             <p id="dash-card-livre" class="mt-1.5 text-[11px] leading-snug text-white/40"></p>
+
+                            <!-- Quebra por conta. Só aparece com mais de uma conta
+                                 cadastrada: com uma só, repetiria o número de cima. -->
+                            <div id="dash-saldo-por-conta" class="mt-4 hidden space-y-2 border-t border-white/10 pt-3"></div>
                         </div>
                     </div>
 

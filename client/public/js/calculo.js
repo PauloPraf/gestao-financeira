@@ -5,7 +5,7 @@
  * As regras puras (ciclo, parcelas, vencimento) vivem em regras-financeiras.js,
  * que é testado com `pnpm test`. Aqui ficam as que dependem dos dados.
  */
-import { Regras, anoSelecionadoDashboard, cartaoDaForma, configDoCartao, configuracoes, formasQueSaemDoCaixaNoAto, lancamentos, definirListaProjecaoMesesGlobal } from './estado.js';
+import { Regras, anoSelecionadoDashboard, cartaoDaForma, configDoCartao, configuracoes, contaDoLancamento, formasQueSaemDoCaixaNoAto, lancamentos, listaContas, definirListaProjecaoMesesGlobal } from './estado.js';
 import { hojeISOLocal } from './formato.js';
 
 // O ciclo é identificado pelo mês em que ABRE. Um ciclo que abre em
@@ -194,28 +194,40 @@ function projetarSobreMeses(meses) {
     let projDespesas = meses.map(m => ({ ...m, total: 0, itens: [] }));
     let projReceitas = meses.map(m => ({ ...m, total: 0, itens: [] }));
 
+    /**
+     * Lança uma linha num mês da projeção.
+     *
+     * Existe para concentrar a regra da transferência num lugar só. Passar
+     * R$ 500 da conta corrente para a poupança move dinheiro de verdade — o
+     * saldo das duas contas muda — mas não é despesa nem receita: se entrasse
+     * nos totais, o ano fecharia com R$ 500 a mais gastos E R$ 500 a mais
+     * ganhos, e todos os gráficos por categoria herdariam a distorção.
+     *
+     * Então a linha entra em `itens` (que é o que o saldo percorre) e fica fora
+     * de `total` (que é o que os cards e os gráficos mostram).
+     */
+    const registrar = (mesProj, origem, linha) => {
+        if (!mesProj) return;
+        if (!origem.ehTransferencia) mesProj.total += linha.valor;
+        mesProj.itens.push({ ...linha, conta: origem.conta, ehTransferencia: !!origem.ehTransferencia });
+    };
+
     const mesLimite = meses.length ? meses[meses.length - 1].anoMes : '9999-12';
     expandirRecorrentes(lancamentos, mesLimite).forEach(item => {
         if (item.tipo === 'Receita') {
             if (item.prazoTipo === 'A Vista') {
                 let dt = new Date(item.data + 'T00:00:00');
                 let anoMes = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}`;
-                let mesProj = projReceitas.find(m => m.anoMes === anoMes);
-                if (mesProj) {
-                    mesProj.total += item.valor;
-                    mesProj.itens.push({ descricao: item.descricao, category: item.categoria, tipo: 'À Vista', valor: item.valor, forma: item.forma });
-                }
+                registrar(projReceitas.find(m => m.anoMes === anoMes), item,
+                    { descricao: item.descricao, category: item.categoria, tipo: 'À Vista', valor: item.valor, forma: item.forma });
             } else if (item.prazoTipo === 'A Prazo') {
                 let dtInicio = new Date(item.data + 'T00:00:00');
                 const valoresParcelas = dividirEmParcelas(item.valor, item.parcelas);
                 for (let p = 0; p < item.parcelas; p++) {
                     let dParcela = new Date(dtInicio.getFullYear(), dtInicio.getMonth() + p, 1);
                     let anoMesP = `${dParcela.getFullYear()}-${String(dParcela.getMonth() + 1).padStart(2, '0')}`;
-                    let mesProj = projReceitas.find(m => m.anoMes === anoMesP);
-                    if (mesProj) {
-                        mesProj.total += valoresParcelas[p];
-                        mesProj.itens.push({ descricao: `${item.descricao} (${p+1}/${item.parcelas})`, category: item.categoria, tipo: 'Parcela', valor: valoresParcelas[p], forma: item.forma });
-                    }
+                    registrar(projReceitas.find(m => m.anoMes === anoMesP), item,
+                        { descricao: `${item.descricao} (${p+1}/${item.parcelas})`, category: item.categoria, tipo: 'Parcela', valor: valoresParcelas[p], forma: item.forma });
                 }
             }
         } else if (item.tipo === 'Despesa') {
@@ -228,36 +240,26 @@ function projetarSobreMeses(meses) {
 
                 for (let p = 0; p < totalParcelas; p++) {
                     let rMes = obterMesCicloCartao(item.data, p, cardType);
-                    let mesProj = projDespesas.find(m => m.anoMes === rMes);
-                    if (mesProj) {
-                        mesProj.total += valoresParcelas[p];
-                        mesProj.itens.push({ 
-                            descricao: totalParcelas > 1 ? `${item.descricao} (${p+1}/${totalParcelas})` : item.descricao, 
-                            category: item.categoria, tipo: 'Fatura Cartão', valor: valoresParcelas[p], card: cardType,
-                            isPixCreditoDespesa: item.isPixCreditoDespesa, forma: item.forma
-                        });
-                    }
+                    registrar(projDespesas.find(m => m.anoMes === rMes), item, {
+                        descricao: totalParcelas > 1 ? `${item.descricao} (${p+1}/${totalParcelas})` : item.descricao,
+                        category: item.categoria, tipo: 'Fatura Cartão', valor: valoresParcelas[p], card: cardType,
+                        isPixCreditoDespesa: item.isPixCreditoDespesa, forma: item.forma
+                    });
                 }
             } else {
                 if (item.prazoTipo === 'A Vista') {
                     let dt = new Date(item.data + 'T00:00:00');
                     let anoMes = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}`;
-                    let mesProj = projDespesas.find(m => m.anoMes === anoMes);
-                    if (mesProj) {
-                        mesProj.total += item.valor;
-                        mesProj.itens.push({ descricao: item.descricao, category: item.categoria, tipo: 'À Vista', valor: item.valor, forma: item.forma });
-                    }
+                    registrar(projDespesas.find(m => m.anoMes === anoMes), item,
+                        { descricao: item.descricao, category: item.categoria, tipo: 'À Vista', valor: item.valor, forma: item.forma });
                 } else if (item.prazoTipo === 'A Prazo') {
                     let dtInicio = new Date(item.data + 'T00:00:00');
                     const valoresParcelas = dividirEmParcelas(item.valor, item.parcelas);
                     for (let p = 0; p < item.parcelas; p++) {
                         let dParcela = new Date(dtInicio.getFullYear(), dtInicio.getMonth() + p, 1);
                         let d_anoMesP = `${dParcela.getFullYear()}-${String(dParcela.getMonth() + 1).padStart(2, '0')}`;
-                        let mesProj = projDespesas.find(m => m.anoMes === d_anoMesP);
-                        if (mesProj) {
-                            mesProj.total += valoresParcelas[p];
-                            mesProj.itens.push({ descricao: `${item.descricao} (${p+1}/${item.parcelas})`, category: item.categoria, tipo: 'Parcela', valor: valoresParcelas[p], forma: item.forma });
-                        }
+                        registrar(projDespesas.find(m => m.anoMes === d_anoMesP), item,
+                            { descricao: `${item.descricao} (${p+1}/${item.parcelas})`, category: item.categoria, tipo: 'Parcela', valor: valoresParcelas[p], forma: item.forma });
                     }
                 }
             }
@@ -278,8 +280,34 @@ function projetarSobreMeses(meses) {
 //
 // Agora: compra no cartão entra na fatura do ciclo e a fatura inteira
 // debita o caixa no mês do vencimento. Financiamento debita na parcela.
-export function calcularSaldoEmCaixa(ateAnoMes) {
-    let saldo = Number(configuracoes.saldoInicial) || 0;
+/**
+ * Saldo em caixa até o fim de um mês.
+ *
+ * Com `idConta`, devolve o saldo daquela conta; sem, o total somando todas.
+ * O total é a soma exata das partes — o mesmo percurso, só sem o filtro — para
+ * não haver como o "total" e as contas individuais discordarem na tela.
+ *
+ * Transferência entre contas próprias entra aqui, porque move dinheiro de
+ * verdade de um lugar para outro. Ela NÃO entra nos totais de despesa e receita
+ * (ver projetarSobreMeses): passar R$ 500 da corrente para a poupança não é
+ * gasto nem ganho, e somá-la aos dois lados inflaria o ano inteiro.
+ */
+export function calcularSaldoEmCaixa(ateAnoMes, idConta) {
+    const contas = listaContas();
+    const filtrando = idConta !== undefined && idConta !== null;
+
+    // Saldo inicial: o da conta pedida, ou a soma de todas. Contas sem saldo
+    // inicial cadastrado entram como zero, não como o antigo campo único —
+    // senão o mesmo dinheiro seria contado uma vez por conta.
+    let saldo = filtrando
+        ? Number((contas.find(c => c.id === idConta) || {}).saldoInicial) || 0
+        : contas.reduce((s, c) => s + (Number(c.saldoInicial) || 0), 0);
+
+    // Uma conta apagada da lista deixa lançamentos apontando para o vazio;
+    // contaDoLancamento os devolve para a primeira conta, e é ela que precisa
+    // reconhecê-los como seus na hora de filtrar.
+    const daConta = (it) => !filtrando || (contaDoLancamento(it) || {}).id === idConta;
+
     const formasSaidaDireta = formasQueSaemDoCaixaNoAto();
 
     // O saldo inicial vale a partir da data de referência: lançamentos
@@ -295,11 +323,12 @@ export function calcularSaldoEmCaixa(ateAnoMes) {
     projReceitas.forEach(mes => {
         if (mes.anoMes > ateAnoMes) return;
         if (referencia && mes.anoMes < referencia) return;
-        mes.itens.forEach(it => { saldo += Number(it.valor) || 0; });
+        mes.itens.forEach(it => { if (daConta(it)) saldo += Number(it.valor) || 0; });
     });
 
     projDespesas.forEach(mes => {
         mes.itens.forEach(it => {
+            if (!daConta(it)) return;
             if (it.tipo === 'Fatura Cartão') {
                 // Compra no cartão sai no mês em que a fatura do ciclo vence.
                 const mesPagamento = mesVencimentoFatura(mes.anoMes, it.card);
@@ -352,6 +381,9 @@ export function calcularConsumoDoOrcamento(anoMes) {
     const mes = projDespesas.find(m => m.anoMes === anoMes);
     const gastoPorCategoria = {};
     (mes ? mes.itens : []).forEach(it => {
+        // Transferência entre contas próprias não consome orçamento: mandar
+        // dinheiro para a poupança não é gastar com nada.
+        if (it.ehTransferencia) return;
         const cat = it.category || 'Sem categoria';
         gastoPorCategoria[cat] = (gastoPorCategoria[cat] || 0) + (Number(it.valor) || 0);
     });
@@ -394,6 +426,23 @@ export function statusMeta(meta, guardado, alvo) {
 
 // Quantos lançamentos existem em cada cartão. Usado para avisar antes de
 // remover e para detectar lançamentos de cartões que já não existem.
+/**
+ * Quantos lançamentos apontam para cada conta.
+ *
+ * Conta pelo id CRU, não pelo resolvido: a tela de configuração precisa
+ * justamente distinguir "10 lançamentos na conta X" de "10 lançamentos numa
+ * conta que não existe mais". contaDoLancamento devolveria a primeira conta nos
+ * dois casos e o aviso de órfãos nunca apareceria.
+ */
+export function contarLancamentosPorConta() {
+    const contagem = {};
+    lancamentos.forEach(item => {
+        const id = item.conta || '(sem conta)';
+        contagem[id] = (contagem[id] || 0) + 1;
+    });
+    return contagem;
+}
+
 export function contarLancamentosPorCartao() {
     const contagem = {};
     lancamentos.forEach(item => {

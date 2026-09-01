@@ -5,6 +5,7 @@ import { contarLancamentosPorCartao } from './calculo.js';
 import { CORES_CARTAO, cartaoSelecionadoFiltro, configuracoes, formaDoCartao, formasDePagamento, lancamentos, listaCartoes, salvarLocalStorage, definirCartaoSelecionadoFiltro } from './estado.js';
 import { MESES_POR_EXTENSO, escapeMetaTexto } from './formato.js';
 import { atualizarControlesCaixa, reconstruirGraficos } from './painel.js';
+import { lerContasDaTela, popularSelectsDeConta, renderizarContasConfig } from './tela-config-contas.js';
 import { renderizarTabelas } from './tela-lancamentos.js';
 import { aplicarProprietarioNoRodape, openConfirmModal, showToast } from './ui.js';
 
@@ -183,14 +184,14 @@ export function popularFormasDePagamento() {
 }
 
 export function carregarConfiguracoesEmTela() {
-    const saldoIniInput = document.getElementById('cfg-saldo-inicial');
-    if (saldoIniInput) saldoIniInput.value = configuracoes.saldoInicial;
-
     const propInput = document.getElementById('cfg-proprietario');
     if (propInput) propInput.value = configuracoes.proprietario || '';
 
     const dataIniInput = document.getElementById('cfg-data-inicial');
     if (dataIniInput) dataIniInput.value = configuracoes.dataInicial;
+
+    renderizarContasConfig();
+    popularSelectsDeConta();
 
     // Os cartões são uma lista: a tela é montada a partir dela.
     // "Dia Início" deixou de ser campo — o ciclo abre no dia seguinte ao
@@ -223,13 +224,15 @@ export function carregarConfiguracoesEmTela() {
 }
 
 export function salvarConfiguracoes() {
-    const sIniInput = document.getElementById('cfg-saldo-inicial');
     const dIniInput = document.getElementById('cfg-data-inicial');
-
-    configuracoes.saldoInicial = sIniInput ? (parseFloat(sIniInput.value) || 0) : 2000.00;
     configuracoes.dataInicial = dIniInput ? dIniInput.value : "2026-06-01";
     const propIn = document.getElementById('cfg-proprietario');
     if (propIn) configuracoes.proprietario = propIn.value.trim();
+
+    // Nome, tipo e saldo inicial de cada conta vêm dos campos da tela. Os
+    // lançamentos guardam o ID da conta, não o nome, então renomear não
+    // precisa de propagação — ao contrário do que acontece com os cartões.
+    configuracoes.contas = lerContasDaTela();
 
     // Tetos por categoria. Campo vazio remove o teto em vez de gravar zero,
     // senão "sem limite" viraria "limite de R$ 0,00".
@@ -264,6 +267,10 @@ export function salvarConfiguracoes() {
     popularFormasDePagamento();
     popularSelectCartoes();
     renderizarCartoesConfig();
+    // Sem estas duas, renomear uma conta atualizava só o cadastro: os seletores
+    // do formulário e o filtro da tabela continuavam mostrando o nome antigo.
+    renderizarContasConfig();
+    popularSelectsDeConta();
     atualizarControlesCaixa();
     renderizarTabelas();
     // Faltava reconstruir os gráficos: mudar o ciclo do cartão recalculava
