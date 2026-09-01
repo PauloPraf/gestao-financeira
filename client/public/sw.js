@@ -13,7 +13,7 @@
  * - Bibliotecas de CDN e fontes: cache primeiro. São imutáveis na prática e é
  *   o que permite abrir o app no celular sem sinal.
  */
-const VERSAO = 'gestao-financeira-v2';
+const VERSAO = 'gestao-financeira-v3';
 
 /**
  * Tudo o que o app precisa para abrir sem rede.
@@ -42,6 +42,9 @@ const ARQUIVOS_DO_APP = [
   '/js/ui.js',
   '/js/login.js',
   '/js/painel.js',
+  '/js/painel-cards.js',
+  '/js/painel-faturas.js',
+  '/js/painel-graficos.js',
   '/js/tela-lancamentos.js',
   '/js/tela-metas.js',
   '/js/tela-config.js',
