@@ -6,16 +6,10 @@
  * pronto e tem escopo próprio — nada aqui vaza para o escopo global por acidente.
  */
 import { configurarTelaLogin, tentarLogin, verificarRecuperacao } from './login.js';
-import {
-  definirAnoSelecionadoDashboard, definirCartaoSelecionadoFiltro,
-  cartaoSelecionadoFiltro, listaCartoes
-} from './estado.js';
+import { definirAnoSelecionadoDashboard, definirCartaoSelecionadoFiltro, cartaoSelecionadoFiltro, listaCartoes } from './estado.js';
 import { hojeISOLocal } from './formato.js';
 import { aplicarProprietarioNoRodape, atualizarAvisoPersistencia, atualizarLembreteBackup } from './ui.js';
-import {
-  carregarConfiguracoesEmTela, popularFormasDePagamento, popularSelectCartoes,
-  atualizarCategoriasSelect
-} from './tela-config.js';
+import { carregarConfiguracoesEmTela, popularFormasDePagamento, popularSelectCartoes, atualizarCategoriasSelect } from './tela-config.js';
 import { renderizarTabelas, fecharEdicaoLancamento } from './tela-lancamentos.js';
 import { renderizarMetas, fecharEdicaoMeta, fecharExtratoAportesMeta } from './tela-metas.js';
 import { atualizarControlesCaixa, reconstruirGraficos } from './painel.js';

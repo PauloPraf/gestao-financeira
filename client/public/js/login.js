@@ -4,12 +4,8 @@
  * A senha é validada aqui, no navegador — é uma tranca de armário, não um cofre.
  * Quem tem acesso à máquina lê os dados sem passar por esta tela.
  */
-import { fecharModalExportarPDF } from './arquivos.js';
-import { fecharRevisaoImportacao } from './importacao.js';
 import { reconstruirGraficos } from './painel.js';
-import { fecharEdicaoLancamento } from './tela-lancamentos.js';
-import { fecharEdicaoMeta, fecharExtratoAportesMeta } from './tela-metas.js';
-import { closeConfirmModal, showToast } from './ui.js';
+import { showToast } from './ui.js';
 
 // --- SISTEMA DE ACESSO SEGURO COM SENHA FIXA E RECUPERAÇÃO ---
 const SENHA_CORRETA = "131208";

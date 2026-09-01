@@ -35,7 +35,7 @@ export function hojeISOLocal() {
 }
 
 export function escapeMetaTexto(valor) {
-    return String(valor ?? '').replace(/[&<>\"']/g, caractere => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', "'": '&#039;' }[caractere]));
+    return String(valor ?? '').replace(/[&<>"']/g, caractere => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[caractere]));
 }
 
 export function formatarMoedaMeta(valor) {

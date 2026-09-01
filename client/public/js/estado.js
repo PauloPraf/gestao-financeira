@@ -19,7 +19,7 @@ try {
     localStorage.setItem(testKey, testKey);
     localStorage.removeItem(testKey);
     isLocalStorageAvailable = true;
-} catch(e) {
+} catch {
     console.warn("LocalStorage bloqueado no celular por restrições de sandbox. Ativando o Fail-Safe em memória temporária.");
 }
 

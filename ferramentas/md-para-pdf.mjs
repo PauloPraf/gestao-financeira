@@ -32,14 +32,14 @@ function inline(texto) {
   // Tira o código do caminho antes de escapar, senão o conteúdo dele é alterado.
   let t = String(texto).replace(/`([^`]+)`/g, (_, c) => {
     codigos.push(c);
-    return `\u0000${codigos.length - 1}\u0000`;
+    return `\uE000${codigos.length - 1}\uE000`;
   });
 
   t = escaparHtml(t);
   t = t.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, rotulo, href) => `<a href="${href}">${rotulo}</a>`);
   t = t.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
   t = t.replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>');
-  t = t.replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${escaparHtml(codigos[Number(i)])}</code>`);
+  t = t.replace(/\uE000(\d+)\uE000/g, (_, i) => `<code>${escaparHtml(codigos[Number(i)])}</code>`);
   return t;
 }
 

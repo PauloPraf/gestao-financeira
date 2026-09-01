@@ -20,28 +20,11 @@
 import { tentarLogin, toggleLoginPasswordVisibility, toggleRecoveryForm, verificarRecuperacao, voltarAoLoginComSenha, sairDoSistema } from './login.js';
 import { closeConfirmModal } from './ui.js';
 import { alterarAnoDashboard, alterarMesFiltroDespesas, alterarMesFiltroFormas } from './painel.js';
-import {
-  handleFormaPagamentoChange, handlePrazoTipoChange, calcularJurosAutomatico,
-  limparFormularioLancamento, salvarLancamento, alternarFiltrosAvancados,
-  limparFiltrosLancamentos, renderizarTabelas, fecharEdicaoLancamento,
-  salvarEdicaoLancamento, editarLancamento, deletarLancamento, confirmarLimparLancamentos
-} from './tela-lancamentos.js';
-import {
-  adicionarMeta, adicionarAporteMeta, abrirExtratoAportesMeta, fecharExtratoAportesMeta,
-  fecharEdicaoMeta, salvarEdicaoMeta, editarMeta, excluirMeta
-} from './tela-metas.js';
-import {
-  adicionarCartao, removerCartao, salvarConfiguracoes, adicionarCategoria,
-  removerCategoria, atualizarResumoCiclos
-} from './tela-config.js';
-import {
-  exportarBackupDados, exportarCSV, importarBackupDados, desfazerImportacao,
-  abrirModalExportarPDF, fecharModalExportarPDF, gerarPDFRelatorio
-} from './arquivos.js';
-import {
-  importarExtratoBancario, fecharRevisaoImportacao, alternarCandidato,
-  definirCategoriaCandidato, marcarTodosCandidatos, confirmarImportacaoExtrato
-} from './importacao.js';
+import { handleFormaPagamentoChange, handlePrazoTipoChange, calcularJurosAutomatico, limparFormularioLancamento, salvarLancamento, alternarFiltrosAvancados, limparFiltrosLancamentos, renderizarTabelas, fecharEdicaoLancamento, salvarEdicaoLancamento, editarLancamento, deletarLancamento, confirmarLimparLancamentos } from './tela-lancamentos.js';
+import { adicionarMeta, adicionarAporteMeta, abrirExtratoAportesMeta, fecharExtratoAportesMeta, fecharEdicaoMeta, salvarEdicaoMeta, editarMeta, excluirMeta } from './tela-metas.js';
+import { adicionarCartao, removerCartao, salvarConfiguracoes, adicionarCategoria, removerCategoria, atualizarResumoCiclos } from './tela-config.js';
+import { exportarBackupDados, exportarCSV, importarBackupDados, desfazerImportacao, abrirModalExportarPDF, fecharModalExportarPDF, gerarPDFRelatorio } from './arquivos.js';
+import { importarExtratoBancario, fecharRevisaoImportacao, alternarCandidato, definirCategoriaCandidato, marcarTodosCandidatos, confirmarImportacaoExtrato } from './importacao.js';
 
 /** Dispara o seletor de arquivo escondido cujo id está em `data-arg`. */
 function abrirSeletorArquivo(el) {

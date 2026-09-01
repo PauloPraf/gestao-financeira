@@ -1,15 +1,15 @@
 /**
  * Saídas e entradas de arquivo: backup JSON, planilha CSV e extrato PDF.
  */
-import { calcularSaldoEmCaixa, situacaoDoLancamento } from './calculo.js';
-import { anoSelecionadoDashboard, cartaoSelecionadoFiltro, configuracoes, isLocalStorageAvailable, lancamentos, listaCartoes, metas, safeLoad, safeSave, salvarLocalStorage, definirLancamentos, definirMetas, definirConfiguracoes } from './estado.js';
-import { escapeMetaTexto, formatarDataBr, hojeISOLocal } from './formato.js';
-import { configurarTelaLogin } from './login.js';
-import { atualizarControlesCaixa, reconstruirGraficos } from './painel.js';
-import { atualizarCategoriasSelect, carregarConfiguracoesEmTela, popularFormasDePagamento, popularSelectCartoes } from './tela-config.js';
-import { renderizarTabelas } from './tela-lancamentos.js';
 import { renderizarMetas } from './tela-metas.js';
-import { aplicarProprietarioNoRodape, atualizarAvisoPersistencia, atualizarLembreteBackup, openConfirmModal, showToast } from './ui.js';
+import { reconstruirGraficos } from './painel.js';
+import { atualizarControlesCaixa } from './painel-cards.js';
+import { renderizarTabelas } from './tela-lancamentos.js';
+import { atualizarCategoriasSelect, carregarConfiguracoesEmTela } from './tela-config.js';
+import { calcularSaldoEmCaixa, situacaoDoLancamento } from './calculo.js';
+import { configuracoes, definirConfiguracoes, definirLancamentos, definirMetas, isLocalStorageAvailable, lancamentos, metas, safeLoad, safeSave, salvarLocalStorage } from './estado.js';
+import { escapeMetaTexto, formatarDataBr, hojeISOLocal } from './formato.js';
+import { atualizarLembreteBackup, openConfirmModal, showToast } from './ui.js';
 
 // --- EXPORTAÇÃO DE BACKUPS ---
 export function exportarBackupDados() {
@@ -29,7 +29,7 @@ export function exportarBackupDados() {
         safeSave('fin_ultimo_backup', new Date().toISOString());
         atualizarLembreteBackup();
         showToast("Cópia de segurança exportada!", "success");
-    } catch (e) {
+    } catch {
         showToast("Erro ao tentar gerar arquivo de backup.", "error");
     }
 }
@@ -127,7 +127,7 @@ export function importarBackupDados(input) {
         let dadosImportados;
         try {
             dadosImportados = JSON.parse(e.target.result);
-        } catch (err) {
+        } catch {
             showToast("O arquivo não é um JSON válido.", "error");
             return;
         }
@@ -258,7 +258,6 @@ export function gerarPDFRelatorio() {
 
     let rowsHtml = '';
     itensFiltrados.forEach(item => {
-        const valorCor = item.tipo === 'Receita' ? 'color: #10b981;' : 'color: #ef4444;';
         rowsHtml += `
             <tr class="${item.tipo === 'Receita' ? 'row-receita' : 'row-despesa'}">
                 <td class="col-data">${formatarDataBr(item.data)}</td>
@@ -378,7 +377,7 @@ export function gerarPDFRelatorio() {
             <footer class="report-footer"><span>Documento gerado pelo <strong>Gestão Financeira</strong></span><span>Valores em reais (R$) · Relatório para conferência</span></footer>
             <script>
                 window.onload = function() { setTimeout(function() { window.print(); }, 500); }
-            <\/script>
+            </script>
         </body>
         </html>
     `);

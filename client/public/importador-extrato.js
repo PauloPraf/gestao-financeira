@@ -136,7 +136,7 @@
    * Bancos que separam débito e crédito em duas colunas também funcionam.
    */
   function lerCSV(texto) {
-    const linhas = String(texto || '').replace(/^﻿/, '').split(/\r?\n/).filter((l) => l.trim());
+    const linhas = String(texto || '').replace(/^\uFEFF/, '').split(/\r?\n/).filter((l) => l.trim());
     if (linhas.length < 2) return [];
 
     const candidatos = [';', ',', '\t'];

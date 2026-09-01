@@ -1,0 +1,51 @@
+# Roda a cada push e a cada pull request.
+#
+# São duas verificações baratas — juntas levam menos de um minuto — e cobrem as
+# duas classes de erro que mais apareceram neste projeto:
+#
+#   lint  -> função usada sem import, atribuição a import (que só quebra em
+#            tempo de execução, e só quando aquela linha roda), variável morta.
+#   test  -> as contas: parcelas, ciclo de fatura, vencimento, leitura de OFX/CSV.
+#
+# Se ficar vermelho, não faça merge: é dinheiro na tela.
+name: Verificar
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      # ATENÇÃO, primeira execução: o ESLint foi adicionado ao package.json numa
+      # máquina sem pnpm, então o pnpm-lock.yaml ainda não o conhece.
+      #
+      # Assim que você rodar `pnpm install` uma vez e commitar o lockfile
+      # atualizado, troque a linha abaixo por:
+      #
+      #     run: pnpm install --frozen-lockfile
+      #
+      # Com --frozen-lockfile a CI falha se o lockfile estiver fora de sincronia
+      # com o package.json, em vez de "consertar" sozinha e instalar versões
+      # diferentes das suas. É o comportamento correto para integração contínua.
+      - name: Instalar dependências
+        run: pnpm install --no-frozen-lockfile
+
+      - name: Lint
+        run: pnpm run lint
+
+      - name: Testes
+        run: pnpm run test

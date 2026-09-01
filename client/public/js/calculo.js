@@ -5,7 +5,7 @@
  * As regras puras (ciclo, parcelas, vencimento) vivem em regras-financeiras.js,
  * que é testado com `pnpm test`. Aqui ficam as que dependem dos dados.
  */
-import { Regras, anoSelecionadoDashboard, cartaoDaForma, configDoCartao, configuracoes, formasQueSaemDoCaixaNoAto, lancamentos, listaProjecaoMesesGlobal, definirListaProjecaoMesesGlobal } from './estado.js';
+import { Regras, anoSelecionadoDashboard, cartaoDaForma, configDoCartao, configuracoes, formasQueSaemDoCaixaNoAto, lancamentos, definirListaProjecaoMesesGlobal } from './estado.js';
 import { hojeISOLocal } from './formato.js';
 
 // O ciclo é identificado pelo mês em que ABRE. Um ciclo que abre em

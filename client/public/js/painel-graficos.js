@@ -9,80 +9,9 @@
  */
 import { dividirEmParcelas, expandirRecorrentes, obterMesCicloCartao } from './calculo.js';
 import { anoSelecionadoDashboard, cartaoDaForma, cartaoSelecionadoFiltro, definirCartaoSelecionadoFiltro, definirMesSelecionadoCartao, definirMesSelecionadoGeral, lancamentos, listaCartoes, listaProjecaoMesesGlobal, mesFiltroDespesas, mesFiltroFormas, mesSelecionadoCartao, mesSelecionadoGeral } from './estado.js';
-import { abreviarTexto } from './formato.js';
 import { atualizarControlesCaixa } from './painel-cards.js';
 import { renderizarFaturaCartao, renderizarFaturaMensal } from './painel-faturas.js';
 import { showToast } from './ui.js';
-
-const lineLabelPlugin = {
-    id: 'lineLabels',
-    afterDraw(chart) {
-        const { ctx } = chart;
-        if (window.innerWidth < 640) return; // Desativa no celular para não amontoar
-
-        ctx.save();
-        const meta = chart.getDatasetMeta(0);
-        if (!meta.data || meta.data.length === 0 || meta.hidden) {
-            ctx.restore();
-            return;
-        }
-
-        meta.data.forEach((element, index) => {
-            const value = chart.data.datasets[0].data[index];
-            if (!value || value === 0 || isNaN(value)) return;
-
-            const label = chart.data.labels[index];
-            const shortLabel = abreviarTexto(label);
-            const formattedValue = `R$ ${value.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
-            const textString = `${shortLabel}: ${formattedValue}`;
-            const angle = (element.startAngle + element.endAngle) / 2;
-            
-            const xStart = element.x + Math.cos(angle) * element.outerRadius;
-            const yStart = element.y + Math.sin(angle) * element.outerRadius;
-            const offsetLength = 12;
-            const xEnd = element.x + Math.cos(angle) * (element.outerRadius + offsetLength);
-            const yEnd = element.y + Math.sin(angle) * (element.outerRadius + offsetLength);
-            const isRight = Math.cos(angle) >= 0;
-            const horizontalBarLength = 8;
-            let xHorizontal = xEnd + (isRight ? horizontalBarLength : -horizontalBarLength);
-
-            const safetyMargin = 60;
-            if (isRight) {
-                if (xHorizontal > chart.width - safetyMargin) xHorizontal = chart.width - safetyMargin;
-            } else {
-                if (xHorizontal < safetyMargin) xHorizontal = safetyMargin;
-            }
-
-            ctx.beginPath();
-            ctx.moveTo(xStart, yStart);
-            ctx.lineTo(xEnd, yEnd);
-            ctx.lineTo(xHorizontal, yEnd);
-            ctx.strokeStyle = element.options.backgroundColor || '#64748b';
-            ctx.lineWidth = 1.3;
-            ctx.stroke();
-
-            ctx.fillStyle = element.options.backgroundColor || '#64748b';
-            ctx.beginPath();
-            const arrowSize = 4;
-            const angleOffset1 = angle + Math.PI * 0.85;
-            const angleOffset2 = angle - Math.PI * 0.85;
-            ctx.moveTo(xStart, yStart);
-            ctx.lineTo(xStart + Math.cos(angleOffset1) * arrowSize, yStart + Math.sin(angleOffset1) * arrowSize);
-            ctx.lineTo(xStart + Math.cos(angleOffset2) * arrowSize, yStart + Math.sin(angleOffset2) * arrowSize);
-            ctx.closePath();
-            ctx.fill();
-
-            ctx.font = 'bold 11px Inter, sans-serif';
-            ctx.fillStyle = '#1e293b'; 
-            ctx.textAlign = isRight ? 'left' : 'right';
-            ctx.textBaseline = 'middle';
-            
-            const textPadding = isRight ? 4 : -4;
-            ctx.fillText(textString, xHorizontal + textPadding, yEnd);
-        });
-        ctx.restore();
-    }
-};
 
 let chartDespesas, chartReceitas, chartFormas, chartJuros, chartFaturasCartao;
 

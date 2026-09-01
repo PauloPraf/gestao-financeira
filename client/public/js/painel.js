@@ -9,11 +9,7 @@
  * As partes estão em painel-cards.js, painel-faturas.js e painel-graficos.js.
  */
 import { calcularProjecaoMensalTotal } from './calculo.js';
-import {
-  mesFiltroDespesas, mesFiltroFormas,
-  definirAnoSelecionadoDashboard, definirMesSelecionadoGeral, definirMesSelecionadoCartao,
-  definirMesFiltroDespesas, definirMesFiltroFormas
-} from './estado.js';
+import { mesFiltroDespesas, mesFiltroFormas, definirAnoSelecionadoDashboard, definirMesSelecionadoGeral, definirMesSelecionadoCartao, definirMesFiltroDespesas, definirMesFiltroFormas } from './estado.js';
 import { atualizarControlesCaixa, renderizarOrcamento, atualizarAlertaFatura } from './painel-cards.js';
 import { atualizarSeletorAnos, atualizarDropdownFatura } from './painel-faturas.js';
 import { desenharGraficos } from './painel-graficos.js';

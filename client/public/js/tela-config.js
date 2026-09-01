@@ -289,7 +289,6 @@ export function adicionarCategoria() {
 }
 
 export function removerCategoria(index) {
-    const removida = configuracoes.categorias[index];
     configuracoes.categorias.splice(index, 1);
     salvarLocalStorage();
     carregarConfiguracoesEmTela();
