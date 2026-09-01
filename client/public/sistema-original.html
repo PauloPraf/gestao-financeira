@@ -957,6 +957,56 @@
                     </div>
                 </div>
 
+                <!-- Comparativo com o ano anterior: mesmo mês, dois anos lado a lado -->
+                <div class="bg-surface p-4 md:p-6 rounded-2xl text-ink space-y-6 border border-line shadow-border">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-line pb-4">
+                        <div class="flex items-start gap-2">
+                            <i data-lucide="git-compare-arrows" class="w-5 h-5 text-[#b56a45] shrink-0 mt-0.5"></i>
+                            <div>
+                                <h3 class="font-bold text-sm md:text-base uppercase tracking-[0.04em]">Comparativo com o ano anterior</h3>
+                                <p id="comparativo-subtitulo" class="text-[11px] text-muted mt-0.5">Mês a mês, contra o mesmo mês do ano passado.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1 self-end sm:self-auto bg-surface-sunken border border-line rounded-field p-1" role="group" aria-label="Métrica do comparativo">
+                            <button type="button" data-acao="alterarMetricaComparativo" data-arg="despesas" class="botao-metrica px-3 min-h-[44px] rounded-[6px] text-[11px] font-bold uppercase tracking-wider transition-colors duration-150">Despesas</button>
+                            <button type="button" data-acao="alterarMetricaComparativo" data-arg="receitas" class="botao-metrica px-3 min-h-[44px] rounded-[6px] text-[11px] font-bold uppercase tracking-wider transition-colors duration-150">Receitas</button>
+                            <button type="button" data-acao="alterarMetricaComparativo" data-arg="saldo" class="botao-metrica px-3 min-h-[44px] rounded-[6px] text-[11px] font-bold uppercase tracking-wider transition-colors duration-150">Saldo</button>
+                        </div>
+                    </div>
+
+                    <!-- Três números do ano fechado, antes do gráfico: é o que responde
+                         "gastei mais que ano passado?" sem precisar ler barra nenhuma. -->
+                    <div class="grid grid-cols-3 gap-3">
+                        <div class="bg-surface-sunken border border-line rounded-card p-3">
+                            <p id="comparativo-rotulo-anterior" class="text-[10px] font-semibold text-muted uppercase tracking-wider">Ano anterior</p>
+                            <p id="comparativo-total-anterior" class="text-sm md:text-lg font-bold tabular-nums mt-1">R$ 0,00</p>
+                        </div>
+                        <div class="bg-surface-sunken border border-line rounded-card p-3">
+                            <p id="comparativo-rotulo-atual" class="text-[10px] font-semibold text-muted uppercase tracking-wider">Ano atual</p>
+                            <p id="comparativo-total-atual" class="text-sm md:text-lg font-bold tabular-nums mt-1">R$ 0,00</p>
+                        </div>
+                        <div class="bg-surface-sunken border border-line rounded-card p-3">
+                            <p class="text-[10px] font-semibold text-muted uppercase tracking-wider">Variação</p>
+                            <p id="comparativo-variacao" class="text-sm md:text-lg font-bold tabular-nums mt-1">—</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3">
+                        <div id="comparativo-legenda" class="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-line pb-3">
+                            <span class="inline-flex items-center gap-2 text-[10px] md:text-xs font-bold uppercase tracking-[0.08em] text-ink-soft"><span class="w-2.5 h-2.5 rounded-full bg-[#c9c2b4]"></span> <span id="comparativo-legenda-anterior">Ano anterior</span></span>
+                            <span class="inline-flex items-center gap-2 text-[10px] md:text-xs font-bold uppercase tracking-[0.08em] text-ink-soft"><span class="w-2.5 h-2.5 rounded-full bg-[#b56a45]"></span> <span id="comparativo-legenda-atual">Ano atual</span></span>
+                        </div>
+                        <div class="h-56 md:h-72 relative">
+                            <canvas id="chart-comparativo-anual"></canvas>
+                        </div>
+                        <!-- Sem dados no ano anterior não existe comparação: mostrar um
+                             gráfico com uma série toda zerada mentiria sobre o passado. -->
+                        <p id="comparativo-vazio" class="hidden text-center text-xs text-muted py-8">
+                            Ainda não há lançamentos no ano anterior para comparar.
+                        </p>
+                    </div>
+                </div>
+
                 <!-- DRILLDOWN: DETALHAMENTO DE DESPESAS E RECEITAS GERAIS -->
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6">
                     <!-- Despesas Gerais -->

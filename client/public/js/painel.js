@@ -11,8 +11,10 @@
 import { calcularProjecaoMensalTotal } from './calculo.js';
 import { mesFiltroDespesas, mesFiltroFormas, definirAnoSelecionadoDashboard, definirMesSelecionadoGeral, definirMesSelecionadoCartao, definirMesFiltroDespesas, definirMesFiltroFormas } from './estado.js';
 import { atualizarControlesCaixa, renderizarOrcamento, atualizarAlertaFatura } from './painel-cards.js';
+import { renderizarComparativoAnual } from './painel-comparativo.js';
 import { atualizarSeletorAnos, atualizarDropdownFatura } from './painel-faturas.js';
-import { desenharGraficos } from './painel-graficos.js';
+import { desenharGraficos, descreverGraficosParaLeitorDeTela } from './painel-graficos.js';
+import { definirMetricaComparativo } from './estado.js';
 
 // Reexporta o que as outras telas usam, para elas dependerem do painel como um
 // todo em vez de conhecerem a divisão interna dele.
@@ -34,6 +36,15 @@ export function alterarMesFiltroDespesas(val) {
 export function alterarMesFiltroFormas(val) {
   definirMesFiltroFormas(val);
   reconstruirGraficos();
+}
+
+// Trocar despesas/receitas/saldo mexe só no comparativo: redesenhar o painel
+// inteiro aqui reconstruiria seis gráficos à toa a cada clique no botão.
+export function alterarMetricaComparativo(metrica) {
+  definirMetricaComparativo(metrica);
+  const { projDespesas, projReceitas } = calcularProjecaoMensalTotal();
+  renderizarComparativoAnual({ projDespesas, projReceitas });
+  descreverGraficosParaLeitorDeTela();
 }
 
 /**
@@ -61,4 +72,8 @@ export function reconstruirGraficos() {
   renderizarOrcamento();
 
   desenharGraficos(projDespesas, projReceitas);
+  renderizarComparativoAnual({ projDespesas, projReceitas });
+
+  // Depois de todos os gráficos: a descrição varre os canvases já desenhados.
+  descreverGraficosParaLeitorDeTela();
 }

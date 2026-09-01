@@ -3,7 +3,7 @@
  */
 import { obterValorGuardadoMeta, statusMeta } from './calculo.js';
 import { mesmoId, metas, novoId, salvarLocalStorage, definirMetas } from './estado.js';
-import { escapeMetaTexto, formatarDataAporteMeta, formatarDataBr, formatarMoedaMeta, hojeISOLocal } from './formato.js';
+import { escapeMetaTexto, formatarDataAporteMeta, formatarDataBr, formatarMoeda, hojeISOLocal } from './formato.js';
 import { openConfirmModal, showToast } from './ui.js';
 
 export function renderizarMetas() {
@@ -15,8 +15,8 @@ export function renderizarMetas() {
     const concluidas = metas.filter(meta => obterValorGuardadoMeta(meta) >= (Number(meta.alvo) || 0)).length;
     resumo.innerHTML = `
         <div class="bg-surface border border-line rounded-card p-4 shadow-border"><span class="block text-[10px] font-semibold uppercase tracking-wider text-muted">Metas ativas</span><strong class="block mt-1 text-xl text-ink">${metas.length}</strong></div>
-        <div class="bg-surface border border-line rounded-card p-4 shadow-border"><span class="block text-[10px] font-semibold uppercase tracking-wider text-muted">Total planejado</span><strong class="block mt-1 text-lg text-ink">${formatarMoedaMeta(totalAlvo)}</strong></div>
-        <div class="bg-surface border border-line rounded-card p-4 shadow-border"><span class="block text-[10px] font-semibold uppercase tracking-wider text-muted">Total guardado</span><strong class="block mt-1 text-lg text-positive">${formatarMoedaMeta(totalGuardado)}</strong></div>
+        <div class="bg-surface border border-line rounded-card p-4 shadow-border"><span class="block text-[10px] font-semibold uppercase tracking-wider text-muted">Total planejado</span><strong class="block mt-1 text-lg text-ink">${formatarMoeda(totalAlvo)}</strong></div>
+        <div class="bg-surface border border-line rounded-card p-4 shadow-border"><span class="block text-[10px] font-semibold uppercase tracking-wider text-muted">Total guardado</span><strong class="block mt-1 text-lg text-positive">${formatarMoeda(totalGuardado)}</strong></div>
         <div class="bg-warning-soft border border-warning/25 rounded-card p-4 shadow-border"><span class="block text-[10px] font-semibold uppercase tracking-wider text-warning">Concluídas</span><strong class="block mt-1 text-xl text-warning">${concluidas}</strong></div>`;
     if (!metas.length) {
         lista.innerHTML = `<div class="lg:col-span-2 border border-dashed border-line rounded-card p-8 text-center bg-surface"><i data-lucide="target" class="w-8 h-8 text-muted mx-auto mb-3"></i><h3 class="font-bold text-ink">Nenhuma meta cadastrada</h3><p class="text-xs text-muted mt-1">Crie sua primeira meta acima para começar a acompanhar seu progresso.</p></div>`;
@@ -33,9 +33,9 @@ export function renderizarMetas() {
         return `<article class="meta-card bg-surface rounded-card shadow-border overflow-hidden">
             <div class="p-4 md:p-5 border-b border-line">
                 <div class="flex items-start justify-between gap-3"><div class="min-w-0"><div class="flex items-center gap-2"><i data-lucide="target" class="w-4 h-4 text-warning shrink-0"></i><h3 class="font-bold text-ink truncate">${escapeMetaTexto(meta.nome)}</h3></div><p class="text-[11px] text-muted mt-1">Prazo: ${prazo}</p></div><span class="${status.classe} inline-flex items-center gap-1 shrink-0 text-[10px] font-bold px-2 py-1 rounded-full"><i data-lucide="${status.icone}" class="w-3 h-3"></i>${status.rotulo}</span></div>
-                <div class="mt-5 flex items-end justify-between gap-3"><div><span class="block text-[10px] uppercase tracking-wider text-muted font-semibold">Progresso</span><strong class="text-2xl text-ink">${percentual.toFixed(0)}%</strong></div><div class="text-right"><span class="block text-[10px] uppercase tracking-wider text-muted font-semibold">Guardado</span><strong class="text-sm text-positive">${formatarMoedaMeta(guardado)}</strong><span class="block text-[10px] text-muted">de ${formatarMoedaMeta(alvo)}</span></div></div>
+                <div class="mt-5 flex items-end justify-between gap-3"><div><span class="block text-[10px] uppercase tracking-wider text-muted font-semibold">Progresso</span><strong class="text-2xl text-ink">${percentual.toFixed(0)}%</strong></div><div class="text-right"><span class="block text-[10px] uppercase tracking-wider text-muted font-semibold">Guardado</span><strong class="text-sm text-positive">${formatarMoeda(guardado)}</strong><span class="block text-[10px] text-muted">de ${formatarMoeda(alvo)}</span></div></div>
                 <div class="mt-3 h-3 rounded-full bg-surface-sunken overflow-hidden"><div class="meta-progress h-full rounded-full" style="width: ${percentual}%"></div></div>
-                <div class="flex justify-between gap-3 mt-2 text-[10px] text-muted"><span>Faltam ${formatarMoedaMeta(restante)}</span><span>${Array.isArray(meta.aportes) ? meta.aportes.length : 0} aporte(s)</span></div>
+                <div class="flex justify-between gap-3 mt-2 text-[10px] text-muted"><span>Faltam ${formatarMoeda(restante)}</span><span>${Array.isArray(meta.aportes) ? meta.aportes.length : 0} aporte(s)</span></div>
                 ${meta.observacao ? `<p class="mt-4 pt-3 border-t border-line text-xs text-muted">${escapeMetaTexto(meta.observacao)}</p>` : ''}
             </div>
             <div class="p-4 bg-surface-sunken flex flex-col sm:flex-row gap-2"><div class="flex flex-1 gap-2"><input type="number" id="aporte-${meta.id}" min="0.01" step="0.01" placeholder="Valor do aporte" class="w-full min-h-[44px] bg-surface border border-line rounded-field px-3 text-xs"><button data-acao="adicionarAporteMeta" data-arg="${meta.id}" class="bg-positive hover:bg-positive/90 text-white rounded-field px-3 text-xs font-semibold min-h-[44px] whitespace-nowrap">Adicionar aporte</button></div><button data-acao="abrirExtratoAportesMeta" data-arg="${meta.id}" class="border border-[#cbb9a5] bg-[#fffaf3] hover:bg-[#f4eadf] text-[#8f5d3d] rounded-field px-3 text-xs font-semibold min-h-[44px] whitespace-nowrap"><i data-lucide="receipt-text" class="w-3.5 h-3.5 inline-block mr-1 align-[-2px]"></i>Extrato de aportes</button><button data-acao="editarMeta" data-arg="${meta.id}" class="border border-line bg-surface hover:bg-surface-sunken text-ink-soft rounded-field px-3 text-xs font-semibold min-h-[44px]">Editar</button><button data-acao="excluirMeta" data-arg="${meta.id}" class="border border-negative/30 bg-surface hover:bg-negative-soft text-negative rounded-field px-3 text-xs font-semibold min-h-[44px]">Excluir</button></div>
@@ -84,7 +84,7 @@ export function abrirExtratoAportesMeta(id) {
         <tr class="border-b border-[#eee9e0] last:border-0">
             <td class="px-4 py-3 text-xs text-muted">${String(aportes.length - indice).padStart(2, '0')}</td>
             <td class="px-4 py-3 text-sm text-ink">${formatarDataAporteMeta(aporte.data)}</td>
-            <td class="px-4 py-3 text-right text-sm font-bold text-[#34765d]">${formatarMoedaMeta(Number(aporte.valor) || 0)}</td>
+            <td class="px-4 py-3 text-right text-sm font-bold text-[#34765d]">${formatarMoeda(Number(aporte.valor) || 0)}</td>
         </tr>`).join('') : `
         <tr><td colspan="3" class="px-4 py-10 text-center text-sm text-muted">Nenhum aporte registrado nesta meta.</td></tr>`;
     fecharExtratoAportesMeta();
@@ -97,7 +97,7 @@ export function abrirExtratoAportesMeta(id) {
                 </header>
                 <div class="grid grid-cols-2 gap-3 border-b border-[#e6e0d6] bg-[#f4f1eb] px-5 py-4">
                     <div><span class="block text-[10px] font-bold uppercase tracking-wider text-muted">Aportes</span><strong class="mt-1 block text-lg text-[#26363a]">${aportes.length}</strong></div>
-                    <div class="text-right"><span class="block text-[10px] font-bold uppercase tracking-wider text-muted">Total acumulado</span><strong class="mt-1 block text-lg text-[#34765d]">${formatarMoedaMeta(total)}</strong></div>
+                    <div class="text-right"><span class="block text-[10px] font-bold uppercase tracking-wider text-muted">Total acumulado</span><strong class="mt-1 block text-lg text-[#34765d]">${formatarMoeda(total)}</strong></div>
                 </div>
                 <div class="max-h-[55vh] overflow-y-auto">
                     <table class="w-full text-left"><thead class="bg-[#eeebe4] text-[10px] uppercase tracking-wider text-muted"><tr><th scope="col" class="px-4 py-3 font-bold">Nº</th><th scope="col" class="px-4 py-3 font-bold">Data</th><th scope="col" class="px-4 py-3 text-right font-bold">Valor</th></tr></thead><tbody>${linhas}</tbody></table>

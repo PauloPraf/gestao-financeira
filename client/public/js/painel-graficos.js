@@ -18,6 +18,10 @@ let chartDespesas, chartReceitas, chartFormas, chartJuros, chartFaturasCartao;
 let chartProjecaoDespesas, chartProjecaoReceitas;
 
 export function descreverGraficosParaLeitorDeTela() {
+    // Sem Chart.js não há canvas desenhado para descrever — e Chart.getChart
+    // lançaria ReferenceError, derrubando o resto do redesenho do painel.
+    if (typeof Chart === 'undefined') return;
+
     const resumo = (rotulos, valores, unidade) => {
         if (!valores || !valores.length) return 'sem dados para o período.';
         const pares = rotulos.map((r, i) => `${r}: ${(Number(valores[i]) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}`);
@@ -35,7 +39,8 @@ export function descreverGraficosParaLeitorDeTela() {
             'chart-despesas-categoria': 'Distribuição de despesas por categoria',
             'chart-formas-pagamento': 'Despesas por meio de pagamento',
             'chart-juros-instituicao': 'Custo de juros do PIX no crédito',
-            'chart-receitas-categoria': 'Receitas por categoria'
+            'chart-receitas-categoria': 'Receitas por categoria',
+            'chart-comparativo-anual': 'Comparativo mês a mês com o ano anterior'
         };
         const titulo = titulos[cv.id] || 'Gráfico';
         const rotulos = grafico.data.labels || [];
@@ -490,6 +495,8 @@ export function desenharGraficos(projDespesas, projReceitas) {
         });
     }
 
-    descreverGraficosParaLeitorDeTela();
+    // A descrição para leitor de tela NÃO é chamada aqui: ela varre os canvases
+    // já desenhados, e o comparativo anual só nasce depois desta função. Quem
+    // chama é o painel.js, no fim da sequência inteira.
 }
 

@@ -82,14 +82,28 @@ export function expandirRecorrentes(lista, mesLimite) {
     return saida;
 }
 
-export function gerarListaProjecaoMeses(anoFiltro) {
+// Os doze meses de um ano, sem efeito nenhum. Existe separada de
+// gerarListaProjecaoMeses porque o comparativo precisa montar a lista de OUTRO
+// ano sem mexer em listaProjecaoMesesGlobal — essa global é o que os seletores
+// de mês da tela leem, e trocá-la por baixo dos panos apontaria os filtros para
+// o ano errado.
+export function listaMesesDoAno(anoFiltro) {
     const mesesAbreviados = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
-    let lista = [];
+    const rAno = parseInt(anoFiltro);
+    const lista = [];
     for (let i = 0; i < 12; i++) {
-        let rAno = parseInt(anoFiltro);
-        let anoMes = `${rAno}-${String(i + 1).padStart(2, '0')}`;
-        lista.push({ anoMes, rotulo: mesesAbreviados[i], mesIdx: i, ano: rAno });
+        lista.push({
+            anoMes: `${rAno}-${String(i + 1).padStart(2, '0')}`,
+            rotulo: mesesAbreviados[i],
+            mesIdx: i,
+            ano: rAno
+        });
     }
+    return lista;
+}
+
+export function gerarListaProjecaoMeses(anoFiltro) {
+    const lista = listaMesesDoAno(anoFiltro);
     definirListaProjecaoMesesGlobal(lista);
     return lista;
 }
@@ -157,8 +171,26 @@ export function calcularProjecaoMensalTotal(opcoes) {
     return resultado;
 }
 
+// Projeção de um ano qualquer, para o comparativo. Chave de cache própria de
+// propósito: calcularProjecaoMensalTotal, além de calcular, ATUALIZA
+// listaProjecaoMesesGlobal como efeito colateral. Se as duas dividissem a mesma
+// chave, uma chamada do comparativo esquentaria o cache e a chamada seguinte do
+// painel devolveria o número certo sem nunca atualizar a global — os seletores
+// de mês ficariam presos no ano anterior.
+export function calcularProjecaoDoAno(ano) {
+    const chave = `comparativo:${ano}`;
+    if (_cacheProjecao.has(chave)) return _cacheProjecao.get(chave);
+
+    const resultado = projetarSobreMeses(listaMesesDoAno(ano));
+    _cacheProjecao.set(chave, resultado);
+    return resultado;
+}
+
 export function calcularProjecaoMensalTotalSemCache(cobrirTudo) {
-    const meses = cobrirTudo ? gerarListaProjecaoCompleta() : gerarListaProjecaoMeses(anoSelecionadoDashboard);
+    return projetarSobreMeses(cobrirTudo ? gerarListaProjecaoCompleta() : gerarListaProjecaoMeses(anoSelecionadoDashboard));
+}
+
+function projetarSobreMeses(meses) {
     let projDespesas = meses.map(m => ({ ...m, total: 0, itens: [] }));
     let projReceitas = meses.map(m => ({ ...m, total: 0, itens: [] }));
 

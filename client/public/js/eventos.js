@@ -19,7 +19,7 @@
  */
 import { tentarLogin, toggleLoginPasswordVisibility, toggleRecoveryForm, verificarRecuperacao, voltarAoLoginComSenha, sairDoSistema } from './login.js';
 import { closeConfirmModal } from './ui.js';
-import { alterarAnoDashboard, alterarMesFiltroDespesas, alterarMesFiltroFormas } from './painel.js';
+import { alterarAnoDashboard, alterarMesFiltroDespesas, alterarMesFiltroFormas, alterarMetricaComparativo } from './painel.js';
 import { handleFormaPagamentoChange, handlePrazoTipoChange, calcularJurosAutomatico, limparFormularioLancamento, salvarLancamento, alternarFiltrosAvancados, limparFiltrosLancamentos, renderizarTabelas, fecharEdicaoLancamento, salvarEdicaoLancamento, editarLancamento, deletarLancamento, confirmarLimparLancamentos } from './tela-lancamentos.js';
 import { adicionarMeta, adicionarAporteMeta, abrirExtratoAportesMeta, fecharExtratoAportesMeta, fecharEdicaoMeta, salvarEdicaoMeta, editarMeta, excluirMeta } from './tela-metas.js';
 import { adicionarCartao, removerCartao, salvarConfiguracoes, adicionarCategoria, removerCategoria, atualizarResumoCiclos } from './tela-config.js';
@@ -63,6 +63,9 @@ const ACOES = {
   // --- índice numérico -----------------------------------------------------
   removerCartao: (el) => removerCartao(Number(el.dataset.arg)),
   removerCategoria: (el) => removerCategoria(Number(el.dataset.arg)),
+
+  // --- texto fixo em data-arg ----------------------------------------------
+  alterarMetricaComparativo: (el) => alterarMetricaComparativo(el.dataset.arg),
 
   // --- true/false ----------------------------------------------------------
   toggleRecoveryForm: (el) => toggleRecoveryForm(el.dataset.arg === 'true'),

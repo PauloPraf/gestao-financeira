@@ -185,3 +185,52 @@ test('cenário completo: os dados de demonstração', async (t) => {
     assert.equal(emCentavos(soma(regras.dividirEmParcelas(1120, 4))), emCentavos(1120));
   });
 });
+
+test('variação percentual', async (t) => {
+  await t.test('aumento e queda comuns', () => {
+    assert.equal(regras.variacaoPercentual(100, 150), 50);
+    assert.equal(regras.variacaoPercentual(200, 150), -25);
+  });
+
+  await t.test('base zero devolve null, não 100%', () => {
+    // Sair de R$ 0 para R$ 500 não é "aumento de 100%": não existe percentual
+    // sobre nada. A tela mostra um traço em vez de inventar um número.
+    assert.equal(regras.variacaoPercentual(0, 500), null);
+    assert.equal(regras.variacaoPercentual(0, 0), null);
+    assert.equal(regras.variacaoPercentual(0.002, 500), null, 'centavo de arredondamento também conta como zero');
+  });
+
+  await t.test('valores negativos: melhorar o saldo é variação positiva', () => {
+    // Métrica "saldo" pode ser negativa. Com base sem valor absoluto, ir de
+    // -1000 para -500 (uma melhora) daria -50%, dizendo o oposto do que houve.
+    assert.equal(regras.variacaoPercentual(-1000, -500), 50);
+    // De -500 para -1000 o rombo dobra: piora de 100% sobre a base, não de 50%.
+    assert.equal(regras.variacaoPercentual(-500, -1000), -100);
+  });
+
+  await t.test('sem variação nenhuma', () => {
+    assert.equal(regras.variacaoPercentual(3200, 3200), 0);
+  });
+});
+
+test('período comparável entre dois anos', async (t) => {
+  await t.test('ano corrente fecha no mês de hoje', () => {
+    // Em 15/09/2026, comparar 2026 contra 2025 tem de parar em setembro
+    // (índice 8) dos dois lados. Somar o ano cheio de 2025 contra os 9 meses
+    // de 2026 mostraria uma "queda" que é só o futuro ainda não vivido.
+    assert.equal(regras.ultimoMesComparavel(2026, '2026-09-15'), 8);
+    assert.equal(regras.ultimoMesComparavel(2026, '2026-01-05'), 0, 'em janeiro compara só janeiro');
+  });
+
+  await t.test('ano já encerrado compara os 12 meses', () => {
+    assert.equal(regras.ultimoMesComparavel(2025, '2026-09-15'), 11);
+  });
+
+  await t.test('ano futuro também compara 12 meses', () => {
+    assert.equal(regras.ultimoMesComparavel(2027, '2026-09-15'), 11);
+  });
+
+  await t.test('dezembro do ano corrente equivale ao ano cheio', () => {
+    assert.equal(regras.ultimoMesComparavel(2026, '2026-12-31'), 11);
+  });
+});

@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "gestao-financeira",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["ferramentas/servidor-local.mjs"],
+      "port": 4173
+    }
+  ]
+}

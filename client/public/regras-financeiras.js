@@ -121,8 +121,41 @@
     return venc <= hoje ? 'Quitada' : 'Em Aberto';
   }
 
+  /**
+   * Percentual de variação entre dois valores.
+   *
+   * Devolve null quando a base é zero: sair de R$ 0 para R$ 500 não é "aumento
+   * de 100%", é aumento a partir do nada, e qualquer número ali seria invenção.
+   * A tela mostra um traço nesse caso.
+   *
+   * A base é o valor ABSOLUTO porque a métrica "saldo" pode ser negativa: sem
+   * isso, ir de −1.000 para −500 (uma melhora) apareceria como queda de 50%.
+   */
+  function variacaoPercentual(anterior, atual) {
+    const base = Math.abs(Number(anterior) || 0);
+    if (base < 0.005) return null;
+    return ((Number(atual) || 0) - anterior) / base * 100;
+  }
+
+  /**
+   * Índice do último mês (0–11) que pode entrar num comparativo entre dois anos.
+   *
+   * O ano corrente está pela metade. Somar os 12 meses do ano passado contra os
+   * meses já vividos deste ano e chamar a diferença de "queda" é falso: os meses
+   * que faltam não são economia, são futuro. Quando o ano analisado é o de hoje,
+   * o comparativo fecha no mês atual dos DOIS lados. Em qualquer outro ano,
+   * compara os 12 meses cheios.
+   */
+  function ultimoMesComparavel(anoAnalisado, hojeRef) {
+    const hoje = hojeRef ? dataLocal(hojeRef) : dataLocal(new Date());
+    if (!hoje) return 11;
+    return Number(anoAnalisado) === hoje.getFullYear() ? hoje.getMonth() : 11;
+  }
+
   const api = {
     dataLocal: dataLocal,
+    variacaoPercentual: variacaoPercentual,
+    ultimoMesComparavel: ultimoMesComparavel,
     dividirEmParcelas: dividirEmParcelas,
     mesCicloCartao: mesCicloCartao,
     vencimentoFatura: vencimentoFatura,

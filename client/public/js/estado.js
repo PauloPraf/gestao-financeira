@@ -245,6 +245,9 @@ export let mesFiltroFormas = "Todos";
 
 export let listaProjecaoMesesGlobal = [];
 
+// Qual número o comparativo ano a ano mostra: 'despesas', 'receitas' ou 'saldo'.
+export let metricaComparativo = "despesas";
+
 // ---------------------------------------------------------------------------
 // Setters do estado mutável.
 //
@@ -262,3 +265,4 @@ export function definirCartaoSelecionadoFiltro(valor) { cartaoSelecionadoFiltro 
 export function definirMesFiltroDespesas(valor) { mesFiltroDespesas = valor; }
 export function definirMesFiltroFormas(valor) { mesFiltroFormas = valor; }
 export function definirListaProjecaoMesesGlobal(valor) { listaProjecaoMesesGlobal = valor; }
+export function definirMetricaComparativo(valor) { metricaComparativo = valor; }
