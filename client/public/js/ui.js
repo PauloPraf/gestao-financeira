@@ -25,11 +25,16 @@ export function showToast(mensagem, tipo = 'info') {
     }
 
     toast.className = `flex items-center gap-3 p-4 rounded-card border ${bg} ${text} ${border} shadow-lg pointer-events-auto transition duration-300 transform translate-y-2 opacity-0 w-full max-w-sm mx-auto md:mx-0`;
-    toast.innerHTML = `
-        <div class="flex items-center gap-3">
-            <span class="font-medium text-xs">${mensagem}</span>
-        </div>
-    `;
+    // textContent, não innerHTML: as mensagens carregam nome de conta, de
+    // cartão e de categoria, todos digitados pelo usuário. Uma conta chamada
+    // `<img src=x onerror=...>` executava o script ao ser salva.
+    const caixa = document.createElement('div');
+    caixa.className = 'flex items-center gap-3';
+    const texto = document.createElement('span');
+    texto.className = 'font-medium text-xs';
+    texto.textContent = mensagem;
+    caixa.appendChild(texto);
+    toast.appendChild(caixa);
     
     container.appendChild(toast);
     setTimeout(() => { toast.classList.remove('translate-y-2', 'opacity-0'); }, 10);

@@ -306,8 +306,8 @@ export function removerCategoria(index) {
 export function atualizarCategoriasSelect() {
     const select = document.getElementById('lan-categoria');
     if (!select) return;
-    select.innerHTML = '';
-    configuracoes.categorias.forEach(cat => {
-        select.innerHTML += `<option value="${cat}">${cat}</option>`;
-    });
+    // Escapado: o nome da categoria é digitado pelo usuário. Uma categoria
+    // chamada  x"><script>  fechava o <option> e injetava markup na página.
+    select.innerHTML = configuracoes.categorias
+        .map(cat => `<option value="${escapeMetaTexto(cat)}">${escapeMetaTexto(cat)}</option>`).join('');
 }

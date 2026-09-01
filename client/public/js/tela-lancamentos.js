@@ -309,10 +309,10 @@ export function atualizarFiltroCategorias() {
     const select = document.getElementById('filtro-categoria');
     if (!select) return;
     const valorAtual = select.value;
-    select.innerHTML = '<option value="Todos">Todas as categorias</option>';
-    [...new Set(configuracoes.categorias)].sort((a, b) => a.localeCompare(b, 'pt-BR')).forEach(cat => {
-        select.innerHTML += `<option value="${cat}">${cat}</option>`;
-    });
+    select.innerHTML = '<option value="Todos">Todas as categorias</option>' +
+        [...new Set(configuracoes.categorias)]
+            .sort((a, b) => a.localeCompare(b, 'pt-BR'))
+            .map(cat => `<option value="${escapeMetaTexto(cat)}">${escapeMetaTexto(cat)}</option>`).join('');
     if ([...select.options].some(option => option.value === valorAtual)) select.value = valorAtual;
 }
 
@@ -429,7 +429,22 @@ export function renderizarTabelas() {
             </tr>
         `);
     });
-    corpoLancamentos.innerHTML = linhas.join('');
+    // Sem estado vazio, zero registros virava uma tabela com cabeçalho e nada
+    // embaixo — que é justamente a primeira tela de quem acabou de instalar.
+    // As duas situações pedem ações diferentes: não ter lançamento nenhum se
+    // resolve lançando; não achar nada se resolve limpando o filtro.
+    if (!linhas.length) {
+        const semNenhum = lancamentos.length === 0;
+        corpoLancamentos.innerHTML = `
+            <tr><td colspan="10" class="px-4 py-12 text-center">
+                <p class="text-sm font-semibold text-ink">${semNenhum ? 'Nenhum lançamento ainda' : 'Nenhum lançamento com esses filtros'}</p>
+                <p class="mt-1 text-xs text-muted">${semNenhum
+                    ? 'Use o formulário acima para registrar a primeira receita ou despesa, ou importe o extrato do seu banco.'
+                    : 'Ajuste os campos de busca ou use "Limpar filtros" para ver tudo de novo.'}</p>
+            </td></tr>`;
+    } else {
+        corpoLancamentos.innerHTML = linhas.join('');
+    }
     if (typeof lucide !== 'undefined') lucide.createIcons();
     const contador = document.getElementById('contador-registros-filtro');
     if (contador) contador.textContent = `${registrosEncontrados} ${registrosEncontrados === 1 ? 'registro encontrado' : 'registros encontrados'}`;

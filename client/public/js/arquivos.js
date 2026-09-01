@@ -7,8 +7,8 @@ import { atualizarControlesCaixa } from './painel-cards.js';
 import { renderizarTabelas } from './tela-lancamentos.js';
 import { atualizarCategoriasSelect, carregarConfiguracoesEmTela } from './tela-config.js';
 import { calcularSaldoEmCaixa, situacaoDoLancamento } from './calculo.js';
-import { configuracoes, definirConfiguracoes, definirLancamentos, definirMetas, isLocalStorageAvailable, lancamentos, metas, safeLoad, safeSave, salvarLocalStorage } from './estado.js';
-import { escapeMetaTexto, formatarDataBr, hojeISOLocal } from './formato.js';
+import { configuracoes, contaDoLancamento, definirConfiguracoes, definirLancamentos, definirMetas, isLocalStorageAvailable, lancamentos, metas, safeLoad, safeSave, salvarLocalStorage } from './estado.js';
+import { escapeMetaTexto, formatarDataBr, hojeISOLocal, paraISOLocal } from './formato.js';
 import { atualizarLembreteBackup, openConfirmModal, showToast } from './ui.js';
 
 // --- EXPORTAÇÃO DE BACKUPS ---
@@ -48,13 +48,19 @@ export function exportarCSV() {
     };
     const moeda = (v) => String((Number(v) || 0).toFixed(2)).replace('.', ',');
 
-    const cabecalho = ['Data', 'Tipo', 'Categoria', 'Descrição', 'Forma de pagamento', 'Termo', 'Parcelas', 'Valor total', 'Situação', 'Observação'];
+    // Conta e Transferência são colunas, não filtro: numa planilha a pessoa vai
+    // somar a coluna Valor. Sem a marca, uma transferência de R$ 500 entraria
+    // como despesa E como receita e o total sairia inflado dos dois lados —
+    // exatamente o erro que o painel evita ao excluí-la dos cards.
+    const cabecalho = ['Data', 'Tipo', 'Conta', 'Categoria', 'Descrição', 'Forma de pagamento', 'Termo', 'Parcelas', 'Valor total', 'Situação', 'Transferência', 'Observação'];
     const linhas = [...lancamentos]
         .sort((a, b) => String(a.data).localeCompare(String(b.data)))
         .map(i => [
-            formatarDataBr(i.data), i.tipo, i.categoria, i.descricao, i.forma,
+            formatarDataBr(i.data), i.tipo, (contaDoLancamento(i) || {}).nome || '',
+            i.categoria, i.descricao, i.forma,
             i.recorrente ? 'Todo mês' : i.prazoTipo,
-            Number(i.parcelas) || 1, moeda(i.valor), situacaoDoLancamento(i), i.obs || ''
+            Number(i.parcelas) || 1, moeda(i.valor), situacaoDoLancamento(i),
+            i.ehTransferencia ? 'Sim' : 'Não', i.obs || ''
         ].map(escapar).join(';'));
 
     // BOM explícito por escape: sem ele o Excel abre acentuação quebrada,
@@ -222,12 +228,17 @@ export function abrirModalExportarPDF() {
     const modal = document.getElementById('export-pdf-modal');
     if (modal) {
         modal.classList.remove('hidden');
+        // paraISOLocal, não toISOString: este último converte para UTC, e o
+        // primeiro dia do mês em fuso a leste de Greenwich viraria o último dia
+        // do mês anterior. O intervalo padrão do relatório sairia errado.
         const hoje = new Date();
-        const primeiroDia = new Date(hoje.getFullYear(), hoje.getMonth(), 1).toISOString().substring(0, 10);
-        const ultimoDia = new Date(hoje.getFullYear(), hoje.getMonth() + 1, 0).toISOString().substring(0, 10);
-        
-        document.getElementById('exp-data-inicio').value = primeiroDia;
-        document.getElementById('exp-data-fim').value = ultimoDia;
+        const primeiroDia = paraISOLocal(new Date(hoje.getFullYear(), hoje.getMonth(), 1));
+        const ultimoDia = paraISOLocal(new Date(hoje.getFullYear(), hoje.getMonth() + 1, 0));
+
+        const campoInicio = document.getElementById('exp-data-inicio');
+        if (campoInicio) campoInicio.value = primeiroDia;
+        const campoFim = document.getElementById('exp-data-fim');
+        if (campoFim) campoFim.value = ultimoDia;
     }
 }
 
@@ -237,24 +248,40 @@ export function fecharModalExportarPDF() {
 }
 
 export function gerarPDFRelatorio() {
-    const dataInicio = document.getElementById('exp-data-inicio').value;
-    const dataFim = document.getElementById('exp-data-fim').value;
-    const tipoFiltro = document.getElementById('exp-tipo').value;
+    const dataInicio = document.getElementById('exp-data-inicio')?.value || '';
+    const dataFim = document.getElementById('exp-data-fim')?.value || '';
+    const tipoFiltro = document.getElementById('exp-tipo')?.value || 'Todos';
 
     if (!dataInicio || !dataFim) {
         showToast("Preencha ambas as datas para exportar.", "error");
         return;
     }
+    // Intervalo invertido devolvia "nenhum lançamento no período", que manda a
+    // pessoa procurar um problema nos dados em vez de nas duas datas.
+    if (dataInicio > dataFim) {
+        showToast("A data inicial é posterior à final.", "error");
+        return;
+    }
 
-    const itensFiltrados = lancamentos.filter(item => {
+    const noPeriodo = lancamentos.filter(item => {
         const dataItem = item.data;
         const matchesData = dataItem >= dataInicio && dataItem <= dataFim;
         const matchesTipo = tipoFiltro === 'Todos' || item.tipo === tipoFiltro;
         return matchesData && matchesTipo;
     });
 
+    // Transferência entre contas próprias fica fora do relatório inteiro, não
+    // só dos totais. Ela aparece como uma despesa E uma receita do mesmo valor:
+    // deixá-la na lista inflaria os dois totais e o "resumo do período" não
+    // bateria com o painel. Como não é gasto nem ganho, não pertence a um
+    // relatório de receitas e despesas — e a contagem embaixo diz que existiram.
+    const transferenciasOcultas = noPeriodo.filter(i => i.ehTransferencia).length;
+    const itensFiltrados = noPeriodo.filter(i => !i.ehTransferencia);
+
     if (itensFiltrados.length === 0) {
-        showToast("Nenhum lançamento encontrado para o período.", "error");
+        showToast(transferenciasOcultas
+            ? "O período só tem transferências entre contas, que não entram no relatório."
+            : "Nenhum lançamento encontrado para o período.", "error");
         return;
     }
 
@@ -282,6 +309,7 @@ export function gerarPDFRelatorio() {
                 <td class="col-descricao">${escapeMetaTexto(item.descricao)}</td>
                 <td class="col-valor ${item.tipo === 'Receita' ? 'valor-receita' : 'valor-despesa'}">R$ ${item.valor.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</td>
                 <td class="col-forma">${escapeMetaTexto(item.forma)}</td>
+                <td class="col-conta">${escapeMetaTexto((contaDoLancamento(item) || {}).nome || '—')}</td>
             </tr>
         `;
     });
@@ -328,6 +356,7 @@ export function gerarPDFRelatorio() {
                 .valor-receita { color: #34765d; }
                 .valor-despesa { color: #b56a45; }
                 .col-forma { color: #65736f; max-width: 145px; }
+                .col-conta { color: #65736f; max-width: 120px; }
                 .tipo-badge { display: inline-block; padding: 3px 6px; border-radius: 999px; font-size: 8px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
                 .tipo-receita { color: #286149; background: #e4f0e8; }
                 .tipo-despesa { color: #8f4f35; background: #f6e6dc; }
@@ -386,11 +415,12 @@ export function gerarPDFRelatorio() {
                         <th scope="col">Descrição</th>
                         <th scope="col" style="text-align: right;">Valor</th>
                         <th scope="col">Forma Pag.</th>
+                        <th scope="col">Conta</th>
                     </tr>
                 </thead>
                 <tbody>${rowsHtml}</tbody>
             </table>
-            <footer class="report-footer"><span>Documento gerado pelo <strong>Gestão Financeira</strong></span><span>Valores em reais (R$) · Relatório para conferência</span></footer>
+            <footer class="report-footer"><span>Documento gerado pelo <strong>Gestão Financeira</strong></span><span>Valores em reais (R$) · Relatório para conferência${transferenciasOcultas ? ` · ${transferenciasOcultas} transferência(s) entre contas próprias não entram nos totais` : ''}</span></footer>
             <script>
                 window.onload = function() { setTimeout(function() { window.print(); }, 500); }
             </script>

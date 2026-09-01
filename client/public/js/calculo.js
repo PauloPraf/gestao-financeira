@@ -155,20 +155,25 @@ export function invalidarProjecao() {
     _cacheProjecao.clear();
 }
 
+// Guarda um resultado no cache e garante que ele morra no fim deste ciclo de
+// execução. Toda escrita no cache precisa passar por aqui: uma entrada gravada
+// sem agendar a limpeza sobreviveria até a próxima gravação de dados, e um
+// caminho que só lesse essa chave continuaria vendo o número velho.
+function guardarNoCache(chave, resultado) {
+    if (!_limpezaAgendada) {
+        _limpezaAgendada = true;
+        queueMicrotask(() => { _cacheProjecao.clear(); _limpezaAgendada = false; });
+    }
+    _cacheProjecao.set(chave, resultado);
+    return resultado;
+}
+
 export function calcularProjecaoMensalTotal(opcoes) {
     const cobrirTudo = opcoes && opcoes.anoBase === null;
     const chave = cobrirTudo ? 'tudo' : `ano:${anoSelecionadoDashboard}`;
 
     if (_cacheProjecao.has(chave)) return _cacheProjecao.get(chave);
-
-    if (!_limpezaAgendada) {
-        _limpezaAgendada = true;
-        queueMicrotask(() => { _cacheProjecao.clear(); _limpezaAgendada = false; });
-    }
-
-    const resultado = calcularProjecaoMensalTotalSemCache(cobrirTudo);
-    _cacheProjecao.set(chave, resultado);
-    return resultado;
+    return guardarNoCache(chave, calcularProjecaoMensalTotalSemCache(cobrirTudo));
 }
 
 // Projeção de um ano qualquer, para o comparativo. Chave de cache própria de
@@ -180,10 +185,7 @@ export function calcularProjecaoMensalTotal(opcoes) {
 export function calcularProjecaoDoAno(ano) {
     const chave = `comparativo:${ano}`;
     if (_cacheProjecao.has(chave)) return _cacheProjecao.get(chave);
-
-    const resultado = projetarSobreMeses(listaMesesDoAno(ano));
-    _cacheProjecao.set(chave, resultado);
-    return resultado;
+    return guardarNoCache(chave, projetarSobreMeses(listaMesesDoAno(ano)));
 }
 
 export function calcularProjecaoMensalTotalSemCache(cobrirTudo) {

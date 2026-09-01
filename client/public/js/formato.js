@@ -25,13 +25,25 @@ export function abreviarTexto(texto) {
     return texto;
 }
 
-// Data de hoje em "AAAA-MM-DD" no fuso LOCAL.
-// Era new Date().toISOString().substring(0,10), que devolve a data em UTC:
-// no Brasil, entre 21h e meia-noite, a data padrão do lançamento e a data
-// do aporte saíam com o dia de amanhã.
-export function hojeISOLocal() {
-    const d = new Date();
+/**
+ * Uma Date em "AAAA-MM-DD" no fuso LOCAL.
+ *
+ * O atalho tentador é `d.toISOString().substring(0, 10)`, e ele está errado:
+ * toISOString converte para UTC antes de formatar. O primeiro dia do mês,
+ * `new Date(ano, mes, 1)`, é meia-noite local — que em qualquer fuso a leste de
+ * Greenwich já é o último dia do mês ANTERIOR em UTC. O relatório sairia com um
+ * mês a mais no começo do intervalo.
+ *
+ * No Brasil (UTC-3) o erro acontece na outra ponta: entre 21h e meia-noite,
+ * `new Date()` em UTC já é o dia seguinte, e a data padrão do formulário saía
+ * com a data de amanhã.
+ */
+export function paraISOLocal(d) {
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+export function hojeISOLocal() {
+    return paraISOLocal(new Date());
 }
 
 export function escapeMetaTexto(valor) {

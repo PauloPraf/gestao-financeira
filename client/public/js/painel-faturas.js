@@ -62,38 +62,49 @@ export function renderizarFaturaMensal(anoMes) {
     const tRec = document.getElementById('titulo-fatura-receitas');
     if (tRec) tRec.innerHTML = `<i data-lucide="trending-up" class="w-4 h-4 text-positive"></i> Receitas (${nomeMesLindo})`;
 
-    document.getElementById('fatura-total-despesas').innerText = `R$ ${despesasMes.total.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
-    document.getElementById('fatura-total-receitas').innerText = `R$ ${receitasMes.total.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
+    const totDesp = document.getElementById('fatura-total-despesas');
+    if (totDesp) totDesp.innerText = `R$ ${despesasMes.total.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
+    const totRec = document.getElementById('fatura-total-receitas');
+    if (totRec) totRec.innerText = `R$ ${receitasMes.total.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
 
-    const corpoDesp = document.getElementById('fatura-despesas-corpo');
-    if (corpoDesp) {
-        corpoDesp.innerHTML = despesasMes.itens.length === 0 ? `<tr><td colspan="4" class="p-4 text-center text-muted italic">Sem saídas.</td></tr>` : '';
-        despesasMes.itens.forEach(it => {
-            corpoDesp.innerHTML += `
-                <tr class="hover:bg-surface-sunken border-b border-line border-dashed">
-                    <td class="p-2.5 font-medium">${it.descricao}</td>
-                    <td class="p-2.5 text-muted">${it.category}</td>
-                    <td class="p-2.5 text-center"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-surface-sunken text-ink-soft">${it.tipo}</span></td>
-                    <td class="p-2.5 text-right font-semibold text-negative">R$ ${it.valor.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</td>
-                </tr>
-            `;
-        });
+    preencherTabela(document.getElementById('fatura-despesas-corpo'), despesasMes.itens, 'text-negative', 'Sem saídas.');
+    preencherTabela(document.getElementById('fatura-receitas-corpo'), receitasMes.itens, 'text-positive', 'Sem receitas.');
+}
+
+/**
+ * Monta o corpo de uma das tabelas de detalhe do mês.
+ *
+ * Duas correções em relação ao código que substituiu, repetido três vezes:
+ *
+ * 1. Escapa descrição e categoria. Elas iam cruas no innerHTML, e não vêm só do
+ *    teclado do usuário: descrição de extrato OFX é escrita pelo banco, e um
+ *    backup importado pode conter qualquer coisa. "Reforma <cozinha>" já
+ *    quebrava a célula; uma tag <img onerror> executava.
+ *
+ * 2. Filtra transferência. O cabeçalho mostra `total`, que não conta
+ *    transferência; as linhas vinham de `itens`, que conta. Somar as linhas
+ *    dava um número diferente do cabeçalho logo acima — e transferência não é
+ *    despesa nem receita, então não pertence a nenhuma das duas tabelas.
+ *
+ * Também troca `innerHTML +=` no laço, que reprocessava e recriava a tabela
+ * inteira a cada linha, por um join único.
+ */
+function preencherTabela(corpo, itens, corValor, textoVazio) {
+    if (!corpo) return;
+
+    const visiveis = itens.filter(it => !it.ehTransferencia);
+    if (!visiveis.length) {
+        corpo.innerHTML = `<tr><td colspan="4" class="p-4 text-center text-muted italic">${textoVazio}</td></tr>`;
+        return;
     }
 
-    const corpoRec = document.getElementById('fatura-receitas-corpo');
-    if (corpoRec) {
-        corpoRec.innerHTML = receitasMes.itens.length === 0 ? `<tr><td colspan="4" class="p-4 text-center text-muted italic">Sem receitas.</td></tr>` : '';
-        receitasMes.itens.forEach(it => {
-            corpoRec.innerHTML += `
-                <tr class="hover:bg-surface-sunken border-b border-line border-dashed">
-                    <td class="p-2.5 font-medium">${it.descricao}</td>
-                    <td class="p-2.5 text-muted">${it.category}</td>
-                    <td class="p-2.5 text-center"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-surface-sunken text-ink-soft">${it.tipo}</span></td>
-                    <td class="p-2.5 text-right font-semibold text-positive">R$ ${it.valor.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</td>
-                </tr>
-            `;
-        });
-    }
+    corpo.innerHTML = visiveis.map(it => `
+        <tr class="hover:bg-surface-sunken border-b border-line border-dashed">
+            <td class="p-2.5 font-medium">${escapeMetaTexto(it.descricao)}</td>
+            <td class="p-2.5 text-muted">${escapeMetaTexto(it.category)}</td>
+            <td class="p-2.5 text-center"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-surface-sunken text-ink-soft">${escapeMetaTexto(it.tipo)}</span></td>
+            <td class="p-2.5 text-right font-semibold ${corValor}">R$ ${(Number(it.valor) || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</td>
+        </tr>`).join('');
 }
 
 export function renderizarFaturaCartao(anoMes, cardType) {
@@ -131,18 +142,15 @@ export function renderizarFaturaCartao(anoMes, cardType) {
 
     const corpoCartao = document.getElementById('fatura-cartao-corpo');
     if (corpoCartao) {
-        corpoCartao.innerHTML = comprasCartao.length === 0 ? `<tr><td colspan="4" class="p-4 text-center text-muted italic">Sem lançamentos.</td></tr>` : '';
-        comprasCartao.forEach(it => {
-            const badgeColor = 'bg-surface-sunken';
-            corpoCartao.innerHTML += `
+        corpoCartao.innerHTML = comprasCartao.length === 0
+            ? `<tr><td colspan="4" class="p-4 text-center text-muted italic">Sem lançamentos.</td></tr>`
+            : comprasCartao.map(it => `
                 <tr class="hover:bg-surface-sunken border-b border-line border-dashed">
-                    <td class="p-2.5 font-medium">${it.descricao}</td>
-                    <td class="p-2.5 text-muted">${it.category}</td>
-                    <td class="p-2.5 text-center"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${badgeColor}">Fatura ${cardType}</span></td>
-                    <td class="p-2.5 text-right font-semibold text-negative">R$ ${it.valor.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</td>
-                </tr>
-            `;
-        });
+                    <td class="p-2.5 font-medium">${escapeMetaTexto(it.descricao)}</td>
+                    <td class="p-2.5 text-muted">${escapeMetaTexto(it.category)}</td>
+                    <td class="p-2.5 text-center"><span class="px-2 py-0.5 rounded bg-surface-sunken text-[10px] font-bold">Fatura ${escapeMetaTexto(cardType)}</span></td>
+                    <td class="p-2.5 text-right font-semibold text-negative">R$ ${(Number(it.valor) || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</td>
+                </tr>`).join('');
     }
 }
 
