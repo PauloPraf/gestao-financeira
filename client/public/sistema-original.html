@@ -480,7 +480,12 @@
                         </div>
                         <div>
                             <label for="cfg-data-inicial" class="block text-[10px] font-semibold text-muted uppercase tracking-wider mb-1">Data de Referência</label>
-                            <input type="date" id="cfg-data-inicial" value="2026-06-01" class="w-full bg-surface border border-line rounded-field px-3 py-2 text-ink focus:outline-none text-sm min-h-[44px]">
+                            <input type="date" id="cfg-data-inicial" value="2026-06-01" class="min-h-[44px] w-full rounded-field bg-surface px-3 py-2 text-sm text-ink shadow-border focus:shadow-border-hover">
+                            <p class="mt-1 text-[10px] leading-relaxed text-muted">O saldo inicial vale a partir desta data. Lançamentos anteriores não são somados de novo.</p>
+                        </div>
+                        <div>
+                            <label for="cfg-proprietario" class="block text-[10px] font-semibold text-muted uppercase tracking-wider mb-1">Proprietário</label>
+                            <input type="text" id="cfg-proprietario" placeholder="Nome que aparece no rodapé e no extrato" class="min-h-[44px] w-full rounded-field bg-surface px-3 py-2 text-sm text-ink shadow-border focus:shadow-border-hover">
                         </div>
                         <button onclick="salvarConfiguracoes()" class="w-full bg-copper hover:bg-copper-mark text-white font-medium py-2.5 px-4 rounded-field transition duration-150 flex items-center justify-center gap-2 text-sm min-h-[44px]">
                             <i data-lucide="save" class="w-4 h-4"></i> Aplicar Alterações
@@ -1392,6 +1397,7 @@
         function mesmoId(a, b) { return String(a) === String(b); }
 
         function salvarLocalStorage() {
+            invalidarProjecao();
             const ok = [
                 safeSave('fin_configuracoes_v2', configuracoes),
                 safeSave('fin_lancamentos_v2', lancamentos),
@@ -1626,7 +1632,7 @@
         let mesFiltroDespesas = "Todos";
         let mesFiltroFormas = "Todos";
 
-        let chartDespesas, chartReceitas, chartEvolucao, chartFormas, chartJuros, chartFaturasCartao;
+        let chartDespesas, chartReceitas, chartFormas, chartJuros, chartFaturasCartao;
         let chartProjecaoDespesas, chartProjecaoReceitas;
         let confirmCallback = null;
 
@@ -2512,6 +2518,9 @@
             const saldoIniInput = document.getElementById('cfg-saldo-inicial');
             if (saldoIniInput) saldoIniInput.value = configuracoes.saldoInicial;
 
+            const propInput = document.getElementById('cfg-proprietario');
+            if (propInput) propInput.value = configuracoes.proprietario || '';
+
             const dataIniInput = document.getElementById('cfg-data-inicial');
             if (dataIniInput) dataIniInput.value = configuracoes.dataInicial;
 
@@ -2543,6 +2552,8 @@
 
             configuracoes.saldoInicial = sIniInput ? (parseFloat(sIniInput.value) || 0) : 2000.00;
             configuracoes.dataInicial = dIniInput ? dIniInput.value : "2026-06-01";
+            const propIn = document.getElementById('cfg-proprietario');
+            if (propIn) configuracoes.proprietario = propIn.value.trim();
 
             // Renomear um cartão precisa acompanhar os lançamentos, senão eles
             // ficam órfãos: a forma de pagamento guarda o nome dentro da string.
@@ -3325,8 +3336,34 @@
             return saida;
         }
 
+        // Um único redesenho do painel chamava esta função 8 vezes — cada card,
+        // cada gráfico e o alerta refaziam a projeção inteira do zero. O cache
+        // vale só até o fim do ciclo atual de execução e é descartado em
+        // qualquer gravação, então não há como servir número velho.
+        let _cacheProjecao = new Map();
+        let _limpezaAgendada = false;
+
+        function invalidarProjecao() {
+            _cacheProjecao.clear();
+        }
+
         function calcularProjecaoMensalTotal(opcoes) {
             const cobrirTudo = opcoes && opcoes.anoBase === null;
+            const chave = cobrirTudo ? 'tudo' : `ano:${anoSelecionadoDashboard}`;
+
+            if (_cacheProjecao.has(chave)) return _cacheProjecao.get(chave);
+
+            if (!_limpezaAgendada) {
+                _limpezaAgendada = true;
+                queueMicrotask(() => { _cacheProjecao.clear(); _limpezaAgendada = false; });
+            }
+
+            const resultado = calcularProjecaoMensalTotalSemCache(cobrirTudo);
+            _cacheProjecao.set(chave, resultado);
+            return resultado;
+        }
+
+        function calcularProjecaoMensalTotalSemCache(cobrirTudo) {
             const meses = cobrirTudo ? gerarListaProjecaoCompleta() : gerarListaProjecaoMeses(anoSelecionadoDashboard);
             let projDespesas = meses.map(m => ({ ...m, total: 0, itens: [] }));
             let projReceitas = meses.map(m => ({ ...m, total: 0, itens: [] }));
@@ -3627,7 +3664,6 @@
 
             if(chartDespesas) chartDespesas.destroy();
             if(chartReceitas) chartReceitas.destroy();
-            if(chartEvolucao) chartEvolucao.destroy();
             if(chartFormas) chartFormas.destroy();
             if(chartJuros) chartJuros.destroy();
             if(chartProjecaoDespesas) chartProjecaoDespesas.destroy();
