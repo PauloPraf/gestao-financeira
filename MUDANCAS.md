@@ -325,7 +325,57 @@ Sem servidor, o backup manual é a única cópia que existe. Se você nunca expo
 ou se a última vez passou de 14 dias, aparece uma faixa no topo com um botão para
 exportar na hora.
 
-### 2.11 Metas: editar sem pop-up do navegador
+### 2.11 Orçamento por categoria
+
+Antes o sistema era um retrovisor: respondia "quanto gastei em Alimentação?" mas não
+"posso gastar mais este mês?". É a diferença entre contabilidade e orçamento.
+
+**Como funciona.** Em *Configurações → Categorias*, ao lado de cada categoria há um
+campo de teto mensal. Deixar em branco significa sem limite, que é como era antes.
+
+No painel aparece um bloco **Orçamento do mês** com, para cada categoria que tem
+teto: quanto foi gasto, quanto sobra, a porcentagem e uma barra. Verde até 80%,
+âmbar de 80 a 100%, vermelho acima — e o rótulo diz por escrito ("R$ 300,00
+disponível" ou "R$ 200,00 acima"), para não depender só da cor.
+
+O consumo usa **a mesma base do card "Despesas"**: parcela e fatura contam no ciclo
+certo, não o valor cheio na data da compra. Se fosse diferente, o orçamento
+discordaria do card logo ao lado.
+
+### 2.12 Importar o extrato do banco
+
+Digitar lançamento a lançamento é a maior causa de abandono em sistema de finanças
+pessoais.
+
+**Como funciona.** Em *Configurações → Cópia de Segurança*, o botão "Importar
+extrato do banco" aceita:
+
+- **OFX** — o formato que os bancos oferecem para download, tanto o antigo (1.x)
+  quanto o novo (2.x).
+- **CSV** — o formato é detectado sozinho: separador `;`, `,` ou tabulação, colunas
+  achadas pelo nome no cabeçalho, valores em `1.234,56` ou `1234.56`, datas em
+  `dd/mm/aaaa` ou `aaaa-mm-dd`. Funciona também com bancos que separam débito e
+  crédito em duas colunas.
+
+**Nada entra automaticamente.** Abre uma tela de conferência onde você marca o que
+importar, ajusta a categoria e escolhe a forma de pagamento. Isso é proposital: um
+extrato traz transferência entre contas suas, estorno e — o mais importante — o
+**pagamento da fatura do cartão**, que **não pode** virar despesa nova, porque a
+fatura já é calculada a partir das compras. Importá-la contaria o gasto duas vezes.
+A tela avisa isso explicitamente.
+
+**Duplicatas.** O sistema reconhece o que já existe pelo identificador que o banco
+dá à transação (FITID); sem ele, por data + valor + as primeiras palavras da
+descrição. Vêm desmarcadas, e o botão "marcar todos" não as ressuscita — seria o
+jeito mais fácil de duplicar o histórico inteiro sem perceber. Se você importar o
+mesmo arquivo duas vezes, o botão de confirmar simplesmente fica desabilitado.
+
+**Categoria sugerida.** O sistema aprende com o que você já lançou: monta um índice
+de palavra para categoria mais usada. Se "SUPERMERCADO" sempre virou Alimentação, a
+próxima importação já sugere Alimentação. Quando não sabe, deixa em branco em vez de
+chutar.
+
+### 2.13 Metas: editar sem pop-up do navegador
 
 Editar uma meta abria **duas caixinhas do sistema operacional em sequência**, uma
 por campo — e nem dava para editar o prazo ou a observação. Excluir usava outra
@@ -539,13 +589,6 @@ problema, e nenhum app de mercado brasileiro faz isso.
 
 Prefiro dizer isso a deixar você descobrir sozinho.
 
-- **Orçamento por categoria.** Hoje o sistema responde "quanto gastei em
-  Alimentação?" mas não "posso gastar mais este mês?". É a diferença entre
-  contabilidade e orçamento. É funcionalidade nova, não correção — ficou para
-  depois.
-- **Importar extrato do banco (OFX/CSV).** Valor altíssimo, porque digitar tudo à
-  mão é a maior causa de abandono desse tipo de sistema. Mas depende do modelo de
-  dados estar arrumado — e agora está, então é o próximo passo natural.
 - **Separar o JavaScript em vários arquivos.** Foi começado pelo lado mais seguro
   (as regras financeiras saíram para arquivo próprio). O resto ainda depende de o
   HTML enxergar as funções pelo nome; mover isso exige reescrever os botões um a um.
@@ -615,7 +658,9 @@ pnpm test
 | Alvos de toque pequenos demais | 14 | 0 |
 | Imagens quebradas | 4 | 0 |
 | Fontes carregando | 0 de 3 | 3 de 3 |
-| Testes das contas | 0 | 28 |
+| Testes automáticos | 0 | 57 |
 | Caixinhas do navegador (`prompt`/`confirm`) | 3 | 0 |
 | Cartões suportados | 2, fixos no código | quantos você quiser |
+| Orçamento por categoria | não existia | teto mensal com barra de consumo |
+| Entrada de lançamentos | só digitando | digitando ou importando o extrato |
 | Histórico de versões | nenhum | 28 commits |

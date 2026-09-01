@@ -88,6 +88,8 @@
     <!-- Regras financeiras: funções puras, fora do HTML para poderem ser
          testadas com `pnpm test`. Mesmo arquivo usado pelo app e pelos testes. -->
     <script src="/regras-financeiras.js"></script>
+    <!-- Leitura de extrato bancário (OFX e CSV), também testável fora do navegador. -->
+    <script src="/importador-extrato.js"></script>
 
     <!-- Fontes: carregadas por <link> em vez de @import dentro do <style>.
          O @import só é válido no topo da folha de estilo; o da direção Ledger
@@ -543,6 +545,10 @@
                                 <button onclick="document.getElementById('input-importar-backup').click()" class="w-full bg-surface-sunken hover:bg-surface-sunken text-ink font-medium py-2.5 px-3 rounded-field transition duration-150 flex items-center justify-center gap-2 text-xs min-h-[44px]">
                                     <i data-lucide="upload" class="w-3.5 h-3.5"></i> Importar Arquivo (.json)
                                 </button>
+                                <input type="file" id="input-extrato" onchange="importarExtratoBancario(this)" accept=".ofx,.csv,.txt" class="hidden">
+                                <button onclick="document.getElementById('input-extrato').click()" class="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-field bg-teal px-3 py-2.5 text-xs font-medium text-white hover:bg-ink">
+                                    <i data-lucide="landmark" class="h-3.5 w-3.5"></i> Importar extrato do banco (.ofx / .csv)
+                                </button>
                                 <button onclick="exportarCSV()" class="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-field bg-surface-sunken px-3 py-2.5 text-xs font-medium text-ink hover:bg-line">
                                     <i data-lucide="table" class="h-3.5 w-3.5"></i> Exportar para planilha (.csv)
                                 </button>
@@ -901,6 +907,22 @@
                         <span class="self-start rounded-full bg-warning/15 px-2.5 py-1 text-[9px] font-bold uppercase tracking-[.08em] text-warning sm:self-auto">Vencimento próximo</span>
                     </div>
                     <div id="alerta-fatura-itens" class="mt-3 grid grid-cols-1 gap-2 md:grid-cols-2"></div>
+                </div>
+
+                <!-- ORÇAMENTO POR CATEGORIA
+                     Antes o sistema só respondia "quanto gastei"; era um retrovisor.
+                     Com um teto por categoria ele passa a responder "posso gastar
+                     mais este mês", que é a pergunta que se faz antes de comprar. -->
+                <div id="painel-orcamento" class="hidden rounded-card bg-surface p-4 shadow-border md:p-5">
+                    <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-line pb-3">
+                        <h3 class="font-display text-base uppercase tracking-[.075em] text-ink">Orçamento do mês</h3>
+                        <span id="orcamento-resumo" class="tabular text-xs text-muted"></span>
+                    </div>
+                    <div id="orcamento-itens" class="mt-4 grid grid-cols-1 gap-x-6 gap-y-4 lg:grid-cols-2"></div>
+                    <p id="orcamento-vazio" class="hidden pt-4 text-xs leading-relaxed text-muted">
+                        Nenhuma categoria tem teto definido. Vá em <strong>Configurações &rsaquo; Categorias</strong> e
+                        informe um valor mensal ao lado das categorias que você quer acompanhar.
+                    </p>
                 </div>
 
                 <!-- Seção de Projeções do Fluxo de Caixa (Gráficos de Linha - Com Seletor de Ano) -->
@@ -1310,6 +1332,8 @@
             const confirmar = document.getElementById('custom-confirm-modal');
             const exportar = document.getElementById('export-pdf-modal');
             const aportes = document.getElementById('modal-extrato-aportes');
+            const importarEl = document.getElementById('modal-importar-extrato');
+            if (importarEl) { fecharRevisaoImportacao(); return; }
             const editarLancamentoEl = document.getElementById('modal-editar-lancamento');
             if (editarLancamentoEl) { fecharEdicaoLancamento(); return; }
             const editarMetaEl = document.getElementById('modal-editar-meta');
@@ -1330,6 +1354,7 @@
             dataInicial: "2026-06-01",
             proprietario: "Érin Almeida",
             categorias: ["Alimentação", "Transporte", "Moradia", "Saúde", "Educação", "Lazer", "Outros", "Salário", "Freelancer", "Investimento"],
+            orcamentos: {},
             cartoes: [
                 { nome: "Santander", fim: 6, vencimento: 12, cor: CORES_CARTAO[0] },
                 { nome: "Bradesco", fim: 9, vencimento: 15, cor: CORES_CARTAO[1] }
@@ -1494,6 +1519,248 @@
             document.body.appendChild(a); a.click(); a.remove();
             URL.revokeObjectURL(url);
             showToast(`${lancamentos.length} lançamento(s) exportado(s) para planilha.`, 'success');
+        }
+
+        // ===================================================================
+        // IMPORTAÇÃO DE EXTRATO BANCÁRIO
+        //
+        // Nada entra automaticamente. Um extrato traz transferência entre contas
+        // próprias, estorno e o pagamento da fatura do cartão — este último NÃO
+        // pode virar despesa nova, porque a fatura já é calculada a partir das
+        // compras. Por isso existe a tela de conferência.
+        // ===================================================================
+
+        let candidatosImportacao = [];
+
+        /**
+         * Decide a codificação do arquivo em vez de assumir uma.
+         *
+         * Extrato de banco brasileiro costuma vir em latin-1, mas nem sempre —
+         * e forçar latin-1 corrompe arquivo UTF-8: o cabeçalho "Descrição" vira
+         * "DescriÃ§Ã£o", a coluna não é reconhecida e todas as descrições se
+         * perdem. Aqui tenta-se UTF-8 primeiro; se aparecer o caractere de
+         * substituição (sinal de bytes inválidos), relê como windows-1252.
+         */
+        function decodificarArquivo(buffer) {
+            const bytes = new Uint8Array(buffer);
+            const comoUtf8 = new TextDecoder('utf-8').decode(bytes);
+            if (!comoUtf8.includes('�')) return comoUtf8;
+            try {
+                return new TextDecoder('windows-1252').decode(bytes);
+            } catch {
+                return comoUtf8;
+            }
+        }
+
+        function importarExtratoBancario(input) {
+            const arquivo = input.files[0];
+            input.value = '';
+            if (!arquivo) return;
+
+            const Importador = globalThis.ImportadorExtrato;
+            if (!Importador) { showToast('O leitor de extrato não carregou. Recarregue a página.', 'error'); return; }
+
+            const leitor = new FileReader();
+            leitor.onload = (e) => {
+                let linhas;
+                try {
+                    linhas = Importador.lerExtrato(decodificarArquivo(e.target.result), arquivo.name);
+                } catch (err) {
+                    console.error(err);
+                    showToast('Não consegui ler este arquivo.', 'error');
+                    return;
+                }
+
+                if (!linhas.length) {
+                    showToast('Nenhuma transação encontrada. O arquivo precisa ser um OFX do banco ou um CSV com colunas de data, descrição e valor.', 'error');
+                    return;
+                }
+
+                const indice = Importador.construirIndiceDeCategorias(lancamentos);
+                candidatosImportacao = Importador.marcarDuplicados(linhas, lancamentos).map((c, i) => ({
+                    ...c,
+                    indice: i,
+                    categoria: Importador.sugerirCategoria(c.descricao, configuracoes.categorias, indice) || '',
+                    // Duplicata começa desmarcada: o padrão seguro é não repetir.
+                    selecionado: !c.duplicado
+                }));
+
+                abrirRevisaoImportacao(arquivo.name);
+            };
+            leitor.onerror = () => showToast('Falha ao abrir o arquivo.', 'error');
+            leitor.readAsArrayBuffer(arquivo); // a codificação é detectada em decodificarArquivo()
+        }
+
+        // Duas operações distintas de propósito: abrir o modal precisa remover uma
+        // instância anterior SEM apagar a lista que acabou de ser montada.
+        function removerModalImportacao() {
+            document.getElementById('modal-importar-extrato')?.remove();
+        }
+
+        function fecharRevisaoImportacao() {
+            removerModalImportacao();
+            candidatosImportacao = [];
+        }
+
+        function alternarCandidato(i, marcado) {
+            if (candidatosImportacao[i]) candidatosImportacao[i].selecionado = marcado;
+            atualizarRodapeImportacao();
+        }
+
+        function definirCategoriaCandidato(i, valor) {
+            if (candidatosImportacao[i]) candidatosImportacao[i].categoria = valor;
+        }
+
+        function marcarTodosCandidatos(marcado) {
+            // "Marcar todos" não ressuscita duplicata: seria o caminho mais fácil
+            // para o usuário duplicar o histórico inteiro sem perceber.
+            candidatosImportacao.forEach(c => { if (!c.duplicado) c.selecionado = marcado; });
+            document.querySelectorAll('[data-candidato]').forEach(cb => {
+                const i = Number(cb.getAttribute('data-candidato'));
+                if (!candidatosImportacao[i]?.duplicado) cb.checked = marcado;
+            });
+            atualizarRodapeImportacao();
+        }
+
+        function atualizarRodapeImportacao() {
+            const n = candidatosImportacao.filter(c => c.selecionado).length;
+            const botao = document.getElementById('btn-confirmar-importacao');
+            if (botao) {
+                botao.textContent = n ? `Importar ${n} lançamento(s)` : 'Nenhum selecionado';
+                botao.disabled = n === 0;
+            }
+        }
+
+        function abrirRevisaoImportacao(nomeArquivo) {
+            removerModalImportacao();
+
+            const total = candidatosImportacao.length;
+            const duplicados = candidatosImportacao.filter(c => c.duplicado).length;
+            const moeda = v => `R$ ${(Number(v) || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
+
+            const opcoesCategoria = (selecionada) => '<option value="">— escolher —</option>' +
+                [...new Set(configuracoes.categorias)].map(c =>
+                    `<option value="${escapeMetaTexto(c)}"${c === selecionada ? ' selected' : ''}>${escapeMetaTexto(c)}</option>`).join('');
+
+            const opcoesForma = formasDePagamento()
+                .filter(f => f.saiDoCaixaNoAto === true)
+                .map(f => `<option value="${escapeMetaTexto(f.valor)}"${f.valor === 'PIX' ? ' selected' : ''}>${escapeMetaTexto(f.rotulo)}</option>`).join('');
+
+            const linhas = candidatosImportacao.map((c) => `
+                <tr class="border-b border-line ${c.duplicado ? 'opacity-60' : ''}">
+                    <td class="p-2 text-center">
+                        <input type="checkbox" data-candidato="${c.indice}" ${c.selecionado ? 'checked' : ''}
+                            onchange="alternarCandidato(${c.indice}, this.checked)"
+                            aria-label="Importar ${escapeMetaTexto(c.descricao)}" class="h-4 w-4 accent-[#a85f3d]">
+                    </td>
+                    <td class="tabular whitespace-nowrap p-2 font-mono text-[11px]">${formatarDataBr(c.data)}</td>
+                    <td class="p-2">
+                        <span class="block max-w-[22ch] truncate text-xs text-ink sm:max-w-none" title="${escapeMetaTexto(c.descricao)}">${escapeMetaTexto(c.descricao)}</span>
+                        ${c.duplicado ? '<span class="mt-0.5 inline-block rounded-full bg-warning-soft px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-warning">já existe</span>' : ''}
+                    </td>
+                    <td class="p-2">
+                        <label class="sr-only" for="cat-imp-${c.indice}">Categoria</label>
+                        <select id="cat-imp-${c.indice}" onchange="definirCategoriaCandidato(${c.indice}, this.value)"
+                            class="min-h-[36px] w-full rounded-field bg-surface px-2 text-xs shadow-border">${opcoesCategoria(c.categoria)}</select>
+                    </td>
+                    <td class="tabular whitespace-nowrap p-2 text-right text-xs font-bold ${c.tipo === 'Despesa' ? 'text-negative' : 'text-positive'}">
+                        ${c.tipo === 'Despesa' ? '−' : '+'} ${moeda(c.valor)}
+                    </td>
+                </tr>`).join('');
+
+            document.body.insertAdjacentHTML('beforeend', `
+                <div id="modal-importar-extrato" class="fixed inset-0 z-[100] flex items-center justify-center bg-ink/55 p-3 backdrop-blur-sm" onclick="if(event.target===this) fecharRevisaoImportacao()">
+                    <section class="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-section bg-surface shadow-raised" role="dialog" aria-modal="true" aria-labelledby="titulo-importar-extrato">
+                        <header class="shrink-0 border-b border-line bg-ink px-5 py-4 text-white">
+                            <p class="text-[10px] font-bold uppercase tracking-[.18em] text-copper-mark">Extrato bancário</p>
+                            <h2 id="titulo-importar-extrato" class="mt-1 font-display text-xl">Conferir antes de importar</h2>
+                            <p class="mt-1 text-xs text-white/60">
+                                ${total} transação(ões) em ${escapeMetaTexto(nomeArquivo)}${duplicados ? ` · ${duplicados} já existe(m) e vem(êm) desmarcada(s)` : ''}
+                            </p>
+                        </header>
+
+                        <div class="shrink-0 border-b border-line bg-surface-sunken px-5 py-3">
+                            <div class="flex flex-wrap items-end gap-3">
+                                <div class="min-w-[12rem] flex-1">
+                                    <label for="imp-forma" class="mb-1 block text-[10px] font-bold uppercase tracking-wider text-muted">Forma de pagamento</label>
+                                    <select id="imp-forma" class="min-h-[44px] w-full rounded-field bg-surface px-2 text-xs shadow-border">${opcoesForma}</select>
+                                </div>
+                                <button onclick="marcarTodosCandidatos(true)" class="min-h-[44px] rounded-field bg-surface px-3 text-xs font-semibold text-ink shadow-border hover:bg-line">Marcar todos</button>
+                                <button onclick="marcarTodosCandidatos(false)" class="min-h-[44px] rounded-field bg-surface px-3 text-xs font-semibold text-ink shadow-border hover:bg-line">Desmarcar todos</button>
+                            </div>
+                            <p class="mt-2 text-[11px] leading-relaxed text-muted">
+                                Deixe de fora transferências entre contas suas e o <strong>pagamento da fatura do cartão</strong> —
+                                a fatura já é calculada a partir das compras, e importá-la contaria o gasto duas vezes.
+                            </p>
+                        </div>
+
+                        <div class="min-h-0 flex-1 overflow-y-auto">
+                            <table class="w-full text-left">
+                                <thead class="sticky top-0 bg-surface-sunken text-[10px] uppercase tracking-wider text-muted">
+                                    <tr>
+                                        <th scope="col" class="p-2 text-center">Incluir</th>
+                                        <th scope="col" class="p-2">Data</th>
+                                        <th scope="col" class="p-2">Descrição</th>
+                                        <th scope="col" class="p-2">Categoria</th>
+                                        <th scope="col" class="p-2 text-right">Valor</th>
+                                    </tr>
+                                </thead>
+                                <tbody>${linhas}</tbody>
+                            </table>
+                        </div>
+
+                        <footer class="flex shrink-0 justify-end gap-2 border-t border-line px-5 py-4">
+                            <button type="button" onclick="fecharRevisaoImportacao()" class="min-h-[44px] rounded-field bg-surface-sunken px-4 text-xs font-semibold text-ink-soft hover:bg-line">Cancelar</button>
+                            <button type="button" id="btn-confirmar-importacao" onclick="confirmarImportacaoExtrato()" class="min-h-[44px] rounded-field bg-copper px-4 text-xs font-semibold text-white hover:bg-copper-mark disabled:cursor-not-allowed disabled:opacity-45"></button>
+                        </footer>
+                    </section>
+                </div>`);
+
+            atualizarRodapeImportacao();
+        }
+
+        function confirmarImportacaoExtrato() {
+            const escolhidos = candidatosImportacao.filter(c => c.selecionado);
+            if (!escolhidos.length) return;
+
+            const semCategoria = escolhidos.filter(c => !c.categoria).length;
+            const forma = document.getElementById('imp-forma')?.value || 'PIX';
+
+            const gravar = () => {
+                escolhidos.forEach(c => {
+                    lancamentos.push({
+                        id: novoId(),
+                        // Guarda o identificador do banco: é o que permite reconhecer
+                        // esta mesma transação numa importação futura.
+                        fitid: c.fitid || undefined,
+                        data: c.data,
+                        tipo: c.tipo,
+                        categoria: c.categoria || 'Outros',
+                        descricao: c.descricao,
+                        valor: c.valor,
+                        forma,
+                        obs: 'Importado do extrato bancário',
+                        prazoTipo: 'A Vista',
+                        parcelas: 1
+                    });
+                });
+
+                lancamentos.sort((a, b) => new Date(a.data) - new Date(b.data));
+                salvarLocalStorage();
+                fecharRevisaoImportacao();
+                atualizarControlesCaixa();
+                renderizarTabelas();
+                reconstruirGraficos();
+                showToast(`${escolhidos.length} lançamento(s) importado(s).`, 'success');
+            };
+
+            if (semCategoria) {
+                openConfirmModal(
+                    'Importar sem categoria?',
+                    `${semCategoria} lançamento(s) estão sem categoria e vão entrar como "Outros". Você pode ajustar depois pelo botão de editar.`,
+                    gravar
+                );
+            } else gravar();
         }
 
         // A validação anterior era só "as duas chaves existem e são truthy".
@@ -2531,17 +2798,25 @@
 
             const divLista = document.getElementById('lista-categorias');
             if (divLista) {
-                divLista.innerHTML = '';
-                configuracoes.categorias.forEach((cat, index) => {
-                    divLista.innerHTML += `
-                        <div class="flex justify-between items-center bg-surface-sunken p-1.5 px-3 rounded mb-1 text-sm text-ink border border-line">
-                            <span>${cat}</span>
-                            <button onclick="removerCategoria(${index})" class="text-negative hover:text-negative p-1 min-h-[44px] min-w-[44px] flex items-center justify-center">
-                                <span>&times;</span>
-                            </button>
+                // Cada categoria carrega, opcionalmente, um teto mensal de gasto.
+                // Em branco = sem limite, que é o comportamento de antes.
+                divLista.innerHTML = configuracoes.categorias.map((cat, index) => `
+                    <div class="mb-1 flex items-center gap-2 rounded-field bg-surface-sunken px-2 py-1.5">
+                        <span class="min-w-0 flex-1 truncate text-sm text-ink">${escapeMetaTexto(cat)}</span>
+                        <div class="flex shrink-0 items-center gap-1">
+                            <span class="text-[10px] font-semibold text-muted">R$</span>
+                            <label for="orc-${index}" class="sr-only">Teto mensal para ${escapeMetaTexto(cat)}</label>
+                            <input type="number" id="orc-${index}" min="0" step="0.01" inputmode="decimal"
+                                value="${Number(configuracoes.orcamentos?.[cat]) || ''}" placeholder="sem teto"
+                                data-orcamento-categoria="${escapeMetaTexto(cat)}"
+                                class="min-h-[36px] w-24 rounded-field bg-surface px-2 text-right text-xs text-ink shadow-border focus:shadow-border-hover">
                         </div>
-                    `;
-                });
+                        <button onclick="removerCategoria(${index})" aria-label="Remover categoria ${escapeMetaTexto(cat)}"
+                            class="flex h-9 w-9 shrink-0 items-center justify-center rounded-field text-muted hover:bg-negative-soft hover:text-negative">
+                            <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>
+                        </button>
+                    </div>
+                `).join('');
             }
             if (typeof lucide !== 'undefined') lucide.createIcons();
         }
@@ -2554,6 +2829,16 @@
             configuracoes.dataInicial = dIniInput ? dIniInput.value : "2026-06-01";
             const propIn = document.getElementById('cfg-proprietario');
             if (propIn) configuracoes.proprietario = propIn.value.trim();
+
+            // Tetos por categoria. Campo vazio remove o teto em vez de gravar zero,
+            // senão "sem limite" viraria "limite de R$ 0,00".
+            const orcamentos = {};
+            document.querySelectorAll('[data-orcamento-categoria]').forEach(campo => {
+                const categoria = campo.getAttribute('data-orcamento-categoria');
+                const valor = parseFloat(campo.value);
+                if (Number.isFinite(valor) && valor > 0) orcamentos[categoria] = valor;
+            });
+            configuracoes.orcamentos = orcamentos;
 
             // Renomear um cartão precisa acompanhar os lançamentos, senão eles
             // ficam órfãos: a forma de pagamento guarda o nome dentro da string.
@@ -3553,6 +3838,90 @@
             }
         }
 
+        /**
+         * Consumo do orçamento no mês selecionado.
+         *
+         * Usa a MESMA base do card "Despesas" do painel — a projeção, que aloca
+         * parcela e fatura no ciclo certo. Se usasse o valor cheio na data da
+         * compra, o orçamento discordaria do card logo ao lado.
+         */
+        function calcularConsumoDoOrcamento(anoMes) {
+            const tetos = configuracoes.orcamentos || {};
+            const nomes = Object.keys(tetos);
+            if (!nomes.length) return [];
+
+            const { projDespesas } = calcularProjecaoMensalTotal();
+            const mes = projDespesas.find(m => m.anoMes === anoMes);
+            const gastoPorCategoria = {};
+            (mes ? mes.itens : []).forEach(it => {
+                const cat = it.category || 'Sem categoria';
+                gastoPorCategoria[cat] = (gastoPorCategoria[cat] || 0) + (Number(it.valor) || 0);
+            });
+
+            return nomes.map(cat => {
+                const teto = Number(tetos[cat]) || 0;
+                const gasto = gastoPorCategoria[cat] || 0;
+                return {
+                    categoria: cat,
+                    teto,
+                    gasto,
+                    restante: teto - gasto,
+                    percentual: teto > 0 ? (gasto / teto) * 100 : 0
+                };
+            }).sort((a, b) => b.percentual - a.percentual);
+        }
+
+        function renderizarOrcamento() {
+            const painel = document.getElementById('painel-orcamento');
+            const itens = document.getElementById('orcamento-itens');
+            const resumo = document.getElementById('orcamento-resumo');
+            const vazio = document.getElementById('orcamento-vazio');
+            if (!painel || !itens) return;
+
+            const temCategorias = Object.keys(configuracoes.orcamentos || {}).length > 0;
+            painel.classList.remove('hidden');
+
+            if (!temCategorias) {
+                itens.innerHTML = '';
+                resumo.textContent = '';
+                vazio.classList.remove('hidden');
+                return;
+            }
+            vazio.classList.add('hidden');
+
+            const linhas = calcularConsumoDoOrcamento(mesSelecionadoGeral);
+            const moeda = v => `R$ ${(Number(v) || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
+
+            const totalTeto = linhas.reduce((s, l) => s + l.teto, 0);
+            const totalGasto = linhas.reduce((s, l) => s + l.gasto, 0);
+            const estouradas = linhas.filter(l => l.gasto > l.teto).length;
+            resumo.textContent = `${moeda(totalGasto)} de ${moeda(totalTeto)}` + (estouradas ? ` · ${estouradas} acima do teto` : '');
+
+            itens.innerHTML = linhas.map(l => {
+                const estourou = l.gasto > l.teto;
+                const perto = !estourou && l.percentual >= 80;
+                // Cor não é o único sinal: o rótulo à direita diz o estado por escrito.
+                const corHex = estourou ? '#a13030' : perto ? '#8f5d1f' : '#34765d';
+                const rotulo = estourou
+                    ? `${moeda(Math.abs(l.restante))} acima`
+                    : `${moeda(l.restante)} disponível`;
+                return `
+                    <div>
+                        <div class="flex items-baseline justify-between gap-3">
+                            <span class="min-w-0 truncate text-sm font-semibold text-ink">${escapeMetaTexto(l.categoria)}</span>
+                            <span class="tabular shrink-0 text-xs font-semibold" style="color:${corHex}">${rotulo}</span>
+                        </div>
+                        <div class="mt-1.5 h-2 overflow-hidden rounded-full bg-surface-sunken">
+                            <div class="h-full rounded-full" style="width:${Math.min(l.percentual, 100)}%;background-color:${corHex};transition:width 300ms ease-out"></div>
+                        </div>
+                        <div class="tabular mt-1 flex justify-between text-[10px] text-muted">
+                            <span>${moeda(l.gasto)} gastos</span>
+                            <span>teto ${moeda(l.teto)} · ${l.percentual.toFixed(0)}%</span>
+                        </div>
+                    </div>`;
+            }).join('');
+        }
+
         function atualizarAlertaFatura() {
             const painel = document.getElementById('alerta-fatura-dashboard');
             const resumo = document.getElementById('alerta-fatura-resumo');
@@ -3681,6 +4050,7 @@
             atualizarDropdownFatura();
             atualizarControlesCaixa();
             atualizarAlertaFatura();
+            renderizarOrcamento();
 
             const labelsProjecao = projDespesas.map(m => m.rotulo);
             const valoresDespProj = projDespesas.map(m => parseFloat(m.total.toFixed(2)));
