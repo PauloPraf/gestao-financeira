@@ -1,0 +1,268 @@
+<div align="center">
+
+<img src="client/public/monograma-ea.svg" width="72" height="72" alt="Monograma E.A.">
+
+# Gestão Financeira &amp; Crédito
+
+**Livro-caixa pessoal com controle de cartões, parcelas, PIX no crédito e metas.**
+Roda inteiro no navegador, sem servidor e sem conta.
+
+</div>
+
+---
+
+## O que é
+
+Um sistema de finanças pessoais feito para uma pessoa só, que enxerga não apenas o
+saldo de hoje, mas **o compromisso futuro**: parcelas em aberto, faturas por ciclo de
+cartão e projeção mês a mês.
+
+O que ele faz de diferente da maioria dos apps do gênero é tratar **PIX no crédito**
+(antecipação via cartão) como uma operação de primeira classe: você informa quanto
+recebeu e quanto vai pagar, e o sistema cria sozinho os dois lados — a entrada do
+dinheiro e a dívida parcelada no cartão — calculando o custo da operação.
+
+### Funcionalidades
+
+| | |
+|---|---|
+| **Lançamentos** | Receitas e despesas, à vista, parceladas ou **fixas (todo mês)**, com categoria e observação |
+| **Cartões** | Lista editável, cada um com fechamento, vencimento e cor próprios |
+| **Fluxo de caixa** | A compra no cartão entra na fatura do ciclo e debita o caixa no vencimento |
+| **PIX no crédito** | Gera o par entrada + dívida parcelada, vinculados entre si |
+| **Metas** | Objetivos com aportes, progresso, prazo e extrato individual |
+| **Painel** | 6 indicadores e 6 gráficos com detalhamento ao clicar |
+| **Alertas** | Aviso de fatura vencendo nos próximos 7 dias |
+| **Saídas** | Extrato em PDF, planilha `.csv` e backup `.json` |
+| **Celular** | Instalável e funciona sem internet (PWA) |
+
+---
+
+## Começando
+
+Requer **Node.js 22+** e **pnpm**.
+
+```bash
+pnpm install
+pnpm dev
+```
+
+Abra o endereço que o Vite mostrar. A senha de acesso padrão é `131208`.
+
+> **Sobre a senha:** ela é validada no próprio navegador e está escrita no código.
+> É uma tranca de armário, não um cofre — serve para evitar que alguém abra a tela
+> por acidente, não para proteger os dados de quem tem acesso à máquina.
+> Veja [Segurança](#segurança).
+
+### Comandos
+
+```bash
+pnpm dev      # ambiente de desenvolvimento
+pnpm build    # gera a versão de produção
+pnpm test     # roda os testes das regras financeiras
+pnpm check    # verificação de tipos do TypeScript
+pnpm format   # formata o código
+```
+
+---
+
+## Como o dinheiro é calculado
+
+Vale entender isto antes de mexer em qualquer coisa, porque é o que define os
+números na tela.
+
+### Ciclo de fatura
+
+Cada cartão tem um **dia de fechamento** e um **dia de vencimento**. O ciclo abre no
+dia seguinte ao fechamento.
+
+```
+Cartão com fechamento dia 6 e vencimento dia 12:
+
+  compra em 05/jun ──► ciclo que abriu em 07/mai ──► fecha 06/jun ──► sai do caixa em 12/jun
+  compra em 10/jun ──► ciclo que abriu em 07/jun ──► fecha 06/jul ──► sai do caixa em 12/jul
+```
+
+Compras parceladas avançam um ciclo por parcela.
+
+### O que sai do caixa, e quando
+
+| Forma de pagamento | Quando sai do caixa |
+|---|---|
+| PIX, transferência, boleto, débito, dinheiro | no ato |
+| Cartão de crédito | no **vencimento da fatura** do ciclo |
+| Financiamento | na própria parcela (não tem fatura) |
+
+Essa classificação vive num único lugar no código (`FORMAS_DE_PAGAMENTO`), e é dela
+que saem tanto os menus da tela quanto o cálculo do saldo.
+
+### Divisão em parcelas
+
+A conta é feita em centavos inteiros e o resto vai de um em um para as primeiras
+parcelas, como as operadoras fazem:
+
+```
+R$ 100 em 6x  →  16,67 · 16,67 · 16,67 · 16,67 · 16,66 · 16,66  =  R$ 100,00
+```
+
+### Saldo inicial e data de referência
+
+Em *Configurações* você define um **saldo inicial** e a **data de referência** a que
+ele corresponde. Lançamentos anteriores a essa data são considerados já embutidos no
+saldo — não são contados de novo.
+
+---
+
+## Estrutura do projeto
+
+```
+client/public/
+  sistema-original.html    ← O SISTEMA: telas, estilos e lógica
+  regras-financeiras.js    ← as contas puras (testáveis, sem tela)
+  monograma-ea.svg         ← a marca
+  sw.js, manifest.webmanifest  ← offline e instalação no celular
+
+testes/                    ← testes das regras financeiras
+ferramentas/               ← utilitários (gerador de PDF a partir de Markdown)
+docs/                      ← documentação gerada
+
+client/src/, server/       ← ver "Aviso importante" abaixo
+```
+
+### Aviso importante sobre a arquitetura
+
+O repositório **parece** um projeto React (React 19, Vite, Tailwind, ~60 componentes
+de interface, 50+ dependências). **Nada disso executa lógica do sistema.**
+
+O sistema inteiro é o arquivo `client/public/sistema-original.html`. O projeto React
+existe apenas para exibi-lo dentro de um `<iframe>`:
+
+```
+client/src/pages/Home.tsx  →  <iframe src="/sistema-original.html" />
+```
+
+Isso vem do modelo usado para gerar o projeto originalmente. Quem for mexer precisa
+saber: **o React é cenário; o sistema é o HTML.**
+
+---
+
+## Design
+
+A identidade se chama **Ledger Editorial** e está descrita em
+[`ideas.md`](ideas.md): a ideia é parecer um livro-caixa bem cuidado, não mais um
+painel genérico.
+
+| Token | Valor | Uso |
+|---|---|---|
+| `ink` | `#12343b` | azul-petróleo: estrutura, cabeçalho, texto |
+| `paper` | `#f5f1e9` | marfim: fundo da aplicação |
+| `surface` | `#fbfaf7` | superfície dos cards |
+| `copper` | `#a85f3d` | ações principais (contraste 4,8:1 com branco) |
+| `copper-mark` | `#b56a45` | a cor de marca: traços e marcadores |
+| `positive` / `negative` | `#34765d` / `#a13030` | receita e despesa |
+
+Tipografia: **DM Serif Display** nos títulos, **Plus Jakarta Sans** na interface.
+
+As cores, os raios de canto (`field` 10px, `card` 14px, `section` 20px) e as sombras
+ficam definidos como tokens do Tailwind, dentro do próprio HTML. **Não crie uma
+segunda camada de CSS por cima** — foi assim que a versão anterior chegou a 90
+declarações `!important` disputando entre si.
+
+O acabamento segue a referência
+[make-interfaces-feel-better](.claude/skills/make-interfaces-feel-better/SKILL.md),
+que está instalada no repositório: raio concêntrico, sombra no lugar de borda para
+elevação, números de largura fixa, área de toque mínima de 44px e contenção de
+movimento.
+
+---
+
+## Testes
+
+As regras que decidem os números ficam isoladas em `regras-financeiras.js`,
+sem tela e sem estado global. Sobre elas rodam 28 testes:
+
+```bash
+pnpm test
+```
+
+Rodam em qualquer sistema operacional, em menos de um décimo de segundo. Cobrem
+divisão em parcelas (incluindo uma varredura de 5.000 valores × 24 parcelas),
+ciclo de fatura, virada de ano, mês curto, ano bissexto e quitação da dívida.
+
+**Rode antes de dar qualquer mudança nas contas por pronta.** Estes testes já
+pegaram um erro de fuso horário que passou por uma revisão manual inteira.
+
+---
+
+## Dados e backup
+
+Tudo fica no `localStorage` do navegador, em três chaves. **Não há servidor.**
+
+Consequências práticas:
+
+- Limpar os dados de navegação **apaga tudo**.
+- Os dados existem em um navegador só — não sincronizam entre dispositivos.
+- Aba anônima não guarda nada ao fechar.
+
+Por isso o sistema **avisa na tela** quando não consegue gravar e **lembra de fazer
+backup** se passarem 14 dias sem exportar. A importação valida o arquivo antes de
+substituir qualquer coisa e guarda uma cópia do estado anterior, com botão de
+desfazer.
+
+Exporte em *Configurações → Cópia de Segurança*, em `.json` (para restaurar) ou
+`.csv` (para abrir no Excel).
+
+---
+
+## Segurança
+
+É um sistema local, de um usuário só, sem servidor — a maior parte dos problemas de
+segurança "de manual" não se aplica. Ainda assim, seja realista sobre o que a senha
+faz:
+
+- Ela é validada no navegador e **está escrita no código**. Não há nada a
+  descobrir por tentativa.
+- **Quem tem acesso à máquina lê os dados sem passar pelo login**, porque eles ficam
+  no armazenamento do navegador em texto claro.
+- Para uso pessoal isso é aceitável. Para qualquer coisa além disso, a autenticação
+  precisa ir para um servidor, com senha protegida por hash, sessão com expiração e
+  limite de tentativas.
+
+O arquivo `.project-config.json`, se existir na sua cópia, contém credenciais da
+ferramenta que gerou o projeto. Ele está no `.gitignore` — **não o compartilhe**.
+
+---
+
+## Documentação
+
+| Arquivo | O que é |
+|---|---|
+| [`MUDANCAS.md`](MUDANCAS.md) | Tudo o que mudou em relação à primeira versão, explicado sem jargão |
+| [`docs/MUDANCAS.pdf`](docs/MUDANCAS.pdf) | O mesmo documento, em PDF |
+| [`ANALISE-TECNICA.md`](ANALISE-TECNICA.md) | Revisão técnica completa, com arquivo:linha para cada achado |
+| [`ideas.md`](ideas.md) | A direção de design original |
+
+Para regenerar o PDF depois de editar o Markdown:
+
+```bash
+node ferramentas/md-para-pdf.mjs MUDANCAS.md docs/MUDANCAS.pdf "O que mudou no sistema" "Subtítulo"
+```
+
+---
+
+## Roteiro
+
+**Próximos passos naturais**, em ordem de valor:
+
+1. **Orçamento por categoria** — hoje o sistema responde *"quanto gastei?"* mas não
+   *"posso gastar mais este mês?"*.
+2. **Importar extrato do banco (OFX/CSV)** — digitar tudo à mão é a maior causa de
+   abandono neste tipo de sistema. O modelo de dados já está pronto para isso.
+3. **Separar o JavaScript em módulos** — começou pelas regras financeiras; o resto
+   ainda depende de o HTML enxergar as funções pelo nome.
+
+---
+
+## Licença
+
+MIT — veja [`package.json`](package.json).

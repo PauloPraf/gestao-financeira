@@ -114,3 +114,6 @@ client/public/__manus__/version.json
 
 # Pasta de trabalho da ferramenta Manus
 .manus/
+
+# Cache de fontes da ferramenta de PDF (baixado sob demanda)
+ferramentas/.cache-fontes/
