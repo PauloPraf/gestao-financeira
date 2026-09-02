@@ -21,9 +21,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Sem `version:` de propósito. O package.json já traz o campo
+      # "packageManager" com pnpm@10.4.1 e o hash de verificação, e a ação lê
+      # dali. Declarar a versão nos dois lugares faz a ação abortar com
+      # "Multiple versions of pnpm specified" em vez de escolher uma.
+      #
+      # O package.json é a fonte melhor: fixa a versão exata para a CI e para a
+      # sua máquina ao mesmo tempo, então não há como uma rodar diferente da
+      # outra.
       - uses: pnpm/action-setup@v4
-        with:
-          version: 10
 
       - uses: actions/setup-node@v4
         with:
