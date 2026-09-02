@@ -19,7 +19,7 @@ jobs:
   verificar:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       # Sem `version:` de propósito. O package.json já traz o campo
       # "packageManager" com pnpm@10.4.1 e o hash de verificação, e a ação lê
@@ -31,7 +31,7 @@ jobs:
       # outra.
       - uses: pnpm/action-setup@v4
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: pnpm
